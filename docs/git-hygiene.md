@@ -21,6 +21,8 @@ Cards pin stays put when the card corpus is unchanged. Semver patch on engine al
 
 Engine or cards PRs that change only tests, validators, coverage baselines, or docs: squash-merge and stop. No tag, no pin bump. (Example: one-off-kind outcome batch V.)
 
+Exception: when the game needs something such a PR ships (engine data such as `data/cr-term-map.json`, or a shared script it imports from `deps/netrunner-engine`), cut a maintenance release as in 1 anyway, because the game reads the engine only by tag. Say in the release PR that it has no `src/` change and what the game uses. (Example: `v1.148.2`, the term check, CR audit slice P1-s; Nathaniel 2026-11-28.)
+
 ### 3. Set-complete / paired cards+engine (milestones)
 
 Set-complete milestones (or an explicit manual cut) share one semver on cards-data and engine. After a set-complete, leave cards and engine on that paired tag. CR-data uses its own scheme. When any release tag changes, update [nhoople/netrunner](https://github.com/nhoople/netrunner) in the same pass.
