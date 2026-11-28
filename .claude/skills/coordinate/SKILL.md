@@ -18,6 +18,7 @@ A slice session starts with only `CLAUDE.md` and your brief. No persona, memory,
 
 ## Starting the session
 
+- Start it in the turn where Nathaniel says go. The app refuses `start_session` in a turn that a background job, another session's note, or a scheduled check woke up: such a turn can only propose a card he has to click. So keep the chain in his turn: open the plan PR, wait on its checks in the foreground (`gh pr checks <n> --watch`; the meta checks take seconds), merge it, then start the session. Do not wait on the plan PR with `run_in_background`. If a woken turn must start a session anyway, propose it as a card and say in one line that it needs his click.
 - One fresh session per slice: `start_session` with `context: "fresh"`. Never fork for a slice, and never send a new slice to a session that ran an earlier one.
 - Always pass `model` and `effort` from the "Model and effort" table under Build in `docs/how-we-work.md`. Do not rely on the session inheriting yours.
 - Check the model took: `get_session` right after the start. `start_session` has ignored `model` for Fable 5.2. When it does, start the session with a prompt that only asks it to reply with its model and stop, switch it with `set_session_model`, then send the brief with `SendMessage`, and check `get_session` again.
