@@ -6,11 +6,11 @@
 
 **Status:** active. Updated 2026-11-28.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz now run weekly (an area that fixes a listed playout failure drops it with `--write-weekly`). Done since: P1-u (tool tables regenerated), MV (`moveCard`, the one writer of a card's zone and its list), P1-s (term check in engine and game) and P1-t (test setup helpers and a shrink-only baseline of hand-built test state). Next: PF-S3e and PF-S3f with the second reader's last part beside them, then area 3. The Snare! HQ access leak is filed under area 4. Sweep: 1,348 match, 359 wrong, 259 filed, 50 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz now run weekly (an area that fixes a listed playout failure drops it with `--write-weekly`). Done since: P1-u (tool tables regenerated), MV (`moveCard`, the one writer of a card's zone and its list), P1-s (term check in engine and game) and P1-t (test setup helpers and a shrink-only baseline of hand-built test state). Running: P1-t2. Then PF-S3e and PF-S3f with the second reader's last part beside them, then area 3. The Snare! HQ access leak is filed under area 4. Sweep: 1,348 match, 359 wrong, 259 filed, 50 fixed.
 
 ## Waiting on you
 
-- **Should tool 1.21's baseline also count run field writes and zone list writes?** P1-t counted what the plan named: 448 hand-written run objects and 108 direct `zone` writes. It also found 137 writes to run fields (`s.run.phase = …`) in 29 files and about 3,100 direct pushes into zone lists (`s.corp.hand.push(id)`), most of them beside an `instantiateCard`. Recommended: yes, in one small test-only slice that adds both counts to the same shrink-only baseline, so a new test has to use `putCard` and `startRunAt`; existing ones stay until their area converts them.
+Nothing.
 
 ## Why
 
@@ -438,6 +438,7 @@ Each phase, area and fix runs in its own session. A session ends with its PR mer
 | MV | Move card | done | engine #1074, #1075 (release), game #348, meta #429 | engine (+ game, meta pins) | after the layout plan's X and P1-u, before PF-S3e | Build `moveCard` in `src/state/zones.ts` ([Shared pieces](#shared-pieces)): one table from `ZoneId` to its list, both written together, `index` for a position in a deck or server. Route area 1's and area 2's helpers (`hostCard`, `trashCard`, `discardCard`, `uninstallCard`, `removeCardFromGame`, the rearrange helpers) through it. Narrow the write guard so `zone` and the zone lists may be written only in `zones.ts`; the other writers stay in the baseline, and each area removes its own. Not a sweep of the ~350 `zone` writes. CR first (4.1.1c, 4.1.2b), cr-checker, a test per zone, one maintenance release, pins. |
 | P1-s | Term check | done | engine #1076, #1077 (release), game #349, meta #432 | engine (tests only) + game (tests only) | after E-types merges; beside MV | 1.20: the glossary's `code` entries made checkable and corrected, the E-types names banned, `.json` scanned, the game check. |
 | P1-t | Test setup helpers | done | engine #1078 | engine (tests only) | after MV | 1.21: the typed setup helpers and the shrink-only baseline of hand-built run objects and `zone` writes in tests. Converts no tests beyond the helpers' own. |
+| P1-t2 | More hand-built state in the baseline | running | | engine (tests only) | after P1-t, before PF-S3e | Extend 1.21's shrink-only baseline (`tests/baselines/hand-built-state.json`, `tests/repo/hand-built-state.test.ts`) to count writes to run fields (`s.run.phase = …`; 137 in 29 files) and direct writes into zone lists (`s.corp.hand.push(id)`, `server.ice.unshift(id)`; about 3,100), so a new test sets up through `putCard` and `startRunAt`. Converts no tests. Proof: today's counts by folder, and the check failing on one of each added on purpose. |
 
 ### Printed-text sweep
 
@@ -568,6 +569,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-11-27 | Add tools 1.20 (term check) and 1.21 (test setup helpers), and a terminology rule in the per-area recipe | Nathaniel's choice. E-tests and E-types found tests built in zones, run phases and fields the engine does not have, so they set up states the engine never reaches. Typechecking tests catches most; the term check catches casts, JSON and the game, and the setup helpers keep tests on reachable states |
 | 2026-11-27 | Area 14 settles the engine's run phase names against the six phases of CR 6.9 | The engine has `breach` and `access` as phases and short names for others; tests guessed `approach_server` and `encounter_ice`. 6.9.4g and 6.9.5b make approaching the server and the breach steps inside a phase |
 | 2026-11-27 | The Snare! HQ access leak (a card accessed in HQ is faceup while a choice it opens is open, and the spectator's log names it) is filed under area 4, not fixed in a fix-now slice. The layout plan's D1 starts instead | Nathaniel's choice on 2026-11-27, over the recommended FX-hq-access slice |
+| 2026-11-28 | Add slice P1-t2: tool 1.21's baseline also counts run field writes and direct zone list writes in tests, before PF-S3e | Nathaniel's choice, as recommended when P1-t found 137 run field writes and about 3,100 zone list writes the baseline did not count. Without them a new test can still build a state the engine never reaches |
 
 ## Not yet decided
 
