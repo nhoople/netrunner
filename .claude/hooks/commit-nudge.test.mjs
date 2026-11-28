@@ -38,7 +38,7 @@ function transcript(ranCrChecker) {
 
 function run(command, cwd, { tool = "Bash", transcriptPath } = {}) {
   const input = { session_id: "s", tool_name: tool, tool_input: { command }, cwd, transcript_path: transcriptPath };
-  const r = spawnSync("node", [HOOK], { input: JSON.stringify(input), encoding: "utf8" });
+  const r = spawnSync(process.execPath, [HOOK], { input: JSON.stringify(input), encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.additionalContext : null;
 }
@@ -91,7 +91,7 @@ test("finds the repo from git -C, a cd before the commit, or the session's folde
   const { dir, stage } = repo("netrunner-game");
   stage("src/match/match.ts");
   const elsewhere = mkdtempSync(join(tmpdir(), "commit-nudge-cwd-"));
-  assert.match(run(`git -C ${dir} commit -m x`, elsewhere) ?? "", TEST_NOTE);
+  assert.match(run(`git -C "${dir}" commit -m x`, elsewhere) ?? "", TEST_NOTE);
   assert.match(run(`cd "${dir}" && git commit -m x`, elsewhere) ?? "", TEST_NOTE);
   assert.match(run("git commit -m x", dir) ?? "", TEST_NOTE);
   assert.equal(run("git commit -m x", elsewhere), null);

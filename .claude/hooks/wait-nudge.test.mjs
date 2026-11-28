@@ -14,7 +14,7 @@ let sessions = 0;
 
 function run(command, { session = `s${++sessions}`, tool = "Bash", background } = {}) {
   const input = { session_id: session, tool_name: tool, tool_input: { command, run_in_background: background }, cwd: "/w" };
-  const r = spawnSync("node", [HOOK], { input: JSON.stringify(input), encoding: "utf8", env: { ...process.env, TMPDIR: TMP } });
+  const r = spawnSync(process.execPath, [HOOK], { input: JSON.stringify(input), encoding: "utf8", env: { ...process.env, TMPDIR: TMP } });
   assert.equal(r.status, 0, r.stderr);
   return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.additionalContext : null;
 }
