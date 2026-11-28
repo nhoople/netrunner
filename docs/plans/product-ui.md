@@ -6,7 +6,7 @@
 
 **Status:** paused. Updated 2026-11-23.
 
-U0 (game #302) and the automatic-passing leak fix (engine #934, game #304) are done, and the plan was grilled on 2026-11-23. It waits for the [repository layout plan](repo-layout.md) and then the whole [CR audit program](cr-audit-standardization-program.md). U1, play from the board, is next when they are done. It starts by playing clickable layout prototypes before the layout is fixed (see [Not yet decided](#not-yet-decided)).
+U0 (game #302) and the automatic-passing leak fix (engine #934, game #304) are done, and the plan was grilled on 2026-11-23. It waits for the [repository layout plan](done/repo-layout.md) and then the whole [CR audit program](cr-audit-standardization-program.md). U1, play from the board, is next when they are done. It starts by playing clickable layout prototypes before the layout is fixed (see [Not yet decided](#not-yet-decided)).
 
 ## Waiting on you
 
@@ -143,7 +143,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
   - never pay a 0 cost automatically (CR 1.16.1d);
   - send every automatic pass through the engine's `pass_window`, so the checkpoint runs (CR 9.2.4e, 10.3.3);
   - keep each seat's stops and toggles private to that seat.
-- **Order of plans.** *Decided 2026-11-23.* The [repository layout plan](repo-layout.md) runs in full, through slice X, so U1 is written into the game's new folders and never moved. Then the whole [CR audit program](cr-audit-standardization-program.md), through "Phase 6 start". Then this plan, from U1. Then the [Discord Activity](discord-activity.md), which serves this board and is grilled when it starts. One plan at a time, so there is no longer a "working beside the audit" arrangement.
+- **Order of plans.** *Decided 2026-11-23.* The [repository layout plan](done/repo-layout.md) runs in full, through slice X, so U1 is written into the game's new folders and never moved. Then the whole [CR audit program](cr-audit-standardization-program.md), through "Phase 6 start". Then this plan, from U1. Then the [Discord Activity](discord-activity.md), which serves this board and is grilled when it starts. One plan at a time, so there is no longer a "working beside the audit" arrangement.
 - **Interaction model.** *Decided 2026-11-23.* Keep Arena's (see [Reference model](#reference-model)). Marvel Snap and Hearthstone have too few response windows for Netrunner, and jinteki.net is dense, desktop-first, and asks most questions as text prompts. Netrunner's own table conventions fill the gaps Arena leaves.
 - **One layout.** *Decided 2026-11-23.* Each extra layout would have to be built, screenshotted, and played in every slice. The board model keeps a second layout cheap to add later; choosing a layout is out of scope until after Done.
 - **Orientation.** *Decided 2026-11-23.* Phones and tablets are locked to landscape in the Activity's settings; a portrait layout would be a second layout. Desktop is not locked. Every slice works on desktop and on a sideways phone from U1 on, rather than being fitted to phones at the end; U7 keeps the visual polish and final fitting.

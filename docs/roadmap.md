@@ -4,9 +4,9 @@
 
 ## Where it stands
 
-**Status:** active. Updated 2026-11-27.
+**Status:** active. Updated 2026-11-28.
 
-The engine, the whole card pool up to Eternal, and a local table that plays a full match are done. The [repository layout plan](plans/repo-layout.md) is running. The [CR audit](plans/cr-audit-standardization-program.md) is paused until the layout plan's slice X merges. Then the playable board, then Discord. There is no date: version 1 ships when it meets the bar below.
+The engine, the whole card pool up to Eternal, and a local table that plays a full match are done. The [repository layout plan](plans/done/repo-layout.md) is done. The [CR audit](plans/cr-audit-standardization-program.md) has resumed. Then the playable board, then Discord. There is no date: version 1 ships when it meets the bar below.
 
 ## Waiting on you
 
@@ -37,7 +37,7 @@ Challenge offers Learn to play, Core Sets, Startup, Standard, and Eternal, all a
 
 One plan at a time:
 
-1. [Repository layout](plans/repo-layout.md), through slice X.
+1. [Repository layout](plans/done/repo-layout.md), through slice K.
 2. The whole [CR audit and standardization program](plans/cr-audit-standardization-program.md), through its [Phase 6 gate](plans/cr-audit-standardization-program.md#phase-6-gate).
 3. The [product UI](plans/product-ui.md): `/play/` playable from the board.
 4. The [Discord Activity](plans/discord-activity.md): play against friends, with the report button.
