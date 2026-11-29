@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-11-28.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz now run weekly (an area that fixes a listed playout failure drops it with `--write-weekly`). Done since: P1-u (tool tables regenerated), MV (`moveCard`, the one writer of a card's zone and its list), P1-s (term check in engine and game) and P1-t and P1-t2 (test setup helpers, and a shrink-only baseline of hand-built test state, run fields and zone lists included). PF-S3e is done: of the 68 Flashpoint and Red Sand cards, 43 are fixed and 25 filed to their areas (engine `v1.148.3`). P1-o2, the second reader's last part, is running. Next: PF-S3f, then area 3. Sweep: 1,348 match, 97 wrong, 328 filed, 243 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Done since: P1-u (tool tables), MV (`moveCard`, the one writer of a card's zone and its list), P1-s (term check), P1-t and P1-t2 (test setup helpers and a shrink-only baseline of hand-built test state). PF-S3e is done: of the 68 Flashpoint and Red Sand cards, 43 are fixed and 25 filed to their areas (engine `v1.148.3`). Running: PF-S3f (fixes for the 53 S3k, S3l and S3m cards recorded wrong) and, beside it, P1-o2 (the second reader's last part). Next: area 3. Sweep: 1,348 match, 97 wrong, 328 filed, 243 fixed.
 
 ## Waiting on you
 
@@ -454,7 +454,7 @@ Each phase, area and fix runs in its own session. A session ends with its PR mer
 | PF-S3c | Fixes from S3e and S3f | done | engine #1005, cards #310, game #334, meta #359 | engine (+ cards, game, meta pins) | as PF-S3a | The same, plus Medical Breakthrough. |
 | PF-S3d | Fixes from S3g and S3h | done | engine #1006, cards #311, game #335, meta #362 | engine (+ cards, game, meta pins) | as PF-S3a | The same. |
 | PF-S3e | Fixes from S3i and S3j | done | engine #1080, #1082 (release), cards #323, game #350, meta #439 | engine (+ cards, game, meta pins) | after FX-expose | The same, plus the second reader's differences in these batches. |
-| PF-S3f | Fixes from S3k, S3l and S3m | to do | | engine (+ cards, game, meta pins) | after PF-S3e | The same, plus the second reader's differences in these batches. |
+| PF-S3f | Fixes from S3k, S3l and S3m | running | | engine (+ cards, game, meta pins) | after PF-S3e | The same, plus the second reader's differences in these batches. |
 
 ### Fixes found on the way
 
