@@ -6,11 +6,12 @@
 
 **Status:** active. Updated 2026-11-28.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Done since: P1-u (tool tables), MV (`moveCard`, the one writer of a card's zone and its list), P1-s (term check), P1-t and P1-t2 (test setup helpers and a shrink-only baseline of hand-built test state). PF-S3e is done: of the 68 Flashpoint and Red Sand cards, 43 are fixed and 25 filed to their areas (engine `v1.148.3`). P1-o2 is done: the second reader has read every rulings card and jinteki scenario (76 more engine-wrong, filed). Running: PF-S3f (fixes for the 53 S3k, S3l and S3m cards recorded wrong). Next: FX-breach (the 7.4.5 breach leak), then area 3. Sweep: 1,348 match, 97 wrong, 328 filed, 243 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Done since: P1-u, MV (`moveCard`), P1-s, P1-t and P1-t2 (test setup helpers). The sweep's fix sessions are done: PF-S3e and PF-S3f fixed 82 cards and filed 38 to their areas (engine `v1.148.4`); the 45 still wrong wait for cut A or their areas, and Dean Lister for your answer. P1-o2 is done: the second reader has read every rulings card and jinteki scenario (76 more engine-wrong, filed). Next: FX-breach (the 7.4.5 breach leak), then area 3. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
 - **Do the four "could do nothing" cases reverse the 2026-11-21 Spin Doctor decision?** You took the recommendation to adopt the rulings: a card may not be played, or an ability used, when it could not change the game state (Spin Doctor, Divert Power, Mitosis, Reconstruction Contract; CR v26.03 has no such rule, 8.6.7, 9.5.2f). On 2026-11-21 you decided Spin Doctor follows the CR, not its ruling 2, for the same reason the other way. Recommended: confirm the new rule, which replaces that decision, so all four cases move together.
+- **Dean Lister: does the chosen icebreaker's "+1 strength for each card in your grip" follow the grip size until the end of the run, or is it counted once when Dean Lister is trashed?** The CR does not settle it, so PF-S3f left the card as built and recorded it wrong in the sweep. Recommended: yes, a continuous count that rises and falls with the grip, the usual reading of "for each".
 
 ## Why
 
@@ -454,7 +455,7 @@ Each phase, area and fix runs in its own session. A session ends with its PR mer
 | PF-S3c | Fixes from S3e and S3f | done | engine #1005, cards #310, game #334, meta #359 | engine (+ cards, game, meta pins) | as PF-S3a | The same, plus Medical Breakthrough. |
 | PF-S3d | Fixes from S3g and S3h | done | engine #1006, cards #311, game #335, meta #362 | engine (+ cards, game, meta pins) | as PF-S3a | The same. |
 | PF-S3e | Fixes from S3i and S3j | done | engine #1080, #1082 (release), cards #323, game #350, meta #439 | engine (+ cards, game, meta pins) | after FX-expose | The same, plus the second reader's differences in these batches. |
-| PF-S3f | Fixes from S3k, S3l and S3m | running | | engine (+ cards, game, meta pins) | after PF-S3e | The same, plus the second reader's differences in these batches. |
+| PF-S3f | Fixes from S3k, S3l and S3m | done | engine #1088, #1089 (release), cards #324, game #351, meta #444 | engine (+ cards, game, meta pins) | after PF-S3e | The same, plus the second reader's differences in these batches. |
 
 ### Fixes found on the way
 
