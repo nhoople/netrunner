@@ -11,7 +11,7 @@ report() {
     echo "   MISSING checkout"
     return
   fi
-  git -C "$dir" fetch -q --prune origin 2>/dev/null || echo "   fetch failed"
+  git -C "$dir" fetch -q --prune --tags origin 2>/dev/null || echo "   fetch failed"
   local branch ahead behind
   branch="$(git -C "$dir" rev-parse --abbrev-ref HEAD)"
   ahead="$(git -C "$dir" rev-list --count "origin/$base..$base" 2>/dev/null || echo '?')"
@@ -65,9 +65,13 @@ def tag(path):
     try: return json.load(open(f"{root}/{path}"))["tag"]
     except Exception as e: return f"? ({e.__class__.__name__})"
 def latest(repo):
-    r = subprocess.run(["git", "-C", f"{root}/{repo}", "describe", "--tags", "--abbrev=0", "origin/master"],
+    # The highest v* tag by version, not `git describe` on master: a release
+    # tag can sit beside master (v1.148.5 was tagged on its release branch
+    # when GitHub failed the merge), and describe would skip it.
+    r = subprocess.run(["git", "-C", f"{root}/{repo}", "tag", "--list", "v*", "--sort=-v:refname"],
                        capture_output=True, text=True)
-    return r.stdout.strip() or "?"
+    tags = r.stdout.split()
+    return tags[0] if tags else "?"
 print(f"   engine latest tag {latest('netrunner-engine')} | game pins engine {tag('netrunner-game/data/engine-pin.json')}")
 print(f"   cards latest tag {latest('netrunner-cards-data')} | engine pins cards {tag('netrunner-engine/data/cards-pin.json')} | game pins cards {tag('netrunner-game/data/cards-pin.json')}")
 print(f"   CR latest tag {latest('netrunner-comprehensive-rules-data')} | engine pins CR {tag('netrunner-engine/data/cr-pin.json')}")
