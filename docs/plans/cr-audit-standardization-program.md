@@ -10,7 +10,7 @@ Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed pl
 
 ## Waiting on you
 
-- **After an encountered ice is swapped out of play, does the Runner pass the ice swapped into that position?** Today they do, so its "when passed" abilities can trigger. CR 8.5.10 says the Runner passes "the position", and the CR 6.2.7e example says the new ice is not passed. Only Project Yagi-Uda used during an encounter reaches it. Recommended: no; area 14 makes the change (findings row "14 Run flow", engine #1096). Blocks: nothing now; area 14.
+Nothing.
 
 ## Why
 
@@ -577,6 +577,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-11-29 | A card may not be played, nor an ability used, when it could not change the game state (Divert Power, Mitosis, Reconstruction Contract, Spin Doctor with fewer than 2 cards in R&D and none in Archives). This replaces the 2026-11-21 Spin Doctor decision | Nathaniel's choice, as recommended. The rulings state one principle for all four cards; CR v26.03 has no rule either way (8.6.7, 9.5.2f), so the engine follows the rulings and the four cases move together |
 | 2026-11-29 | Dean Lister's "+1 strength for each card in your grip" follows the grip size until the end of the run | Nathaniel's choice, as recommended. No ruling, and the CR does not fix the count (1.16.2b fixes "for each" only in a cost; 9.10.1); "has" describes an ongoing state |
 | 2026-11-29 | FX-hq-draw: draw a breach's random HQ card at access, in one small engine slice after FX-breach, before area 3 | Nathaniel's choice, as recommended. The early pick lets the Corp see it and, by moving it, tell the Runner which card it was (CR 7.3.4a, 10.2.2a), which meets the fix-now rule |
+| 2026-11-29 | After an encountered ice is swapped out of play, the Runner passes its position but not the ice swapped into it, so that ice's "when passed" abilities do not trigger. Area 14 makes the change | Nathaniel's choice, as recommended. CR 8.5.10 says the Runner passes "the position", and the CR 6.2.7e example says the new ice is not passed. Only Project Yagi-Uda used during an encounter reaches it (findings row "14 Run flow", engine #1096) |
 
 ## Not yet decided
 
