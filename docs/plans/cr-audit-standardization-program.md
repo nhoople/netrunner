@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-11-29.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Done since: P1-u, MV, P1-s, P1-t, P1-t2, PF-S3e and PF-S3f (82 cards fixed, 38 filed), and P1-o2 (the second reader is complete). FX-breach and FX-hq-draw are done (engine `v1.148.7`): a card that leaves the breached server is not accessed, and a breach of HQ draws its random card only at access, so neither seat learns which card it was. Next: area 3. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Done since: P1-u, MV, P1-s, P1-t, P1-t2, PF-S3e and PF-S3f (82 cards fixed, 38 filed), and P1-o2 (the second reader is complete). FX-breach and FX-hq-draw are done (engine `v1.148.7`): a card that leaves the breached server is not accessed, and a breach of HQ draws its random card only at access, so neither seat learns which card it was. Running: area 3, Swap (CR 8.8): one `swapCards` in `src/state/swap/swap.ts` that every swap kind calls, and a real swap for Tāo Salonga; one maintenance release and pins. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
@@ -486,7 +486,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 |---|---|---|---|---|---|---|
 | 1 | Hosting and trash | done | engine #942, game #313 | engine (+ cards, game) | first | See the [Areas](#areas) table. |
 | 2 | Uninstall, ice removal, run position, rearrange | done | engine #971, #972, game #321, meta #316 | engine (+ cards, game) | after area 1 | See the [Areas](#areas) table. |
-| 3 | Swap | to do | | engine (+ cards, game) | after area 2, MV, PF-S3f and the [repository layout plan](done/repo-layout.md) | See the [Areas](#areas) table. |
+| 3 | Swap | running | | engine (+ cards, game) | after area 2, MV, PF-S3f and the [repository layout plan](done/repo-layout.md) | See the [Areas](#areas) table. |
 | 4 | Visibility | to do | | engine (+ cards, game) | after area 3 | See the [Areas](#areas) table. |
 | Cut A | Paired cut A | to do | | cards + engine + game + meta | after area 4 | Card JSON for areas 1–4. |
 | 14 | Run flow | to do | | engine (+ cards, game) | after area 4, before area 5 | See the [Areas](#areas) table. |
