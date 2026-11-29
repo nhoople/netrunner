@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-11-28.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz now run weekly (an area that fixes a listed playout failure drops it with `--write-weekly`). Done since: P1-u (tool tables regenerated), MV (`moveCard`, the one writer of a card's zone and its list), P1-s (term check in engine and game) and P1-t and P1-t2 (test setup helpers, and a shrink-only baseline of hand-built test state, run fields and zone lists included). Running: PF-S3e (fixes for the 68 S3i and S3j cards recorded wrong) and, beside it, P1-o2 (the second reader's last part). Then PF-S3f and area 3. The Snare! HQ access leak is filed under area 4. Sweep: 1,348 match, 359 wrong, 259 filed, 50 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz now run weekly (an area that fixes a listed playout failure drops it with `--write-weekly`). Done since: P1-u (tool tables regenerated), MV (`moveCard`, the one writer of a card's zone and its list), P1-s (term check in engine and game) and P1-t and P1-t2 (test setup helpers, and a shrink-only baseline of hand-built test state, run fields and zone lists included). PF-S3e is done: of the 68 Flashpoint and Red Sand cards, 43 are fixed and 25 filed to their areas (engine `v1.148.3`). P1-o2, the second reader's last part, is running. Next: PF-S3f, then area 3. Sweep: 1,348 match, 97 wrong, 328 filed, 243 fixed.
 
 ## Waiting on you
 
@@ -54,7 +54,7 @@ This program builds tools that find CR violations across the whole engine. It th
 | Run flow | `src/state/run/run.ts`: the 6.9 steps, their paid-ability windows, and one hook table for start, approach, pass, success and end | 6.1, 6.3, 6.4, 6.6–6.9 | Area 14 |
 | Tags, bad publicity and credits | `src/state/keywordsAndCredits/tags.ts`; bad publicity in one place; one credit-spend helper with spending restrictions and recurring credits | 10.5, 10.6, 1.10 | Area 15 |
 | Setup and winning | `src/state/setupAndEnd/gameEnd.ts` (one win check); setup in 1.6's order; the game's deck check | 1.4–1.7 | Area 16 |
-| Actions, breaking, play costs | `src/state/turnAndActions/action.ts`, which records an action once with its type; one break helper, `src/state/turnAndActions/break.ts` (`interfaceBlock`, `paidAbilityBreakBlock`, `runnerBreakBlock`, `subroutineBreakBlock`, `markSubroutineBroken`, `breakActionCost`); play costs charged in one place | 5.1–5.7, 6.5, 9.8.5, 8.6.2, 1.16, 3.9.5g | Break checks built (FX-breakers, engine #953); the Runner's choice of subroutine, bioroid breaks and the rest are area 11 |
+| Actions, breaking, play costs | `src/state/turnAndActions/action.ts`, which records an action once with its type; one break helper, `src/state/turnAndActions/break.ts` (`interfaceBlock`, `paidAbilityBreakBlock`, `runnerBreakBlock`, `subroutineBreakBlock`, `markSubroutineBroken`, `breakActionCost`, and `fullyBrokenBySource` / `encounterFullyBrokenBy` for "this program fully broke", 6.5.7b, PF-S3e); play costs charged in one place | 5.1–5.7, 6.5, 9.8.5, 8.6.2, 1.16, 3.9.5g | Break checks built (FX-breakers, engine #953); the Runner's choice of subroutine, bioroid breaks and the rest are area 11 |
 
 Tools every slice uses: the `lookup` skill for CR and card text, the `cr-checker` agent, `expectStateDelta` (`tests/effects/kind-coverage.ts`) for state assertions, the invariants in `src/debug/invariants.ts`, the Phase 1 baselines in `tests/baselines/`, and the game's verification table (V3 positions, V5 fixture export) for hand checks.
 
@@ -453,7 +453,7 @@ Each phase, area and fix runs in its own session. A session ends with its PR mer
 | PF-S3b | Fixes from S3c and S3d | done | engine #1002, #1003, cards #309, game #332, meta #353 | engine (+ cards, game, meta pins) | as PF-S3a | The same. |
 | PF-S3c | Fixes from S3e and S3f | done | engine #1005, cards #310, game #334, meta #359 | engine (+ cards, game, meta pins) | as PF-S3a | The same, plus Medical Breakthrough. |
 | PF-S3d | Fixes from S3g and S3h | done | engine #1006, cards #311, game #335, meta #362 | engine (+ cards, game, meta pins) | as PF-S3a | The same. |
-| PF-S3e | Fixes from S3i and S3j | running | | engine (+ cards, game, meta pins) | after FX-expose | The same, plus the second reader's differences in these batches. |
+| PF-S3e | Fixes from S3i and S3j | done | engine #1080, #1082 (release), cards #323, game #350, meta #439 | engine (+ cards, game, meta pins) | after FX-expose | The same, plus the second reader's differences in these batches. |
 | PF-S3f | Fixes from S3k, S3l and S3m | to do | | engine (+ cards, game, meta pins) | after PF-S3e | The same, plus the second reader's differences in these batches. |
 
 ### Fixes found on the way
