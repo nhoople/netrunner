@@ -4,13 +4,13 @@
 
 ## Where it stands
 
-**Status:** active. Updated 2026-11-28.
+**Status:** active. Updated 2026-11-29.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Done since: P1-u, MV (`moveCard`), P1-s, P1-t and P1-t2 (test setup helpers). The sweep's fix sessions are done: PF-S3e and PF-S3f fixed 82 cards and filed 38 to their areas (engine `v1.148.4`); the 45 still wrong wait for cut A or their areas. P1-o2 is done: the second reader has read every rulings card and jinteki scenario (76 more engine-wrong, filed). Running: FX-breach (the 7.4.5 breach leak). Next: area 3. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Done since: P1-u, MV, P1-s, P1-t, P1-t2, PF-S3e and PF-S3f (82 cards fixed, 38 filed), and P1-o2 (the second reader is complete). FX-breach is done (engine `v1.148.6`): a card that leaves the breached server is no longer accessed. The game's visibility fuzz caught a hidden-card leak in its first release, `v1.148.5`, which the game never pinned. One fix-now question waits below. Next: area 3. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
-Nothing.
+- **Fix the HQ-draw tell now, as slice FX-hq-draw?** The engine picks a breach's random HQ card when the breach begins, not when it is accessed (CR 7.3.4a). The Corp sees which card was picked and can move it out of HQ mid-breach. FX-breach then draws a replacement, whose new id shows the Runner that the moved card was the picked one (CR 10.2.2a). Fix: draw the HQ card at access, as R&D already does. Recommended: yes, a small engine slice next, before area 3. Blocks: area 3's start.
 
 ## Why
 
@@ -475,7 +475,7 @@ Fix-now sessions (`docs/how-we-work.md`, Findings) and the fixes for what the re
 | FX-view | Pending abilities in seat views | done | engine #1004, game #333, meta #356 | engine (+ game, meta pins) | after PF-S3b, before PF-S3c | Fix-now (visibility): filter `pendingAbilities` and `pendingEffectContinuation` in each seat's view (10.2.2a); keep Subliminal Messaging's turn-begin offer from a facedown copy private to the Corp (10.2.3a); Record Reconstructor shows only faceup Archives cards, the Runner chooses, declining breaches. A test per seat; seat-view-checker on the game side. CR first, cr-checker, one maintenance release, pins. |
 | FX-expose | Expose choices show no titles | done | engine #1009, game #336, meta #372 | engine (+ game, meta pins) | first after the weekly usage reset (2026-11-26), before PF-S3e | Fix-now (visibility): when the Runner chooses among facedown Corp cards (expose, Forged Activation Orders, Tinkering, the generic `expose` kind), the choice shows no titles to the Runner (10.2.2a). A test per seat; seat-view-checker. One maintenance release, pins. |
 | FX-faceup | Accessed cards turn facedown again | done | engine #1010, game #337, meta #380 | engine (+ game, meta pins) | after FX-expose's engine release, before the layout plan's E0 and PF-S3e | Fix-now (visibility), found by FX-expose: an unrezzed installed card the Runner accesses stays faceup after the breach (`access_card` in `src/actions/apply.ts` sets `faceup` and never clears it), so the spectator's log and board and the Runner's own view name it for the rest of the game. Access no longer turns an installed card faceup: the Runner sees the cards it accessed for the rest of the breach through the seat-view filter, and no other seat sees them (7.1.2, 7.3.1a, 10.2.2a). Stolen, trashed, rezzed, exposed and revealed cards still turn faceup through their own steps. Chosen 2026-11-27 over resetting the face at the breach's end, which leaves the spectator's board naming the card during the breach. A test per seat; seat-view-checker on the game side. CR first, cr-checker, one maintenance release, pins. |
-| FX-breach | Breach candidates that leave the server | running | | engine (+ game, meta pins) | after PF-S3f, before area 3 | Fix-now from P1-o2 (engine #1087): prune a breach's candidates in one place when a card leaves the breached server, and have `access_card` check where the card is (CR 7.4.5). Ice Wall installed facedown from HQ by Poétrï Luxury Brands mid-breach is still accessed, showing the Runner a hidden card. Flips the second-reader case `poetri-hidden-info-game#a` (its `differences.json` entry goes in the same change); maintenance release |
+| FX-breach | Breach candidates that leave the server | done | engine #1090, #1091, #1092, #1093 (release), game #352, meta #448 | engine (+ game, meta pins) | after PF-S3f, before area 3 | Fix-now from P1-o2 (engine #1087): prune a breach's candidates in one place when a card leaves the breached server, and have `access_card` check where the card is (CR 7.4.5). Ice Wall installed facedown from HQ by Poétrï Luxury Brands mid-breach is still accessed, showing the Runner a hidden card. Flips the second-reader case `poetri-hidden-info-game#a` (its `differences.json` entry goes in the same change); maintenance release |
 
 ### Areas, in run order
 
