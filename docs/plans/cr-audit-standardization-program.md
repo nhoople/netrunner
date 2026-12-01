@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-01.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done. FX-card-id is done (engine `v1.148.10`): seat views name each card object by a ref that changes when it moves zones, so a seat cannot follow a card it once saw into a hidden zone (CR 1.12.1, 10.2.2a); the seat filter has no surviving mutants. FX-urtica is done (cards `v1.148.3`, engine `v1.148.11`): Urtica Cipher, Mr. Hendrik, Cerebral Overwriter and Chekist Scion fire their access ability only while installed, Urtica Cipher and Clearinghouse can be advanced, and a cards check guards the wording (CR 1.2.1, 1.18.3). Running: paired cut A, the card JSON for areas 1–4: cards move to the merged kinds, gain their missing labels and the cut A findings, and the engine drops the old kinds' aliases, in one paired release. Then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id (engine `v1.148.10`: seats cannot follow a seen card into a hidden zone) and FX-urtica (cards `v1.148.3`, engine `v1.148.11`: four access abilities only while installed). Running: paired cut A, the card JSON for areas 1–4: merged kinds, missing labels and the cut A findings, with the engine's old aliases dropped, in one paired release. Then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
