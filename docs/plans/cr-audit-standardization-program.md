@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-01.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id (engine `v1.148.10`: seats cannot follow a seen card into a hidden zone) and FX-urtica (cards `v1.148.3`, engine `v1.148.11`: four access abilities only while installed). Running: paired cut A, the card JSON for areas 1–4: merged kinds, missing labels and the cut A findings, with the engine's old aliases dropped, in one paired release. Then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id (engine `v1.148.10`: seats cannot follow a seen card into a hidden zone) and FX-urtica (cards `v1.148.3`, engine `v1.148.11`: four access abilities only while installed). Running: cut A1, the card fixes of paired cut A: about 40 cards fixed in card JSON, each with a test. Then cut A2 (flags and labels), then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
@@ -490,7 +490,8 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2 | Uninstall, ice removal, run position, rearrange | done | engine #971, #972, game #321, meta #316 | engine (+ cards, game) | after area 1 | See the [Areas](#areas) table. |
 | 3 | Swap | done | engine #1096, #1097 (release), game #354, meta #454 | engine (+ cards, game) | after area 2, MV, PF-S3f and the [repository layout plan](done/repo-layout.md) | See the [Areas](#areas) table. |
 | 4 | Visibility | done | engine #1105, #1106 (release), #1107, game #355, meta #460 | engine (+ cards, game) | after area 3 | See the [Areas](#areas) table. |
-| Cut A | Paired cut A | running | | cards + engine + game + meta | after area 4 | Card JSON for areas 1–4. |
+| Cut A1 | Paired cut A, card fixes | running | | cards + engine + game + meta | after area 4 | Split 2026-12-01 (the inventory found no aliases to drop). The cut A findings rows and printed-sweep cards that card JSON alone fixes, about 40 cards (Lionsmane, Flip Switch, Professional Contacts, the `may_resolve_subroutine_on_rezzed_ice` rename, Mycoweb's filter, the breakers' interface marks, Boto, Time Bomb and others), each with an engine test that fails on the old cards pin. One paired release. |
+| Cut A2 | Paired cut A, flags and labels | to do | | cards + engine + game + meta | after cut A1 | The card flags whose readers build area 1–4 kinds (about 24) become declared abilities or fields, their engine readers deleted; the 265 missing labels on areas 1–4's conditional and play abilities, in their own cards PR. One paired release. |
 | 14 | Run flow | to do | | engine (+ cards, game) | after area 4, before area 5 | See the [Areas](#areas) table. |
 | 5 | Corp install | to do | | engine (+ cards, game) | after area 14 | See the [Areas](#areas) table. |
 | 6 | Runner install | to do | | engine (+ cards, game) | after area 5 | See the [Areas](#areas) table. |
@@ -584,6 +585,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-01 | FX-card-id: stop a seat following a card it once saw into a hidden zone by its id, in one engine slice after area 4, before paired cut A | Nathaniel's choice, as recommended. A seat learns hidden information it may not see (CR 1.12.1, 10.2.2a), which meets the fix-now rule |
 | 2026-12-01 | FX-urtica: fix the stall on accessing Urtica Cipher from HQ in one engine slice, before paired cut A | Nathaniel's choice, as recommended. A match that cannot go on meets the fix-now rule |
 | 2026-12-01 | FX-urtica becomes a paired cards release of its own, before paired cut A, not folded into cut A | Nathaniel's choice, as recommended. The stall was a correct flatline caused by card data; the four cards wrongly damage or tag the Runner in Learn to play today |
+| 2026-12-01 | Paired cut A is split into A1 (card fixes) then A2 (flags and labels). The run-event play records, Formicary, the encounter-begin bypass breakers and Conduit move to cut B with area 14; Atman and the optional marker on conditional records to cut C; cards needing a new engine condition or field are filed under their areas | Nathaniel's choice, as recommended. Areas 1–4 kept no aliases, so cut A is labels (265), about 24 flags, about 8 findings and about 40 sweep cards: too large for one reviewable release |
 
 ## Not yet decided
 
