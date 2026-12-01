@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-01.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done. FX-card-id is done (engine `v1.148.10`): seat views name each card object by a ref that changes when it moves zones, so a seat cannot follow a card it once saw into a hidden zone (CR 1.12.1, 10.2.2a); the seat filter has no surviving mutants. FX-urtica is done (cards `v1.148.3`, engine `v1.148.11`): Urtica Cipher, Mr. Hendrik, Cerebral Overwriter and Chekist Scion fire their access ability only while installed, Urtica Cipher and Clearinghouse can be advanced, and a cards check guards the wording (CR 1.2.1, 1.18.3). Next: paired cut A, then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done. FX-card-id is done (engine `v1.148.10`): seat views name each card object by a ref that changes when it moves zones, so a seat cannot follow a card it once saw into a hidden zone (CR 1.12.1, 10.2.2a); the seat filter has no surviving mutants. FX-urtica is done (cards `v1.148.3`, engine `v1.148.11`): Urtica Cipher, Mr. Hendrik, Cerebral Overwriter and Chekist Scion fire their access ability only while installed, Urtica Cipher and Clearinghouse can be advanced, and a cards check guards the wording (CR 1.2.1, 1.18.3). Running: paired cut A, the card JSON for areas 1–4: cards move to the merged kinds, gain their missing labels and the cut A findings, and the engine drops the old kinds' aliases, in one paired release. Then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
@@ -490,7 +490,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2 | Uninstall, ice removal, run position, rearrange | done | engine #971, #972, game #321, meta #316 | engine (+ cards, game) | after area 1 | See the [Areas](#areas) table. |
 | 3 | Swap | done | engine #1096, #1097 (release), game #354, meta #454 | engine (+ cards, game) | after area 2, MV, PF-S3f and the [repository layout plan](done/repo-layout.md) | See the [Areas](#areas) table. |
 | 4 | Visibility | done | engine #1105, #1106 (release), #1107, game #355, meta #460 | engine (+ cards, game) | after area 3 | See the [Areas](#areas) table. |
-| Cut A | Paired cut A | to do | | cards + engine + game + meta | after area 4 | Card JSON for areas 1–4. |
+| Cut A | Paired cut A | running | | cards + engine + game + meta | after area 4 | Card JSON for areas 1–4. |
 | 14 | Run flow | to do | | engine (+ cards, game) | after area 4, before area 5 | See the [Areas](#areas) table. |
 | 5 | Corp install | to do | | engine (+ cards, game) | after area 14 | See the [Areas](#areas) table. |
 | 6 | Runner install | to do | | engine (+ cards, game) | after area 5 | See the [Areas](#areas) table. |
