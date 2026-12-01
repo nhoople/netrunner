@@ -4,13 +4,14 @@
 
 ## Where it stands
 
-**Status:** active. Updated 2026-11-30.
+**Status:** active. Updated 2026-12-01.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Done since: P1-u, MV, P1-s, P1-t, P1-t2, PF-S3e, PF-S3f, P1-o2, FX-breach, FX-hq-draw, and area 3, Swap (engine `v1.148.8`): every swap goes through one `swapCards` (CR 8.8). Running: area 4, Visibility (CR 1.21, 10.2): one seat-view filter in the engine (`getPublicView`) that redacts every payload, the game's spectator view built from it, and the 32 open area-4 findings; releases and pins. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–3 are done. Area 4, Visibility, is done (engine `v1.148.9`): one seat filter, `getPublicView`, builds every Corp, Runner and spectator view (CR 1.21, 10.2); 30 of its 32 findings are fixed and the full visibility fuzz went from 9 leak keys to 0. Its filter's mutation score is short of the exit criterion, and it found one fix-now leak; both wait on you. Next: paired cut A, then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
-Nothing.
+- **Start a fix-now session for the card-id leak?** A card keeps one id for the whole game, so a seat that learned an id (an HQ card the Runner accessed, a grip the Corp saw revealed) can follow that card after it moves somewhere hidden, such as a facedown install (CR 1.12.1, 10.2.2a; findings row "4 Visibility, Fix-now"). It is older than area 4. Recommended: yes, one engine and game slice before paired cut A, which also brings `seatVisibility.ts` to no surviving mutants in CR-cited branches. Blocks: paired cut A.
+- **Accept area 4 with its mutation score short?** `seatVisibility.ts` scores 82.7% with 77 surviving mutants, some in CR-cited branches, so one exit criterion is not met (findings row "4 Visibility, Mutation score"). Everything else is: the fuzz is clean and 30 rows are fixed. Recommended: accept, and close the gap in the fix-now slice above. Blocks: nothing now.
 
 ## Why
 
@@ -43,7 +44,7 @@ This program builds tools that find CR violations across the whole engine. It th
 | Uninstall and ice removal | `src/state/uninstallAndPosition/uninstall.ts`: `uninstallCard(id, destination)`, which calls `noteIceUninstalled`, fires `onUninstall`, and releases hosted cards through area 1 | 8.5.10, 4.9.2 | Built (area 2): `uninstallCard(state, id, destination)`, `removeCardFromGame`, `ceaseVacantPositions` |
 | Rearrange | `src/state/uninstallAndPosition/rearrange.ts`: `rearrangeIce`, `moveIce`, with a run guard and position fix-up | 8.3.1, 8.3.2, 6.2.7 | Built (area 2); one `rearrange_ice` kind |
 | Swap | `src/state/swap/swap.ts`: `swapCards(a, b)`, built on the uninstall helper and the three ice-swap helpers | 8.8.1–8.8.4d | Area 3 |
-| What a seat can see | One seat-view filter in the engine (`src/state/visibility/seatVisibility.ts`, `getPublicView`) that redacts every payload; the game's spectator view built from it | 1.21.1–1.21.6, 10.2.1–10.2.3b | Area 4 |
+| What a seat can see | One seat-view filter in the engine (`src/state/visibility/seatVisibility.ts`, `getPublicView`) that redacts every payload; the game's spectator view built from it | 1.21.1–1.21.6, 10.2.1–10.2.3b | Built (area 4): `getPublicView(state, seat)`, `hiddenCards` and `redactSecretIds` take Corp, Runner or spectator; the game builds every seat and spectator view from `getPublicView` and has no redaction of its own |
 | Corp install | `installCorp` with `{ source, destination, costMode, rezAfter, advancements, faceup }` | 8.5.1–8.5.11 | Area 5 |
 | Runner install | `installRunner` with the same options, MU and console limits | 8.5 | Area 6 |
 | Rez and derez | `src/state/rez/rez.ts`: `rezCard(id, { costMode })`, `derezCard(id)` | 8.1.1–8.1.3 | Area 7 |
@@ -487,7 +488,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 1 | Hosting and trash | done | engine #942, game #313 | engine (+ cards, game) | first | See the [Areas](#areas) table. |
 | 2 | Uninstall, ice removal, run position, rearrange | done | engine #971, #972, game #321, meta #316 | engine (+ cards, game) | after area 1 | See the [Areas](#areas) table. |
 | 3 | Swap | done | engine #1096, #1097 (release), game #354, meta #454 | engine (+ cards, game) | after area 2, MV, PF-S3f and the [repository layout plan](done/repo-layout.md) | See the [Areas](#areas) table. |
-| 4 | Visibility | running | | engine (+ cards, game) | after area 3 | See the [Areas](#areas) table. |
+| 4 | Visibility | done | engine #1105, #1106 (release), #1107, game #355, meta #460 | engine (+ cards, game) | after area 3 | See the [Areas](#areas) table. |
 | Cut A | Paired cut A | to do | | cards + engine + game + meta | after area 4 | Card JSON for areas 1–4. |
 | 14 | Run flow | to do | | engine (+ cards, game) | after area 4, before area 5 | See the [Areas](#areas) table. |
 | 5 | Corp install | to do | | engine (+ cards, game) | after area 14 | See the [Areas](#areas) table. |
