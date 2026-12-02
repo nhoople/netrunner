@@ -8,11 +8,22 @@
 //   node .claude/skills/plan-status/plan-status.mjs           JSON on stdout
 //   node .claude/skills/plan-status/plan-status.mjs --check   fail on format problems
 //   node .claude/skills/plan-status/plan-status.mjs --out DIR write DIR/plan-status.json
-//        (plans, slices, waiting, findings, path) for the status page
+//        (plans, slices, waiting, findings, path, weeks, known, leftovers) for the status page
+//   node .claude/skills/plan-status/plan-status.mjs --report   the known failures by area,
+//        the open findings in finished areas and the findings by week, as text
 //   --plans DIR reads another folder, and the roadmap.md beside it
+//   --engine DIR reads the engine's known failures from DIR (default: the
+//        netrunner-engine checkout inside the meta checkout)
+//
+// Known failures come from the engine's generated table,
+// tests/generated/known-failures-by-area.json, in the local netrunner-engine
+// checkout, which /sync keeps level with its master. Not the README pin's tag:
+// the lists change on master with each area's PR, and a release lags them.
+// The findings by week come from the git history of each plan's findings.
 
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, dirname, basename, resolve } from 'node:path';
+import { join, dirname, basename, resolve, relative } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -93,6 +104,52 @@ function tables(lines, defaultGroup) {
     i++;
   }
   return found;
+}
+
+// A findings row moved on from a finished area keeps a note in its Area cell:
+// "14 Run flow (moved from area 2)". It counts under its new area.
+export function findingGroup(cell) {
+  return plain(cell).replace(/\s*\(moved from [^)]*\)\s*$/i, '');
+}
+
+// The slice id a findings group or a known-failure tag names: "14 Run flow" and
+// "area 14" are "14"; "Cut B (cleanup)" and "cut B" are "Cut B". Null for a
+// group that names no area ("Tooling", "RF (fidelity)").
+export function areaId(text) {
+  const t = plain(text);
+  const cut = /^cut ([A-Z]\d?)\b/i.exec(t);
+  if (cut) return `Cut ${cut[1].toUpperCase()}`;
+  const n = /^(?:area )?(\d+)\b/i.exec(t);
+  return n ? n[1] : null;
+}
+
+// Findings tables in blocks of lines: counts by status and group, and each row.
+function readFindings(sources, problems) {
+  const findings = { open: 0, fixed: 0, dropped: 0, byGroup: {} };
+  const rows = [];
+  for (const lines of sources) {
+    for (const t of tables(lines, 'Findings')) {
+      const si = col(t.header, ['status']);
+      if (si < 0) {
+        problems.push(`a findings table (line ${t.line + 1}) has no Status column`);
+        continue;
+      }
+      const fi = col(t.header, ['finding']);
+      for (const r of t.rows) {
+        const s = plain(r.cells[si] || '').toLowerCase();
+        if (!FINDING_STATUSES.includes(s)) {
+          problems.push(`finding "${plain(r.cells[0]).slice(0, 40)}" has status "${s}", not one of: ${FINDING_STATUSES.join(', ')}`);
+          continue;
+        }
+        findings[s]++;
+        const g = findingGroup(r.cells[0]);
+        findings.byGroup[g] ??= { open: 0, fixed: 0, dropped: 0 };
+        findings.byGroup[g][s]++;
+        rows.push({ group: g, area: areaId(g), status: s, finding: fi >= 0 ? plain(r.cells[fi] || '') : '' });
+      }
+    }
+  }
+  return { findings, rows };
 }
 
 function col(header, names) {
@@ -222,33 +279,112 @@ export function readPlan(file) {
   }
 
   // Findings: a "## Findings" section, or docs/plans/<slug>/findings.md.
-  const findings = { open: 0, fixed: 0, dropped: 0, byGroup: {} };
   const sources = [];
   if (secs.has('Findings')) sources.push(secs.get('Findings'));
   const side = join(dirname(file), slug, 'findings.md');
   if (existsSync(side)) sources.push(readFileSync(side, 'utf8').split('\n'));
-  for (const lines of sources) {
-    for (const t of tables(lines, 'Findings')) {
-      const si = col(t.header, ['status']);
-      if (si < 0) {
-        problems.push(`a findings table (line ${t.line + 1}) has no Status column`);
-        continue;
-      }
-      for (const r of t.rows) {
-        const s = plain(r.cells[si] || '').toLowerCase();
-        if (!FINDING_STATUSES.includes(s)) {
-          problems.push(`finding "${plain(r.cells[0]).slice(0, 40)}" has status "${s}", not one of: ${FINDING_STATUSES.join(', ')}`);
-          continue;
-        }
-        findings[s]++;
-        const g = plain(r.cells[0]);
-        findings.byGroup[g] ??= { open: 0, fixed: 0, dropped: 0 };
-        findings.byGroup[g][s]++;
-      }
-    }
-  }
+  const { findings, rows } = readFindings(sources, problems);
+
+  // Open findings left in an area whose slice is done. Each moves on to the
+  // next area that touches its code, or to the next paired cut's cleanup.
+  const done = new Set(slices.filter((s) => s.status === 'done').map((s) => areaId(s.id)).filter(Boolean));
+  findings.doneAreaOpen = rows
+    .filter((r) => r.status === 'open' && r.area && done.has(r.area))
+    .map(({ area, group, finding }) => ({ area, group, finding }));
 
   return { slug, file: `docs/plans/${slug}.md`, title, status, updated, summary, waiting, slices, findings, problems };
+}
+
+// The Monday (UTC) of the week a date falls in, as YYYY-MM-DD.
+export function weekOf(date) {
+  const d = new Date(date);
+  const day = (d.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day)).toISOString().slice(0, 10);
+}
+
+function git(cwd, args) {
+  return execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 });
+}
+
+// Open, fixed and dropped findings at the end of each week, from the git
+// history of the plan file and its findings.md: the last commit of each week
+// that touched either, read with the same parser. The current week is the
+// working tree. Empty when there is no git history (a shallow CI checkout
+// has one commit, so it shows one week).
+export function findingsByWeek(file) {
+  const slug = basename(file, '.md');
+  const dir = dirname(resolve(file));
+  let top;
+  try {
+    top = git(dir, ['rev-parse', '--show-toplevel']).trim();
+  } catch {
+    return [];
+  }
+  const paths = [relative(top, resolve(file)), relative(top, join(dir, slug, 'findings.md'))];
+  const lastOfWeek = new Map();
+  for (const line of git(top, ['log', '--format=%H %cI', '--', ...paths]).split('\n').filter(Boolean)) {
+    const [sha, date] = line.split(' ');
+    const week = weekOf(date);
+    if (!lastOfWeek.has(week)) lastOfWeek.set(week, sha); // git log is newest first
+  }
+  const countAt = (read) => {
+    const sources = [];
+    const planText = read(paths[0]);
+    if (planText) {
+      const f = sections(planText).get('Findings');
+      if (f) sources.push(f);
+    }
+    const side = read(paths[1]);
+    if (side) sources.push(side.split('\n'));
+    const { findings } = readFindings(sources, []);
+    return { open: findings.open, fixed: findings.fixed, dropped: findings.dropped };
+  };
+  const show = (sha) => (path) => {
+    try {
+      return git(top, ['show', `${sha}:${path}`]);
+    } catch {
+      return '';
+    }
+  };
+  const weeks = [...lastOfWeek].map(([week, sha]) => ({ plan: slug, week, ...countAt(show(sha)) }));
+  const now = { plan: slug, week: weekOf(new Date()), ...countAt((path) => (existsSync(join(top, path)) ? readFileSync(join(top, path), 'utf8') : '')) };
+  const rest = weeks.filter((w) => w.week !== now.week);
+  return [...rest, now].filter((w) => w.open + w.fixed + w.dropped > 0).sort((a, b) => a.week.localeCompare(b.week));
+}
+
+// The engine's known failures by area (tests/generated/known-failures-by-area.json,
+// which the engine's tests keep current). Each tag ("area 14", "cut B") is
+// matched to a slice of the plan whose slices list the areas; a tag whose
+// slice is done, or that names no slice, is a problem: the engine's list of
+// open areas has fallen behind the plan.
+export const AREAS_GROUP = 'Areas, in run order';
+
+export function readKnownFailures(engineDir, plans = []) {
+  const file = join(engineDir, 'tests/generated/known-failures-by-area.json');
+  if (!existsSync(file)) return null;
+  const table = JSON.parse(readFileSync(file, 'utf8'));
+  let source = engineDir;
+  try {
+    source = `netrunner-engine ${git(engineDir, ['describe', '--tags', '--always']).trim()}`;
+  } catch {}
+  const plan = plans.find((p) => p.slices.some((s) => s.group === AREAS_GROUP));
+  const slices = new Map((plan?.slices || []).filter((s) => s.group === AREAS_GROUP).map((s) => [areaId(s.id), s]));
+  const rows = [];
+  const problems = [];
+  for (const [list, counts] of Object.entries(table.lists)) {
+    for (const [tag, count] of Object.entries(counts)) {
+      const id = tag === 'none' ? null : areaId(tag);
+      const slice = id ? slices.get(id) : null;
+      rows.push({ list, area: id ?? 'none', name: slice?.name || '', status: slice?.status || '', count });
+      if (!slice) problems.push(`${count} ${list} entries name "${tag}", which is not a slice under "${AREAS_GROUP}"${plan ? ` in ${plan.file}` : ''}`);
+      else if (slice.status === 'done') problems.push(`${count} ${list} entries name "${tag}", whose slice is done`);
+    }
+  }
+  // In the plan's run order, then the lists in the table's order; "none" last.
+  const at = (r) => slices.get(r.area)?.order ?? Infinity;
+  const lists = Object.keys(table.lists);
+  rows.sort((a, b) => at(a) - at(b) || lists.indexOf(a.list) - lists.indexOf(b.list));
+  return { source, plan: plan?.slug || null, total: table.total, rows, problems };
 }
 
 export function readPlans(dir) {
@@ -325,13 +461,15 @@ export function readRoadmap(file, plans = []) {
 
 function main() {
   const args = process.argv.slice(2);
-  for (const flag of ['--plans', '--out']) {
+  for (const flag of ['--plans', '--out', '--engine']) {
     const at = args.indexOf(flag);
     if (at >= 0 && !args[at + 1]) {
       console.error(`${flag} needs a folder after it. Usage is at the top of plan-status.mjs.`);
       process.exit(2);
     }
   }
+  const ei = args.indexOf('--engine');
+  const engineDir = ei >= 0 ? resolve(args[ei + 1]) : join(root, 'netrunner-engine');
   const pi = args.indexOf('--plans');
   const dir = pi >= 0 ? resolve(args[pi + 1]) : join(root, 'docs/plans');
   const plans = readPlans(dir);
@@ -355,6 +493,15 @@ function main() {
     return;
   }
 
+  const known = readKnownFailures(engineDir, plans);
+  const weeks = plans.flatMap((p) => (p.findings.open + p.findings.fixed + p.findings.dropped ? findingsByWeek(join(dir, `${p.slug}.md`)) : []));
+  const leftovers = plans.flatMap((p) => p.findings.doneAreaOpen.map((r) => ({ plan: p.slug, ...r })));
+
+  if (args.includes('--report')) {
+    console.log(report({ known, weeks, leftovers }));
+    return;
+  }
+
   const oi = args.indexOf('--out');
   if (oi >= 0) {
     const out = resolve(args[oi + 1]);
@@ -363,6 +510,7 @@ function main() {
     const meta = [
       { label: 'plan-status.mjs', value: source, type: 'code', lang: 'javascript' },
       { label: 'Input', value: 'docs/roadmap.md and docs/plans/*.md in nhoople/netrunner' },
+      { label: 'Known failures', value: known ? `tests/generated/known-failures-by-area.json in ${known.source}` : 'no netrunner-engine checkout' },
       { label: 'Generated', value: new Date().toISOString() },
     ];
     const rows = {
@@ -386,6 +534,10 @@ function main() {
         Object.entries(p.findings.byGroup).map(([group, c]) => ({ plan: p.slug, group, ...c })),
       ),
       path: roadmap.path,
+      weeks,
+      known: known ? known.rows : [],
+      leftovers,
+      knownProblems: known ? known.problems.map((problem) => ({ problem })) : [],
     };
     // One file, so a refresh is one upload. The page splits it into five datasets.
     const file = join(out, 'plan-status.json');
@@ -395,7 +547,36 @@ function main() {
   }
 
   const { problems: _, ...road } = roadmap;
-  console.log(JSON.stringify({ roadmap: road, plans: plans.map(({ problems, ...p }) => p) }, null, 1));
+  console.log(JSON.stringify({ roadmap: road, plans: plans.map(({ problems, ...p }) => p), knownFailures: known, findingsByWeek: weeks }, null, 1));
+}
+
+// The --report text: known failures by area, leftovers in finished areas,
+// and open against fixed findings by week, as a bar chart.
+export function report({ known, weeks, leftovers }) {
+  const out = [];
+  if (known) {
+    const lists = Object.keys(known.total);
+    const areas = [...new Set(known.rows.map((r) => r.area))];
+    out.push(`Known failures by area (${known.source})`, '');
+    out.push(`| Area | ${lists.join(' | ')} | Total |`, `|---|${lists.map(() => '---:|').join('')}---:|`);
+    for (const a of areas) {
+      const row = known.rows.filter((r) => r.area === a);
+      const name = row[0].name ? ` ${row[0].name}` : '';
+      const n = (l) => row.find((r) => r.list === l)?.count || 0;
+      out.push(`| ${a}${name} | ${lists.map(n).join(' | ')} | ${lists.reduce((t, l) => t + n(l), 0)} |`);
+    }
+    out.push(`| All | ${lists.map((l) => known.total[l]).join(' | ')} | ${lists.reduce((t, l) => t + known.total[l], 0)} |`);
+    for (const p of known.problems) out.push(`Problem: ${p}`);
+  } else out.push('Known failures: no netrunner-engine checkout with tests/generated/known-failures-by-area.json (pass --engine DIR).');
+  out.push('', `Open findings in finished areas: ${leftovers.length}`);
+  for (const r of leftovers) out.push(`- ${r.plan}, area ${r.area}: ${r.finding.slice(0, 120)}`);
+  out.push('', 'Findings by week (end of week; # open, + fixed)');
+  const max = Math.max(1, ...weeks.map((w) => w.open + w.fixed));
+  const scale = 60 / max;
+  for (const w of weeks) {
+    out.push(`${w.plan.slice(0, 24).padEnd(24)} ${w.week}  ${'#'.repeat(Math.round(w.open * scale))}${'+'.repeat(Math.round(w.fixed * scale))}  ${w.open} open, ${w.fixed} fixed`);
+  }
+  return out.join('\n');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
