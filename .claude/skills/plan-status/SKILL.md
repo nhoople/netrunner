@@ -19,21 +19,28 @@ Run it after editing the roadmap or any plan in `docs/plans/`. The meta repo's `
 
 ## Where things stand, in chat
 
-1. Run `node .claude/skills/plan-status/plan-status.mjs` from the workspace root. It prints `{ roadmap, plans }`: the roadmap's status, paragraph, questions and path to version 1, then each plan's status, its "Where it stands" paragraph, its slices with their status and PRs, what is waiting on Nathaniel, and the findings counts.
+1. Run `node .claude/skills/plan-status/plan-status.mjs` from the workspace root. It prints `{ roadmap, plans, knownFailures, findingsByWeek }`: the roadmap's status, paragraph, questions and path to version 1, then each plan's status, its "Where it stands" paragraph, its slices with their status and PRs, what is waiting on Nathaniel, the findings counts and `findings.doneAreaOpen` (open findings left in an area whose slice is done), the engine's known failures by area, and open against fixed findings at the end of each week. `--report` prints the last three as text.
 2. Draw it with `show_widget`: the path to version 1 first, one box per step with the current one marked, then a card per plan (active first, then paused, not started, done) with its status and paragraph, then a row of pills per slice group in plan order. Pills are colored by status: done teal, running amber, next outlined, to do gray. Put anything waiting on him at the top, each with its recommended answer.
 3. Under it, a few lines of prose: what is next, and what needs his answer.
+
+When asked about the CR audit's progress, also draw the known failures by area (one bar per area, in run order, split by list) and the findings by week (open against fixed, one bar per week), and name any open finding left in a finished area.
+
+### Where the numbers come from
+
+- **Known failures** are read from `tests/generated/known-failures-by-area.json` in the `netrunner-engine` checkout inside the workspace (`--engine DIR` for another), which the engine's known-failures check keeps current. That checkout is on master, which `/sync` keeps level with GitHub. It is not the engine tag the README pin table names: the lists change on master with each area's PR, and a release comes later. A tag naming an area whose slice is done, or no slice under "Areas, in run order", is listed under `knownFailures.problems`: the engine's open areas (`tests/known-failures/areas.ts`) have fallen behind the plan.
+- **Findings by week** come from the git history of each plan and its `findings.md`: the last commit of each week (Monday to Sunday, UTC), read with the same parser, and the working tree for this week. Before 2026-11-22 (meta #366) findings had no Status column, so the history starts that week.
 
 Say what the plans say. If a plan looks out of date (a merged PR whose slice still says `running`), say so and offer to fix the plan instead of drawing over it.
 
 ## Refresh the page
 
-The page is an Artifact made from the Data type. Its address is in `notes.md` (local, not in git) under "Plan status page". Its page is [`page.html`](page.html), stored in the artifact as `files/index.html`. Its five datasets (`plans`, `slices`, `waiting`, `findings`, `path`) all read one uploaded file, `plan-status.json`. The roadmap's questions are rows of `waiting` with `plan: "roadmap"`.
+The page is an Artifact made from the Data type. Its address is in `notes.md` (local, not in git) under "Plan status page". Its page is [`page.html`](page.html), stored in the artifact as `files/index.html`. Its eight datasets (`plans`, `slices`, `waiting`, `findings`, `path`, `weeks`, `known`, `leftovers`) all read one uploaded file, `plan-status.json`. The roadmap's questions are rows of `waiting` with `plan: "roadmap"`. Refresh it with the engine checkout level with master too, so `known` is current. The file's `knownProblems` (an engine tag naming a done or missing area) is not drawn: when it is not empty, say so in the refresh line.
 
 From the meta checkout on `main`, after it is level with origin:
 
 1. `node .claude/skills/plan-status/plan-status.mjs --out <scratchpad>/plan-status` writes `plan-status.json`.
 2. Upload it: `Artifact` `publish` with the page's `url`, `asset: true` and that `file_path`. Note the new `/_blob/<id>`.
-3. `ArtifactData` `get` each of `datasets/plans`, `datasets/slices`, `datasets/waiting`, `datasets/findings`, `datasets/path` for its `version` and old `source.url`. Then one `batch` of five `update`s, each pinned with `if_version`: `{"source": {"url": "/_blob/<new id>"}, "updated": {"at": "<now, ISO>", "by": "Claude, plan-status script"}}`.
+3. `ArtifactData` `get` each of `datasets/plans`, `datasets/slices`, `datasets/waiting`, `datasets/findings`, `datasets/path`, `datasets/weeks`, `datasets/known`, `datasets/leftovers` for its `version` and old `source.url`. Then one `batch` of `update`s, each pinned with `if_version`: `{"source": {"url": "/_blob/<new id>"}, "updated": {"at": "<now, ISO>", "by": "Claude, plan-status script"}}`. A dataset the page names that does not exist yet (`weeks`, `known` and `leftovers` were added on 2026-12-02) is a `set` of the same shape in that batch.
 4. If `page.html` changed since the last refresh, also `set` `files/index.html` to `{"text": <page.html>}` in that batch, pinned to its version.
 5. Delete the old upload (`Artifact` `delete` with the `url` and the old id as `path`) once no dataset names it.
 6. Read `data/users/me/check` (and `runs`, if it exists) with `ArtifactData`. `passed` means the page drew without errors. `checking` that stays put means nobody has it open, which is fine.

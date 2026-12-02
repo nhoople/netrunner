@@ -1,6 +1,6 @@
 <meta name="dash-one-writer">
 <style>
-  /* Layout: one column. The path to version 1, what waits on Nathaniel, then a card per plan with its slices as pills, then open findings. */
+  /* Layout: one column. The path to version 1, what waits on Nathaniel, then a card per plan with its slices as pills, then findings by area and by week, the engine's known failures by area, and open findings left in finished areas. */
   .ps { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
   .ps-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
   .ps-takeaway { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 70ch; }
@@ -108,12 +108,32 @@
     <div class="ps-rows" data-draw="findings" data-source="findings findings-other"></div>
   </section>
 
+  <section id="weeks" class="ps-section">
+    <h2>Findings by week</h2>
+    <p class="ps-note">Open and fixed findings at the end of each week, from the git history of each plan's findings. A growing open bar means the slices file faster than the areas fix.</p>
+    <ul class="ps-legend"><li><span class="ps-swatch" data-swatch="0"></span>open</li><li><span class="ps-swatch" style="background:var(--color-ok)"></span>fixed</li></ul>
+    <div class="ps-rows" data-draw="weeks" data-source="weeks"></div>
+  </section>
+
+  <section id="known" class="ps-section">
+    <h2>Known failures by area</h2>
+    <p class="ps-note">Entries the engine's checks switch off until an area fixes them: state invariant problems, failing playout seeds, and skipped tests. Each names the area or paired cut that clears it, in run order. An area is done only when its entries are gone.</p>
+    <ul class="ps-legend" data-draw="known-legend" data-source="known"></ul>
+    <div class="ps-rows" data-draw="known" data-source="known"></div>
+  </section>
+
+  <section id="leftovers" class="ps-section">
+    <h2>Open findings in finished areas</h2>
+    <p class="ps-note">A finished area's open finding moves on to the next area that touches its code, or to the next paired cut's cleanup. This list should stay empty.</p>
+    <div data-draw="leftovers" data-source="leftovers"></div>
+  </section>
+
   <p class="ps-foot">Drawn from <code>docs/roadmap.md</code> and the plans in <code>docs/plans</code> on the meta repo's main branch by the plan-status script. Refreshed by /sync at the end of each working session.</p>
 </div>
 
 <script>
   // Every dataset is one key of the same plan-status.json.
-  for (const key of ['plans', 'slices', 'waiting', 'findings', 'path']) {
+  for (const key of ['plans', 'slices', 'waiting', 'findings', 'path', 'weeks', 'known', 'leftovers']) {
     dash.loader(key, {
       description: 'Takes the "' + key + '" list out of plan-status.json.',
       fn: ({ answer }) => {
@@ -291,5 +311,69 @@
             r.fixed ? [', ', h('span', { 'data-source': src, 'data-field': 'fixed', 'data-where': where }, String(r.fixed)), ' fixed'] : '')),
       ];
     }));
+  });
+
+  // Bars scaled to the largest total, as the findings rows are.
+  const bars = (parts, total, max, label) =>
+    h('span', { class: 'ps-fill', role: 'img', 'aria-label': label, style: 'width:calc((100% - 8rem) * ' + (total / max) + ')' },
+      ...parts.map(([n, color]) => h('span', { style: 'width:' + (100 * n / (total || 1)) + '%;background:' + color })));
+
+  for (const sw of document.querySelectorAll('[data-swatch]')) sw.style.background = dash.colors[Number(sw.dataset.swatch)];
+
+  dash.draw('weeks', (el) => {
+    const d = dash.data('weeks');
+    if (d.status !== 'ok') { el.replaceChildren(d.status === 'error' ? h('p', { class: 'ps-none' }, 'The weeks did not load.') : '—'); return; }
+    if (!d.data.length) { el.replaceChildren(h('p', { class: 'ps-none' }, 'No findings history yet.')); return; }
+    const plans = new Set(d.data.map((r) => r.plan));
+    const max = Math.max(...d.data.map((r) => r.open + r.fixed), 1);
+    el.replaceChildren(...d.data.flatMap((r, i) => [
+      h('span', { class: 'ps-label', title: r.plan }, (plans.size > 1 ? r.plan + ', ' : '') + 'week of ' + r.week),
+      h('span', { class: 'ps-track' },
+        bars([[r.open, dash.colors[0]], [r.fixed, 'var(--color-ok)']], r.open + r.fixed, max, r.open + ' open, ' + r.fixed + ' fixed'),
+        h('span', { class: 'ps-count' },
+          h('b', { class: 'ps-num', 'data-source': 'weeks', 'data-field': 'open', 'data-row': i }, String(r.open)), ' open, ',
+          h('span', { 'data-source': 'weeks', 'data-field': 'fixed', 'data-row': i }, String(r.fixed)), ' fixed')),
+    ]));
+  });
+
+  const knownLists = (rows) => [...new Set(rows.map((r) => r.list))];
+  dash.draw('known-legend', (el) => {
+    const d = dash.data('known');
+    if (d.status !== 'ok' || !d.data.length) { el.replaceChildren(); return; }
+    el.replaceChildren(...knownLists(d.data).map((l, i) =>
+      h('li', {}, h('span', { class: 'ps-swatch', style: 'background:' + dash.colors[i % dash.colors.length] }), l)));
+  });
+
+  dash.draw('known', (el) => {
+    const d = dash.data('known');
+    if (d.status !== 'ok') { el.replaceChildren(d.status === 'error' ? h('p', { class: 'ps-none' }, 'The known failures did not load.') : '—'); return; }
+    if (!d.data.length) { el.replaceChildren(h('p', { class: 'ps-none' }, 'No known failures, or no engine checkout when the page was refreshed.')); return; }
+    const lists = knownLists(d.data);
+    const areas = [...new Set(d.data.map((r) => r.area))];
+    const total = (a) => d.data.filter((r) => r.area === a).reduce((t, r) => t + r.count, 0);
+    const max = Math.max(...areas.map(total), 1);
+    el.replaceChildren(...areas.flatMap((a) => {
+      const rows = d.data.filter((r) => r.area === a);
+      const n = (l) => rows.find((r) => r.list === l)?.count || 0;
+      const title = (a === 'none' ? 'No area' : /^Cut /.test(a) ? a : 'Area ' + a) + (rows[0].name ? ': ' + rows[0].name : '');
+      return [
+        h('span', { class: 'ps-label', title }, title),
+        h('span', { class: 'ps-track' },
+          bars(lists.map((l, i) => [n(l), dash.colors[i % dash.colors.length]]), total(a), max,
+            lists.map((l) => n(l) + ' ' + l).join(', ')),
+          h('span', { class: 'ps-count' }, h('b', { class: 'ps-num' }, String(total(a))),
+            ' (' + lists.filter((l) => n(l)).map((l) => n(l) + ' ' + l).join(', ') + ')')),
+      ];
+    }));
+  });
+
+  dash.draw('leftovers', (el) => {
+    const d = dash.data('leftovers');
+    if (d.status !== 'ok') { el.replaceChildren(d.status === 'error' ? h('p', { class: 'ps-none' }, 'The list did not load.') : '—'); return; }
+    if (!d.data.length) { el.replaceChildren(h('p', { class: 'ps-none' }, 'None: every finished area has moved its open findings on.')); return; }
+    el.replaceChildren(h('ul', { class: 'ps-asks' }, ...d.data.map((r, i) =>
+      h('li', { class: 'ps-ask' },
+        h('span', { class: 'ps-ask-plan' }, r.plan + ', ' + (/^Cut /.test(r.area) ? r.area : 'area ' + r.area)),
+        h('span', { class: 'ps-ask-detail', 'data-source': 'leftovers', 'data-field': 'finding', 'data-row': i }, r.finding)))));
   });
 </script>

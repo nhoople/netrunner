@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { readPlan, readPlans, readRoadmap } from './plan-status.mjs';
+import { execFileSync } from 'node:child_process';
+import { readPlan, readPlans, readRoadmap, areaId, findingGroup, findingsByWeek, readKnownFailures, report, weekOf } from './plan-status.mjs';
 
 const GOOD = `# A plan
 
@@ -203,4 +204,121 @@ test('a roadmap step that links a missing plan, or a misnumbered step, fails', (
 test('an undated decision or a crossed-out open question fails', () => {
   assert.match(roadmap(ROADMAP.replace('| 2026-11-27 | Public |', '| soon | Public |')).problems.join('\n'), /no YYYY-MM-DD date/);
   assert.match(roadmap(ROADMAP.replace('- **Queue formats.**', '- ~~**Queue formats.**~~')).problems.join('\n'), /crossed-out/);
+});
+
+// TL-known-failures: areas, leftovers in finished areas, known failures by area, findings by week.
+
+const AREAS_PLAN = `# Areas plan
+
+## Where it stands
+
+**Status:** active. Updated 2026-12-02.
+
+Area 1 is done.
+
+## Waiting on you
+
+Nothing.
+
+## Slices
+
+### Areas, in run order
+
+| ID | Area | Status | PR |
+|---|---|---|---|
+| 1 | Hosting | done | engine #1 |
+| 14 | Run flow | to do | |
+| Cut A1 | Cut A, part 1 | done | cards #1 |
+| Cut A2 | Cut A, part 2 | done | cards #2 |
+| Cut B | Paired cut B | to do | |
+
+## Findings
+
+| Area | Finding | Status |
+|---|---|---|
+| 1 Hosting | Left behind | open |
+| 1 Hosting | ~~Fixed one~~ | fixed |
+| 14 Run flow (moved from area 1) | Moved on | open |
+| Cut B (cleanup) | For the cut | open |
+| Cut A (card JSON) | Left in cut A | open |
+| Tooling | No area | open |
+
+## Done
+
+It works.
+`;
+
+test('an area id comes from a findings group or a known-failure tag', () => {
+  assert.equal(areaId('14 Run flow'), '14');
+  assert.equal(areaId('area 14'), '14');
+  assert.equal(areaId('Cut B (cleanup)'), 'Cut B');
+  assert.equal(areaId('cut B'), 'Cut B');
+  assert.equal(areaId('Cut A1'), 'Cut A1');
+  assert.equal(areaId('Tooling'), null);
+  assert.equal(areaId('RF (fidelity)'), null);
+  assert.equal(areaId('1.21 Visibility'), null);
+  assert.equal(findingGroup('14 Run flow (moved from area 2)'), '14 Run flow');
+});
+
+test('an open findings row left in a finished area is listed; a moved one counts under its new area', () => {
+  const p = plan(AREAS_PLAN);
+  assert.deepEqual(p.problems, []);
+  assert.deepEqual(p.findings.doneAreaOpen, [
+    { area: '1', group: '1 Hosting', finding: 'Left behind' },
+    { area: 'Cut A', group: 'Cut A (card JSON)', finding: 'Left in cut A' },
+  ]);
+  assert.deepEqual(p.findings.byGroup['14 Run flow'], { open: 1, fixed: 0, dropped: 0 });
+});
+
+function engine(lists) {
+  const dir = mkdtempSync(join(tmpdir(), 'engine-'));
+  mkdirSync(join(dir, 'tests/generated'), { recursive: true });
+  const total = Object.fromEntries(Object.entries(lists).map(([l, c]) => [l, Object.values(c).reduce((a, b) => a + b, 0)]));
+  writeFileSync(join(dir, 'tests/generated/known-failures-by-area.json'), JSON.stringify({ areas: [], total, lists }));
+  return dir;
+}
+
+test('known failures are counted by area in run order, and a tag for a done or missing slice is a problem', () => {
+  const p = plan(AREAS_PLAN);
+  const k = readKnownFailures(engine({ invariants: { 'cut B': 2, 'area 14': 3 }, 'skipped tests': { 'area 1': 1, 'area 99': 1 } }), [p]);
+  assert.deepEqual(k.rows.map((r) => [r.list, r.area, r.count]), [
+    ['skipped tests', '1', 1],
+    ['invariants', '14', 3],
+    ['invariants', 'Cut B', 2],
+    ['skipped tests', '99', 1],
+  ]);
+  assert.equal(k.problems.length, 2);
+  assert.match(k.problems.join('\n'), /"area 1", whose slice is done/);
+  assert.match(k.problems.join('\n'), /"area 99", which is not a slice/);
+  assert.match(report({ known: k, weeks: [], leftovers: [] }), /\| 14 Run flow \| 3 \| 0 \| 3 \|/);
+  assert.equal(readKnownFailures(mkdtempSync(join(tmpdir(), 'no-engine-')), [p]), null);
+});
+
+test('findings by week read the last commit of each week from git, and the working tree for this week', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'plan-git-'));
+  const g = (date, ...args) => execFileSync('git', ['-C', dir, ...args], { env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+  g('2026-11-02T10:00:00Z', 'init', '-q');
+  const file = join(dir, 'a-plan.md');
+  const commit = (date, text) => {
+    writeFileSync(file, text);
+    g(date, 'add', '.');
+    g(date, 'commit', '-q', '-m', date);
+  };
+  commit('2026-11-03T10:00:00Z', GOOD); // 1 open, 1 fixed
+  commit('2026-11-05T10:00:00Z', GOOD.replace('| 1 | A bug | open |', '| 1 | A bug | open |\n| 1 | B bug | open |')); // later that week: 2 open
+  commit('2026-11-11T10:00:00Z', GOOD.replace('| 1 | A bug | open |', '| 1 | ~~A bug~~ | fixed |')); // next week: 0 open, 2 fixed
+  writeFileSync(file, GOOD.replace('| 1 | A bug | open |', '| 1 | A bug | open |\n| 1 | C | open |\n| 1 | D | open |'));
+  const weeks = findingsByWeek(file);
+  assert.deepEqual(weeks.map((w) => [w.week, w.open, w.fixed]), [
+    ['2026-11-02', 2, 1],
+    ['2026-11-09', 0, 2],
+    [weekOf(new Date()), 3, 1],
+  ]);
+  assert.match(report({ known: null, weeks, leftovers: [] }), /2026-11-09 .* 0 open, 2 fixed/);
+});
+
+test('a week starts on Monday, UTC', () => {
+  assert.equal(weekOf('2026-12-02T23:00:00Z'), '2026-11-30');
+  assert.equal(weekOf('2026-11-30T00:00:00Z'), '2026-11-30');
+  assert.equal(weekOf('2026-11-29T23:59:59Z'), '2026-11-23');
 });
