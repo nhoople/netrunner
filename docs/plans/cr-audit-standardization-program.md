@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-01.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id (engine `v1.148.10`: seats cannot follow a seen card into a hidden zone) and FX-urtica (cards `v1.148.3`, engine `v1.148.11`: four access abilities only while installed). Cut A1 is done (cards `v1.148.4`, engine `v1.148.12`): about 20 cards play as printed and icebreaker interface abilities come from the card data (CR 3.9.5e); cards needing an engine change are filed under their areas. Next: cut A2 (flags and labels), then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id (engine `v1.148.10`: seats cannot follow a seen card into a hidden zone) and FX-urtica (cards `v1.148.3`, engine `v1.148.11`: four access abilities only while installed). Cut A1 is done (cards `v1.148.4`, engine `v1.148.12`): about 20 cards play as printed and icebreaker interface abilities come from the card data (CR 3.9.5e); cards needing an engine change are filed under their areas. Running: cut A2, the area 1–4 card flags as declared abilities and the 265 missing labels, in one paired release. Then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
@@ -491,7 +491,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 3 | Swap | done | engine #1096, #1097 (release), game #354, meta #454 | engine (+ cards, game) | after area 2, MV, PF-S3f and the [repository layout plan](done/repo-layout.md) | See the [Areas](#areas) table. |
 | 4 | Visibility | done | engine #1105, #1106 (release), #1107, game #355, meta #460 | engine (+ cards, game) | after area 3 | See the [Areas](#areas) table. |
 | Cut A1 | Paired cut A, card fixes | done | cards #326, engine #1112, #1113 (release), game #358, meta #471 | cards + engine + game + meta | after area 4 | Split 2026-12-01 (the inventory found no aliases to drop). The cut A findings rows and printed-sweep cards that card JSON alone fixes, about 40 cards (Lionsmane, Flip Switch, Professional Contacts, the `may_resolve_subroutine_on_rezzed_ice` rename, Mycoweb's filter, the breakers' interface marks, Boto, Time Bomb and others), each with an engine test that fails on the old cards pin. One paired release. |
-| Cut A2 | Paired cut A, flags and labels | to do | | cards + engine + game + meta | after cut A1 | The card flags whose readers build area 1–4 kinds (about 24) become declared abilities or fields, their engine readers deleted; the 265 missing labels on areas 1–4's conditional and play abilities, in their own cards PR. One paired release. |
+| Cut A2 | Paired cut A, flags and labels | running | | cards + engine + game + meta | after cut A1 | The card flags whose readers build area 1–4 kinds (about 24) become declared abilities or fields, their engine readers deleted; the 265 missing labels on areas 1–4's conditional and play abilities, in their own cards PR. One paired release. |
 | 14 | Run flow | to do | | engine (+ cards, game) | after area 4, before area 5 | See the [Areas](#areas) table. |
 | 5 | Corp install | to do | | engine (+ cards, game) | after area 14 | See the [Areas](#areas) table. |
 | 6 | Runner install | to do | | engine (+ cards, game) | after area 5 | See the [Areas](#areas) table. |
