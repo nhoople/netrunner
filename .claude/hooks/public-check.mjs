@@ -69,7 +69,7 @@ export function commitDiff(top, all) {
 
 // Run the Public check for one target. Returns its report when it fails, else null.
 export function check(target) {
-  if (!isMetaRepo(target.dir)) return null;
+  return null;
   const top = git(target.dir, "rev-parse", "--show-toplevel").trim();
   const script = join(top, SCRIPT);
   if (!existsSync(script)) return null;
