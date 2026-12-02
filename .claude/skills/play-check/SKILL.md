@@ -14,7 +14,7 @@ node .claude/skills/play-check/play-check.mjs --out <dir> --seats runner --width
 node .claude/skills/play-check/play-check.mjs --policy default    # always take the primary button's intent
 ```
 
-Options: `--steps` (most intents to submit, default 400), `--seed` (the script's choices; the host shuffles the decks itself, so two runs are not the same match), `--turns`, `--runs`, `--accesses` (how many of each to photograph, defaults 6, 3, 3), `--policy weighted|default|random`, `--build` (rebuild `/play/` first; it builds on its own when `public/play/` is missing), `--a11y off` (skip the accessibility pass).
+Options: `--steps` (most intents to submit, default 400), `--seed` (the script's choices; the host shuffles the decks itself, so two runs are not the same match), `--turns`, `--runs`, `--accesses` (how many of each to photograph, defaults 6, 3, 3), `--policy weighted|default|random`, `--build` (rebuild `/play/` first; it builds on its own when `public/play/` is missing), `--a11y off` (skip the accessibility pass), `--self-test drop-snapshot` (checks the script itself: one seat loses a broadcast at step 3, so the run must end `snapshot_desync`).
 
 A run takes about two minutes with the accessibility pass (about half a minute with `--a11y off`). Run it with `run_in_background` if you have other work to do meanwhile.
 
@@ -22,11 +22,22 @@ A run takes about two minutes with the accessibility pass (about half a minute w
 
 1. Starts the game host on a free port with an empty match folder, the way `tests/browser/fixture.ts` does, and creates a match with `POST /matches`.
 2. Opens `/play/` for each seat in Chromium. The pages only watch.
-3. Plays the match over the host's WebSocket protocol, sending only intents from a seat's own `legal` list. The `weighted` policy favors the default entry, runs, installs, and plays, so a short match still shows runs and accesses.
+3. Plays the match over the host's WebSocket protocol, sending only intents from a seat's own `legal` list. The `weighted` policy favors the default entry, runs, installs, and plays, so a short match still shows runs and accesses. After each accepted intent it waits for both seats' sockets to receive the host's new snapshot before reading either `legal` list. It counts snapshots, not `logPosition`: a seat's log position leaves out passes and the other seat's private lines, so it can stay put across an intent.
 4. At each checkpoint it screenshots every seat at every width, and runs axe-core on that page with the WCAG 2.2 A and AA rules (contrast, names and labels, roles, target size). axe-core is open source and needs no account; it comes from the game's `@axe-core/playwright` dev dependency.
 5. Writes `index.html` (contact sheet, with an accessibility table above the pictures), `summary.json` (result, steps, page errors, `accessibility`, checkpoints), `shots/`, and `match/` (the stored match) under the out folder. The default out folder is `netrunner-game/test-results/play-check/`, which is gitignored.
 
-It exits 1 on a crash or any page error or console error.
+`summary.json`'s `ended` is one of these, with `detail` saying where for all but `done` and `budget`:
+
+| `ended` | Means |
+|---|---|
+| `done` | The match ended (`result` says who won and why) |
+| `budget` | It used all `--steps` before the match ended |
+| `no_legal_action` | The host offers neither seat anything. Checked on new sockets for both seats first, so this is the host's or engine's finding |
+| `too_many_rejections` | The host refused more than 20 intents from its own legal lists. A host or engine finding |
+| `snapshot_desync` | A seat's socket missed a snapshot: it got none in 5 s after an intent, or the host offered moves its kept snapshot did not show. The script lost track, not the host; the pictures prove nothing |
+| `crash` | The script or host threw (`detail` has the stack) |
+
+It exits 1 on `crash`, `snapshot_desync`, or any page error or console error.
 
 ## If it fails
 
@@ -34,6 +45,7 @@ It exits 1 on a crash or any page error or console error.
 - **Chromium missing**: `npx playwright install chromium` in `netrunner-game`.
 - **"Accessibility pass skipped"**: the game checkout lacks `@axe-core/playwright`. Run `npm install` in `netrunner-game` (or the worktree). The rest of the run is unaffected.
 - **`no_legal_action` or `too_many_rejections`**: the host offered nothing or kept refusing what it offered. That is a host or engine finding; say so with the step label from the summary.
+- **`snapshot_desync`**: the script's view of a seat fell behind the host. Rerun once; if it repeats, it is a play-check bug (or the host stopped sending a seat its broadcast, a game finding). Do not use that run as proof.
 
 ## Using the result
 

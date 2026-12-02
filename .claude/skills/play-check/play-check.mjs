@@ -13,7 +13,7 @@
  *   node .claude/skills/play-check/play-check.mjs [--game <dir>] [--out <dir>]
  *     [--steps 400] [--seed 1] [--widths phone,desktop] [--seats corp,runner,spectator]
  *     [--turns 6] [--runs 3] [--accesses 3] [--policy weighted|default|random] [--build]
- *     [--a11y on|off]
+ *     [--a11y on|off] [--self-test drop-snapshot]
  *
  * At every screenshot it also runs axe-core (WCAG 2.2 A and AA rules) on each
  * seat's page and reports each failing rule once, with where it was seen.
@@ -44,7 +44,7 @@ if (flag("help")) {
   console.log(
     "node .claude/skills/play-check/play-check.mjs [--game <dir>] [--out <dir>] [--steps N] [--seed N]\n" +
       "  [--widths phone,desktop] [--seats corp,runner,spectator] [--turns N] [--runs N] [--accesses N]\n" +
-      "  [--policy weighted|default|random] [--build] [--a11y on|off]",
+      "  [--policy weighted|default|random] [--build] [--a11y on|off] [--self-test drop-snapshot]",
   );
   process.exit(0);
 }
@@ -57,6 +57,11 @@ const policy = arg("policy", "weighted");
 const maxTurns = Number(arg("turns", "6"));
 const maxRuns = Number(arg("runs", "3"));
 const maxAccesses = Number(arg("accesses", "3"));
+// --self-test drop-snapshot: at step SELF_TEST_STEP the seat that did not act
+// loses its copy of the broadcast, so the run must end `snapshot_desync`.
+const selfTest = arg("self-test", null);
+const SELF_TEST_STEP = 3;
+const SIDES = ["corp", "runner"];
 
 const WIDTHS = {
   phone: { width: 375, height: 812 },
@@ -67,6 +72,7 @@ const seats = arg("seats", "corp,runner,spectator").split(",").filter(Boolean);
 for (const w of widths) if (!(w in WIDTHS)) throw new Error(`Unknown width ${w}; use ${Object.keys(WIDTHS).join(", ")}`);
 for (const s of seats) if (!["corp", "runner", "spectator"].includes(s)) throw new Error(`Unknown seat ${s}`);
 if (!["weighted", "default", "random"].includes(policy)) throw new Error(`Unknown policy ${policy}`);
+if (selfTest !== null && selfTest !== "drop-snapshot") throw new Error(`Unknown --self-test ${selfTest}; use drop-snapshot`);
 
 if (!existsSync(join(gameDir, "package.json"))) throw new Error(`No game checkout at ${gameDir}`);
 const requireFromGame = createRequire(join(gameDir, "package.json"));
@@ -221,36 +227,68 @@ async function startHost(matchDir) {
   return { child, origin: `http://127.0.0.1:${port}` };
 }
 
-/** One seat's socket: keeps the latest snapshot and lets a caller wait for the next. */
+/**
+ * One seat's socket: keeps the latest snapshot and how many it has received.
+ *
+ * The host sends every seat one snapshot for each intent it accepts
+ * (`broadcastSnapshot` in the game's `src/server.ts`), so the count, not the
+ * log position, says whether a seat has caught up. A seat's `logPosition`
+ * counts only the log lines that seat may read and leaves out passes, so it
+ * can stay put across an intent or differ between the seats for good.
+ */
 function connectSeat(origin, token) {
   const url = new URL("/", origin.replace(/^http/, "ws"));
   url.searchParams.set("token", token);
   const socket = new WebSocket(url.toString());
-  const seat = { socket, snap: null, errors: [], waiters: [] };
+  const seat = { socket, snap: null, count: 0, dropNext: false, errors: [], waiters: [] };
   socket.on("message", (raw) => {
     const msg = JSON.parse(raw.toString());
     if (msg.type === "snapshot") {
+      // --self-test drop-snapshot: lose one broadcast, as a stale seat would.
+      if (seat.dropNext) {
+        seat.dropNext = false;
+        return;
+      }
       seat.snap = msg;
+      seat.count += 1;
       for (const w of seat.waiters.splice(0)) w();
     } else if (msg.type === "error") {
       seat.errors.push(msg.message);
       for (const w of seat.waiters.splice(0)) w();
     }
   });
+  // A later socket error must not kill the run before summary.json is written;
+  // a seat that stops hearing the host ends the run through its wait instead.
+  socket.on("error", () => undefined);
   seat.ready = new Promise((ok, fail) => {
     socket.once("error", fail);
     seat.waiters.push(ok);
   });
-  seat.next = () =>
-    new Promise((ok, fail) => {
-      const timer = setTimeout(() => fail(new Error("No reply from the host in 15 s")), 15_000);
-      seat.waiters.push(() => {
-        clearTimeout(timer);
-        ok();
-      });
-    });
   return seat;
 }
+
+/** Resolves true once `test()` holds after a message to `seat`, or false after `ms`. */
+function waitFor(seat, test, ms) {
+  if (test()) return Promise.resolve(true);
+  return new Promise((ok) => {
+    const check = () => {
+      if (!test()) {
+        seat.waiters.push(check);
+        return;
+      }
+      clearTimeout(timer);
+      ok(true);
+    };
+    const timer = setTimeout(() => {
+      seat.waiters = seat.waiters.filter((w) => w !== check);
+      ok(false);
+    }, ms);
+    seat.waiters.push(check);
+  });
+}
+
+/** How long the other seat's copy of a broadcast may take before the run ends `snapshot_desync`. */
+const SYNC_MS = 5_000;
 
 // ---- checkpoints
 
@@ -340,6 +378,20 @@ try {
   const drivers = { corp: connectSeat(host.origin, tokens.corp), runner: connectSeat(host.origin, tokens.runner) };
   await Promise.all([drivers.corp.ready, drivers.runner.ready]);
 
+  /** Each seat's snapshot as the host has it now: a new socket gets one on joining. */
+  async function freshSnapshots() {
+    const fresh = { corp: connectSeat(host.origin, tokens.corp), runner: connectSeat(host.origin, tokens.runner) };
+    // A socket error shows up as no snapshot below, not as an unhandled rejection.
+    for (const s of SIDES) fresh[s].ready.catch(() => undefined);
+    try {
+      const joined = await Promise.all(SIDES.map((s) => waitFor(fresh[s], () => fresh[s].snap !== null, 15_000)));
+      if (joined.includes(false)) throw new Error("A new seat socket got no snapshot from the host in 15 s");
+      return { corp: fresh.corp.snap, runner: fresh.runner.snap };
+    } finally {
+      for (const s of SIDES) fresh[s].socket.close();
+    }
+  }
+
   async function shoot(name) {
     const latest = drivers.corp.snap;
     const entry = { name, step: steps, step_label: latest?.timing?.label ?? "", images: {} };
@@ -381,21 +433,40 @@ try {
       ...(drivers.runner.snap?.legal ?? []).map((entry) => ({ seat: "runner", entry })),
     ];
     if (options.length === 0) {
-      ended = "no_legal_action";
+      // Ask the host again on new sockets before calling it the host's finding.
+      const fresh = await freshSnapshots();
+      if (fresh.corp.result?.done) {
+        ended = "done";
+        finalResult = fresh.corp.result;
+        break;
+      }
+      const offered = SIDES.filter((s) => (fresh[s].legal ?? []).length > 0);
+      if (offered.length > 0) {
+        ended = "snapshot_desync";
+        detail =
+          `Both seats' snapshots offered nothing, but the host offers ${offered
+            .map((s) => `${s} ${fresh[s].legal.length} moves`)
+            .join(" and ")} at "${fresh.corp.timing?.label ?? ""}". ` +
+          `Log positions, kept and fresh: ${SIDES.map((s) => `${s} ${drivers[s].snap?.logPosition} and ${fresh[s].logPosition}`).join(", ")}.`;
+      } else {
+        ended = "no_legal_action";
+        detail = `A fresh snapshot for each seat offers nothing at "${fresh.corp.timing?.label ?? ""}".`;
+      }
       break;
     }
     const choice = pick(options);
     const actor = drivers[choice.seat];
-    const errorsBefore = actor.errors.length;
-    const reply = actor.next();
+    const otherSeat = choice.seat === "corp" ? "runner" : "corp";
+    const other = drivers[otherSeat];
+    const before = { actor: actor.count, other: other.count, errors: actor.errors.length };
+    if (selfTest === "drop-snapshot" && steps === SELF_TEST_STEP) other.dropNext = true;
     actor.socket.send(JSON.stringify({ v: 1, type: "intent", intentId: randomUUID(), intent: choice.entry.intent }));
-    await reply;
-    // Both sockets get the broadcast; wait until they show the same log position.
-    for (let i = 0; i < 250 && drivers.corp.snap?.logPosition !== drivers.runner.snap?.logPosition; i += 1) {
-      await new Promise((ok) => setTimeout(ok, 20));
-    }
+    const replied = await waitFor(actor, () => actor.count > before.actor || actor.errors.length > before.errors, 15_000);
+    if (!replied) throw new Error(`No reply from the host in 15 s to ${choice.seat}'s "${choice.entry.label}"`);
     steps += 1;
-    if (actor.errors.length > errorsBefore) {
+    if (actor.errors.length > before.errors) {
+      // A refused intent is not broadcast, so nothing was there to drop.
+      other.dropNext = false;
       rejected += 1;
       if (rejected > 20) {
         ended = "too_many_rejections";
@@ -404,10 +475,18 @@ try {
       }
       continue;
     }
+    // The host sent the other seat its copy too; read nothing until it is here.
+    if (!(await waitFor(other, () => other.count > before.other, SYNC_MS))) {
+      ended = "snapshot_desync";
+      detail =
+        `After ${choice.seat}'s "${choice.entry.label}" (step ${steps}), ${otherSeat}'s socket got no snapshot in ${SYNC_MS / 1000} s, ` +
+        `so its legal list would be stale. Log positions: ${SIDES.map((s) => `${s} ${drivers[s].snap?.logPosition}`).join(", ")}.`;
+      break;
+    }
     for (const mark of checkpointFor(drivers.corp.snap)) await shoot(mark);
   }
-  if (drivers.corp.snap?.result?.done) ended = "done";
-  finalResult = drivers.corp.snap?.result ?? null;
+  if (ended === "budget" && drivers.corp.snap?.result?.done) ended = "done";
+  finalResult ??= drivers.corp.snap?.result ?? null;
   await shoot(ended === "done" ? "end" : `stopped-${ended}`);
   drivers.corp.socket.close();
   drivers.runner.socket.close();
@@ -507,4 +586,6 @@ console.log(
     : `accessibility: ${a11y.rulesFailing} rules failing (${IMPACT_ORDER.map((i) => `${a11y.byImpact[i]} ${i}`).join(", ")}) over ${a11y.pagesChecked} page checks`,
 );
 console.log(`contact sheet: ${join(outDir, "index.html")}`);
-if (ended === "crash" || pageErrors.length) process.exitCode = 1;
+if (detail && ended !== "done") console.log(detail.split("\n")[0]);
+// A desync means the script, not the host, lost track; its pictures prove nothing.
+if (ended === "crash" || ended === "snapshot_desync" || pageErrors.length) process.exitCode = 1;
