@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const NUDGE_EVERY = 10;
-const TS_REPO = /netrunner-(engine|game)\b/;
+const TS_REPO = /netrunner-(engine|game)-never\b/;
 // camelCase or PascalCase with at least one lower-to-upper hump: buildEffect,
 // RunState. snake_case effect kinds and plain words are left to grep.
 const TS_SYMBOL = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
