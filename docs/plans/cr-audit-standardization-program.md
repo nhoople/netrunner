@@ -10,7 +10,7 @@ Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed pl
 
 ## Waiting on you
 
-- **Make the meta `pr-body` check required on `main`?** Today the `main-protection` ruleset requires only `public-check`, so a red `pr-body` (TL-process-checks, meta #495) does not block a merge, and agents cannot change rulesets. Recommended: yes, add `pr-body` to the required checks in the meta repo's `main-protection` ruleset (GitHub, Settings, Rules); do the same for the engine's `pr-body` if it is not required there.
+Nothing.
 
 ## Why
 
@@ -607,6 +607,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-02 | TL-meta-decks: Standard and Startup playouts with real tournament decklists, stored as card ids and counts with a NetrunnerDB link, refreshed with card pool changes, run weekly and in each area's check, before area 14 | Nathaniel, after grilling (all five recommendations). Area 14 gains most; no NetrunnerDB decklist licence was found, so only ids, counts and links are kept |
 | 2026-12-02 | TL-meta-decks adds a third format, `sample_decks`: NSG's 28 published sample decklists for new players | Nathaniel's choice. They are what a new player moves to after the starter decks, between Learn to play and tournament lists, and come from the game's publisher |
 | 2026-12-02 | Open findings in finished areas: the Phase 6 gate needs no open findings row; a row in a done area moves to the next area touching its code, else to the next paired cut's cleanup; TL-known-failures triages the 44 open in areas 1–4 | Nathaniel's choice, as recommended. Neither the gate nor any slice required a done area's leftover rows to close |
+| 2026-12-02 | The meta `pr-body` check is required on `main` (`main-protection` ruleset now requires `public-check` and `pr-body`); the engine already required its `pr-body` | Nathaniel's choice, as recommended. Without it a red `pr-body` (TL-process-checks, meta #495) did not block a merge |
 
 ## Not yet decided
 
