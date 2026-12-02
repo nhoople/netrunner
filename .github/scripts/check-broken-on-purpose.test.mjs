@@ -111,6 +111,8 @@ test("the PR body workflow runs from the base branch's copy of itself and checks
   const workflow = readFileSync(join(meta, ".github/workflows/pr-body.yml"), "utf8");
   // pull_request_target runs the base branch's copy of this file.
   assert.match(workflow, /^ {2}pull_request_target:$/m);
+  // and not pull_request, which runs the PR's own copy.
+  assert.doesNotMatch(workflow, /^ {2}pull_request:$/m);
   // Every checkout is of the base branch: none of the PR's head.
   const checkouts = workflow.split("uses: actions/checkout@").slice(1);
   assert.ok(checkouts.length > 0);
