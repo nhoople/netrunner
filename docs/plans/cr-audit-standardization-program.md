@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-01.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id (engine `v1.148.10`: seats cannot follow a seen card into a hidden zone) and FX-urtica (cards `v1.148.3`, engine `v1.148.11`: four access abilities only while installed). Cut A1 is done (cards `v1.148.4`, engine `v1.148.12`): about 20 cards play as printed and icebreaker interface abilities come from the card data (CR 3.9.5e); cards needing an engine change are filed under their areas. Running: cut A2, the 265 missing labels and Brahman's flag, in one paired release; the other 21 flags wait for area 10. Then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id (engine `v1.148.10`: seats cannot follow a seen card into a hidden zone) and FX-urtica (cards `v1.148.3`, engine `v1.148.11`: four access abilities only while installed). Cut A1 is done (cards `v1.148.4`, engine `v1.148.12`): about 20 cards play as printed and icebreaker interface abilities come from the card data (CR 3.9.5e). Running: cut A2, the 265 missing labels and Brahman's flag, in one paired release; the other 21 flags wait for area 10. Then TL-play-check (play-check's stale-snapshot stop), then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
@@ -439,6 +439,7 @@ Each phase, area and fix runs in its own session. A session ends with its PR mer
 | P1-s | Term check | done | engine #1076, #1077 (release), game #349, meta #432 | engine (tests only) + game (tests only) | after E-types merges; beside MV | 1.20: the glossary's `code` entries made checkable and corrected, the E-types names banned, `.json` scanned, the game check. |
 | P1-t | Test setup helpers | done | engine #1078 | engine (tests only) | after MV | 1.21: the typed setup helpers and the shrink-only baseline of hand-built run objects and `zone` writes in tests. Converts no tests beyond the helpers' own. |
 | P1-t2 | More hand-built state in the baseline | done | engine #1079 | engine (tests only) | after P1-t, before PF-S3e | Extend 1.21's shrink-only baseline (`tests/baselines/hand-built-state.json`, `tests/repo/hand-built-state.test.ts`) to count writes to run fields (`s.run.phase = …`; 137 in 29 files) and direct writes into zone lists (`s.corp.hand.push(id)`, `server.ice.unshift(id)`; about 3,100), so a new test sets up through `putCard` and `startRunAt`. Converts no tests. Proof: today's counts by folder, and the check failing on one of each added on purpose. |
+| TL-play-check | play-check follows both seats' snapshots | running | | meta (`.claude/skills/play-check/`) | right after cut A2, before area 14 | Fix the stale-snapshot stop (findings, Tooling): after each intent the step loop waits about 5 s for both seats' `logPosition` to match, then reads a possibly stale, empty `legal` list and ends `no_legal_action`. Refresh both seats before declaring no legal action, and report a snapshot that never syncs as its own error. Done: seeds 2 and 3 play to `done` or stop on a real engine finding; SKILL.md lists any new end state. Asked for by Nathaniel, 2026-12-02 |
 
 ### Printed-text sweep
 
@@ -587,6 +588,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-01 | FX-urtica becomes a paired cards release of its own, before paired cut A, not folded into cut A | Nathaniel's choice, as recommended. The stall was a correct flatline caused by card data; the four cards wrongly damage or tag the Runner in Learn to play today |
 | 2026-12-01 | Paired cut A is split into A1 (card fixes) then A2 (flags and labels). The run-event play records, Formicary, the encounter-begin bypass breakers and Conduit move to cut B with area 14; Atman and the optional marker on conditional records to cut C; cards needing a new engine condition or field are filed under their areas | Nathaniel's choice, as recommended. Areas 1–4 kept no aliases, so cut A is labels (265), about 24 flags, about 8 findings and about 40 sweep cards: too large for one reviewable release |
 | 2026-12-02 | Cut A2 ships the labels and Brahman only; the other 21 area 1–4 flags go to area 10 (cut C), beside Atman | Nathaniel's choice, as recommended. Only Brahman's flag fits an existing hook; 13 need a new hook or dispatch site, 6 a trigger-time stipulation (9.6.5c) or once-per-use marker (9.6.9d) on records, and 2 are not conditional abilities. Area 10 gives records those pieces |
+| 2026-12-02 | TL-play-check fixes play-check's stale-snapshot stop right after cut A2, before area 14 | Nathaniel's choice. It stopped matches in FX-card-id, FX-urtica and cut A1, and area 14 needs a played match as proof |
 
 ## Not yet decided
 
