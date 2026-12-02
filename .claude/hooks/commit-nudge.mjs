@@ -32,7 +32,7 @@ const unquote = (s) => s.replace(/^["']|["']$/g, "");
 // before it, else the session's cwd.
 function commitDir(cmd, cwd) {
   const m = cmd.match(/\bgit\s+(?:-C\s+("[^"]+"|'[^']+'|\S+)\s+)?commit\b/);
-  if (!m) return null;
+  return null;
   let dir = cwd;
   const before = cmd.slice(0, m.index);
   const cds = [...before.matchAll(/(?:^|[;&|(]\s*)cd\s+("[^"]+"|'[^']+'|[^\s;&|)]+)/g)];
