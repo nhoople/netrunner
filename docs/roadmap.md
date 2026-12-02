@@ -152,13 +152,13 @@ Phase 8: the queue plus a rating, in Core Sets, Startup, Standard, and Eternal. 
 | 2026-11-27 | Agents handle reports under the fix-now rule; Nathaniel is asked only when a fix needs a decision | The existing findings rule, applied to players |
 | 2026-11-27 | The report button ships with play against friends | The first problems turn up in friends' matches |
 | 2026-11-27 | The roadmap is the one overall plan; the detail of finished phases moved to `history.md` | It reads in a minute |
+| 2026-12-02 | Playouts with real decklists: Standard and Startup tournament top-cut lists (about 10 Corp and 10 Runner each, via Always Be Running and NetrunnerDB), stored as card ids and counts with each list's NetrunnerDB link, refreshed when a cards release changes the pool or ban list, run weekly and in each area's playout check. Built as slice TL-meta-decks in the [CR audit plan](plans/cr-audit-standardization-program.md), before area 14 | Real decks reach the card combinations players meet first, and lean on runs and breakers (area 14). No licence for NetrunnerDB decklists was found, so the repo keeps only card ids, counts and a link |
 
 ## Not yet decided
 
 - **Which formats the casual queue offers.** Five formats may split a small player base so the queue sits empty. Blocks: the casual queue's plan.
 - **Whether a player hears back when their report is fixed.** For example, a Discord message. Blocks: slicing the [Discord Activity plan](plans/discord-activity.md).
 - **A project Discord server or channel for players.** Not for now; revisit when the queue opens. Blocks: nothing yet.
-- **Playouts with real decklists (tooling).** Add playout formats (for example `standard_meta`, `startup_meta`) that deal popular or tournament decklists from NetrunnerDB (and Always Be Running results) instead of random piles, so the weekly playouts meet the card combinations people actually play. A script would save a fixed snapshot in `netrunner-engine` (card ids and counts only), map NRDB card codes to our ids, report unsupported cards, and run each list through the format's deckbuilding check. Open: whether NRDB's terms allow storing the lists in a public repo, how often to refresh the snapshot, and whether it waits until after the CR audit. Recommended: grill it once the CR audit's areas are done. Blocks: nothing yet.
 
 ## Out of scope
 
