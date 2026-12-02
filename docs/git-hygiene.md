@@ -15,6 +15,8 @@ When an engine PR changes **`src/`** and the game (or another consumer) should p
 1. Bump `netrunner-game` `data/engine-pin.json` (tag / notes; keep cards pin unless cards also moved).
 2. Update the pin table in [nhoople/netrunner](https://github.com/nhoople/netrunner).
 
+In a plan slice, step 2 rides in the coordinator's PR: the slice reports its new tags, and the coordinator moves the pin table in the same meta PR that records the slice done, so a slice takes two meta PRs (running and done), not three. Until that PR merges, the table lags the release; `status.sh` warns about the lag and does not fail on it. Two exceptions move the table in their own PR: a release outside a plan (a `/sync`), and a slice whose own meta PR needs the new tags (the Skill check reads skill paths at the README pins, so a skill naming a path only the new release has fails until the table moves).
+
 Cards pin stays put when the card corpus is unchanged. Semver patch on engine alone is fine.
 
 ### 2. Test-only / validator-only (no release)
@@ -25,7 +27,7 @@ Exception: when the game needs something such a PR ships (engine data such as `d
 
 ### 3. Set-complete / paired cards+engine (milestones)
 
-Set-complete milestones (or an explicit manual cut) share one semver on cards-data and engine. After a set-complete, leave cards and engine on that paired tag. CR-data uses its own scheme. When any release tag changes, update [nhoople/netrunner](https://github.com/nhoople/netrunner) in the same pass.
+Set-complete milestones (or an explicit manual cut) share one semver on cards-data and engine. After a set-complete, leave cards and engine on that paired tag. CR-data uses its own scheme. When any release tag changes, update [nhoople/netrunner](https://github.com/nhoople/netrunner) in the same pass (for a plan slice, in the coordinator's done PR, as in 1).
 
 **Today:** a maintenance floor, not a set-complete pair. The current tags are in the [pin table](../README.md); each release's notes are on its GitHub Releases page. Do not invent bumps from version numbers quoted in older docs.
 
@@ -48,7 +50,7 @@ Run when a pack reaches **100% clear** (or explicit deferrals documented) and `p
 Do this when the day's work stops, for each of the four repos. Pins stay on the current release tags unless a release in this session was intended (including an engine maintenance release above).
 
 1. If `master` has commits that are not on `origin/master`, move them onto a new `claude/<descriptive-name>` branch. `master` is protected and cannot take a direct push.
-2. Push the `claude/*` branch. Open a pull request if one is not already open, or update the open one. Write the body from the repo's `.github/PULL_REQUEST_TEMPLATE.md`, every heading filled (`n/a` or `none` with a reason is fine). `gh pr create --body` does not load the template. In the engine and the game, the `pr-body` check fails a PR whose Proof, Review, or "Found, not fixed" heading is missing or empty; editing the description reruns it.
+2. Push the `claude/*` branch. Open a pull request if one is not already open, or update the open one. Write the body from the repo's `.github/PULL_REQUEST_TEMPLATE.md`, every heading filled (`n/a` or `none` with a reason is fine). `gh pr create --body` does not load the template. In the engine and the game, the `pr-body` check fails a PR whose Proof, Review, or "Found, not fixed" heading is missing or empty. In the engine and the meta repo, it also fails a PR that changes a check tool without a "Broken on purpose:" line under Proof. Editing the description reruns it.
 3. When that repo's required check is green, squash-merge. GitHub deletes the branch.
 4. Check out `master` and pull. Local `master` then matches GitHub.
 5. Leave the checkout on `master` unless a new task has already started on a branch.
@@ -101,7 +103,7 @@ If the session ends without this pass, the next session runs it before new work.
 ### Ruleset notes
 
 - **`master-protection`:** no deletions, no force-push; require PR; **0** approvals; required checks `test` and `pr-body` (engine and game) / `validate` (cards) / `transform-validate` (CR).- **`release-tags`:** protects `refs/tags/v*` from deletion and force-push.
-- **Meta repo `main-protection`:** the same rules on `main` (no deletions, no force-push, require PR, **0** approvals), with required check `public-check`. No tag ruleset: the meta repo has no releases.
+- **Meta repo `main-protection`:** the same rules on `main` (no deletions, no force-push, require PR, **0** approvals), with required check `public-check`. Its `pr-body` check (the `PR body` workflow) runs on every PR but is not required until Nathaniel adds it to the ruleset. No tag ruleset: the meta repo has no releases.
 - **Bypass:** only the admin role, in all nine rulesets. A bypass for an app that is no longer connected makes GitHub reject every edit to that ruleset; the stale Cursor app entry was removed from all of them on 2026-11-19 for that reason.
 - Agents typically cannot PATCH settings / POST rulesets (403); Nathaniel applies changes. Recreate payloads (if ever needed) live in git history of this doc / prior receipts — not outstanding work.
 

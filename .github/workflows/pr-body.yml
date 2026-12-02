@@ -1,0 +1,46 @@
+name: PR body
+
+# A PR that changes a check tool (a workflow, a script in .github/scripts, a
+# session hook, or a skill's code: .github/scripts/check-broken-on-purpose.mjs
+# lists them) has a "Broken on purpose:" line under "## Proof": what it broke
+# on purpose and how the check failed, or `n/a — <reason>`.
+# See Sustain in docs/how-we-work.md. The engine's pr-body workflow
+# (engine #1116) is the model.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  pr-body:
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts/check-broken-on-purpose.mjs
+          sparse-checkout-cone-mode: false
+      # The rule comes from the base branch, so a PR cannot loosen the rule
+      # that checks it. The PR's own copy runs only while the base has none.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          sparse-checkout: .github/scripts/check-broken-on-purpose.mjs
+          sparse-checkout-cone-mode: false
+      - name: Check the Broken on purpose line when a check tool changed
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
+          script=base/.github/scripts/check-broken-on-purpose.mjs
+          [ -f "$script" ] || script=.github/scripts/check-broken-on-purpose.mjs
+          echo "Rule: $script"
+          node "$script" "$RUNNER_TEMP/changed-files.txt"

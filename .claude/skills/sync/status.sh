@@ -11,6 +11,7 @@
 # no local branch and no open claude/* PR without a worktree; the upstream
 # clones pulled; and the play-check smoke run on the game's current pins.
 # A branch checked out in a worktree belongs to a running slice and is left out.
+# A README pin table behind the game's pins is a warning: a slice's done PR moves it.
 #
 # Run it from the workspace or from a meta worktree: it finds the main checkout.
 # Test: node --test .claude/skills/sync/
@@ -213,6 +214,27 @@ EOF
 )"
 echo "   ${smoke#*$'\t'}"
 [ "${smoke%%$'\t'*}" = due ] && unlevel+=("play-check smoke is due (${smoke#*$'\t'}): node .claude/skills/play-check/play-check.mjs --smoke")
+
+echo "== pin table (README.md) against the game's pins"
+# A plan slice reports its new pins and the coordinator moves the table in the
+# PR that records the slice done (docs/git-hygiene.md, Releases), so the table
+# may lag a release until that PR merges: a warning, never a failure.
+# skill-paths.mjs --pins is the one reader of the table (the Skill check uses it).
+table="$(cd "$root" && node "$here/../../../.github/scripts/skill-paths.mjs" --pins 2>/dev/null)"
+lag=""
+if [ -z "$table" ]; then
+  echo "   no pin table read from README.md"
+else
+  for key in engine cards cr; do
+    want="$(sed -n "s/^$key=//p" <<<"$table")"
+    have="$(python3 -I -c 'import json, sys
+try: print(json.load(open(sys.argv[1]))["tag"])
+except Exception: pass' "$root/netrunner-game/data/$key-pin.json")"
+    echo "   $key: table $want | game pins ${have:-?}"
+    [ -n "$have" ] && [ "$want" != "$have" ] && lag="$lag${lag:+; }$key $want in the table, $have in the game"
+  done
+fi
+[ -n "$lag" ] && warnings+=("the README pin table lags the game's pins ($lag): the coordinator's done PR for the slice that released moves it; if no slice is being recorded, move it in a meta PR")
 
 echo "== pins"
 python3 -I - "$root" <<'EOF'

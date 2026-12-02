@@ -1,0 +1,160 @@
+// Tests for check-broken-on-purpose.mjs, which the `PR body` workflow runs on
+// every meta PR: a PR that changes a check tool says under Proof what it
+// broke on purpose and how the check failed.
+// Run: node --test .github/scripts/
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { mainRoot } from "../../.claude/hooks/sync-check.mjs";
+import { brokenOnPurposeProblem, CHECK_TOOLS, checkTools } from "./check-broken-on-purpose.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const meta = join(here, "../..");
+const script = join(here, "check-broken-on-purpose.mjs");
+
+const body = (proof) =>
+  [
+    "## Summary",
+    "",
+    "- A change.",
+    "",
+    "## Proof",
+    "",
+    "<!-- How the maintainer can see this working. -->",
+    proof,
+    "",
+    "## Review",
+    "",
+    "medium: nothing found.",
+  ].join("\n");
+
+// The bodies the engine's tests/repo/broken-on-purpose.test.ts uses, with the answer each gets.
+const CASES = [
+  [body("A test names the behavior."), 'no "Broken on purpose:" line under "## Proof"'],
+  [
+    body("<!-- Broken on purpose: what you broke -->") + "\n\n## Found, not fixed\n\nBroken on purpose: misplaced",
+    'no "Broken on purpose:" line under "## Proof"',
+  ],
+  [body("Broken on purpose:"), 'the "Broken on purpose:" line is empty'],
+  [body("Broken on purpose:   "), 'the "Broken on purpose:" line is empty'],
+  [body("Broken on purpose: n/a"), '"Broken on purpose: n/a" needs a reason: n/a — <reason>'],
+  [body("Broken on purpose: a stale row in the table failed CI"), null],
+  [body("**Broken on purpose:** a stale row in the table failed CI"), null],
+  [body("- **Broken on purpose**: a stale row in the table failed CI"), null],
+  [body("Broken on purpose: n/a — the baseline only shrinks"), null],
+  [body("Broken on purpose: N/A - table regenerated, no check changed"), null],
+];
+
+/** Runs the script as the workflow does: BODY in the environment, the file list as its argument. */
+function run(files, text, rule = script) {
+  const dir = mkdtempSync(join(tmpdir(), "broken-on-purpose-"));
+  try {
+    const list = join(dir, "changed-files.txt");
+    writeFileSync(list, `${files.join("\n")}\n`);
+    const r = spawnSync(process.execPath, [rule, list], { encoding: "utf8", env: { ...process.env, BODY: text } });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("names the check tools among a PR's files: workflows, CI scripts, hooks, and skill code", () => {
+  assert.deepEqual(
+    checkTools([
+      "README.md",
+      "docs/how-we-work.md",
+      ".github/PULL_REQUEST_TEMPLATE.md",
+      ".github/workflows/plan-check.yml",
+      ".github/scripts/skill-paths.mjs",
+      ".claude/hooks/wait-nudge.mjs",
+      ".claude/skills/coordinate/SKILL.md",
+      ".claude/skills/plan-status/page.html",
+      ".claude/skills/plan-status/plan-status.mjs",
+      ".claude/skills/sync/status.sh",
+      ".claude/skills/sync/upstream_report.py",
+      ".claude/skills/demo/tool.js",
+      ".claude/settings.json",
+    ]),
+    [
+      ".github/workflows/plan-check.yml",
+      ".github/scripts/skill-paths.mjs",
+      ".claude/hooks/wait-nudge.mjs",
+      ".claude/skills/plan-status/plan-status.mjs",
+      ".claude/skills/sync/status.sh",
+      ".claude/skills/sync/upstream_report.py",
+      ".claude/skills/demo/tool.js",
+    ],
+  );
+});
+
+test("every folder it names exists, so a renamed folder is not left unguarded", () => {
+  const folders = CHECK_TOOLS.filter((t) => typeof t === "string");
+  assert.deepEqual(folders.filter((p) => !existsSync(join(meta, p))), []);
+});
+
+test("the PR body workflow runs the rule from the base branch, so a PR cannot loosen the rule that checks it", () => {
+  const workflow = readFileSync(join(meta, ".github/workflows/pr-body.yml"), "utf8");
+  assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\s+path: base\b/);
+  const step = workflow.slice(workflow.indexOf("Check the Broken on purpose line"));
+  assert.ok(step.includes("script=base/.github/scripts/check-broken-on-purpose.mjs"), step);
+  // The PR's copy only when the base has none (the PR that added it).
+  assert.ok(step.includes('[ -f "$script" ] || script=.github/scripts/check-broken-on-purpose.mjs'), step);
+  assert.match(step, /node "\$script" /);
+  assert.doesNotMatch(step, /node \.github\/scripts\/check-broken-on-purpose\.mjs/);
+  // The base copy is read alone, so the rule must import nothing from the repo.
+  assert.doesNotMatch(readFileSync(script, "utf8"), /^import .* from "\.{1,2}\//m);
+});
+
+test("fails a body with no line under Proof, an empty line, and an n/a without a reason; passes the rest", () => {
+  for (const [text, want] of CASES) assert.equal(brokenOnPurposeProblem(text), want, text);
+});
+
+test("the script fails a PR that changes a check tool without the line, and passes one that changes none", () => {
+  const tools = [".github/workflows/pr-body.yml", "docs/how-we-work.md"];
+  const missing = run(tools, body("A test names the behavior."));
+  assert.equal(missing.code, 1, missing.out);
+  assert.match(missing.out, /changes check tools:\n {2}\.github\/workflows\/pr-body\.yml\n/);
+  assert.match(missing.out, /no "Broken on purpose:" line under "## Proof"\./);
+
+  const empty = run(tools, body("Broken on purpose:"));
+  assert.equal(empty.code, 1, empty.out);
+  assert.match(empty.out, /the "Broken on purpose:" line is empty\./);
+
+  const filled = run(tools, body("Broken on purpose: an empty line failed the PR body check"));
+  assert.equal(filled.code, 0, filled.out);
+
+  const docs = run(["docs/how-we-work.md", ".claude/skills/coordinate/SKILL.md"], body("n/a — docs only"));
+  assert.equal(docs.code, 0, docs.out);
+  assert.match(docs.out, /No check tool changed/);
+});
+
+test("gives the same answer as the engine's rule on every body, when an engine checkout has it", async (t) => {
+  // The engine's copy at its master when the local checkout has fetched it,
+  // else at the checkout's HEAD (the README pin in the Skill check).
+  const engine = process.env.LOOKUP_ENGINE || join(mainRoot(meta), "netrunner-engine");
+  let source = null;
+  let ref = null;
+  for (const r of ["origin/master", "HEAD"]) {
+    const s = spawnSync("git", ["-C", engine, "show", `${r}:scripts/check-broken-on-purpose.mjs`], { encoding: "utf8" });
+    if (s.status === 0) { source = s.stdout; ref = r; break; }
+  }
+  if (!source) {
+    t.skip(`no scripts/check-broken-on-purpose.mjs in ${engine} (the engine pin predates engine #1116)`);
+    return;
+  }
+  const dir = mkdtempSync(join(tmpdir(), "engine-broken-on-purpose-"));
+  try {
+    const file = join(dir, "check-broken-on-purpose.mjs");
+    writeFileSync(file, source);
+    const engineRule = await import(pathToFileURL(file).href);
+    for (const [text] of CASES)
+      assert.equal(brokenOnPurposeProblem(text), engineRule.brokenOnPurposeProblem(text), `engine ${ref}: ${text}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

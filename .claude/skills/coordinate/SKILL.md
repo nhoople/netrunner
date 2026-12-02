@@ -1,6 +1,6 @@
 ---
 name: coordinate
-description: Brief and check the slice sessions of a plan in docs/plans/. Gives the template every brief to a fresh slice session must fill in (slice, shared pieces, done, proof, review, findings, scope, stop rule, who else is writing), the model and effort to start it with, and what to verify when a slice reports back. Use when a session coordinates a plan, starts a session for a slice, or checks a slice's result.
+description: Brief and check the slice sessions of a plan in docs/plans/. Gives the template every brief to a fresh slice session must fill in (slice, shared pieces, done, results, proof, review, findings, scope, stop rule, who else is writing), the model and effort to start it with, and what to verify when a slice reports back. Use when a session coordinates a plan, starts a session for a slice, or checks a slice's result.
 ---
 
 # /coordinate
@@ -47,13 +47,21 @@ worktree's root:
     worktree add "$PWD/<repo>" -b claude/<name> origin/master
 
 Done: the claude/* PR is merged with CI green. <If engine src/ changes: the
-maintenance release, the game pin, and the meta pin table, per
-docs/git-hygiene.md.> Do not edit the plan; the coordinator records the
-slice there from your report.
+maintenance release and the game pin, per docs/git-hygiene.md. Report the
+new tags; the coordinator moves the meta pin table in the PR that records
+the slice done, so open no meta PR for the pins.> Do not edit the plan; the
+coordinator records the slice there from your report.
+
+Results: what the slice found and any fix that is ready but not merged live
+in a PR body or a pushed claude/* branch, never only in local notes or the
+shared notes folder, which are lost with the computer. Your final message
+starts with the merged PR numbers, so the coordinator can read the result
+from GitHub even if the message does not arrive.
 
 Merging: bind each PR with the ccd_pr tools and turn on Auto-fix
-(set_monitor auto_fix), then squash-merge once its required checks pass. Do
-not turn on auto-merge. Engine master refuses a PR that is behind it, so
+(set_monitor auto_fix), and start a background `gh pr checks <n> --watch`,
+since Auto-fix wakes you only on a failure. Squash-merge once its required
+checks pass. Do not turn on auto-merge. Engine master refuses a PR that is behind it, so
 rebase on origin/master first, then re-run tests/cr-citations/cr-cited-text.test.ts and
 tests/cr-citations/cr-subrule-coverage.test.ts: their baselines change when other PRs
 land.
@@ -63,7 +71,8 @@ bring you back to it: a run_in_background job (a test suite, `gh run watch
 <id> --exit-status`, `gh pr checks <n> --watch`) or a subagent. Auto-fix
 wakes you on a failure, not on a pass. Nothing else wakes you, so a turn
 that ends with "I'll do X once Y finishes" and nothing running stalls the
-slice.
+slice. Name the job or subagent in that turn's message, so the coordinator
+can check it is running.
 
 Proof: <the proof from the plan's "Tests" for this slice: a played match or
 part of one, a before-and-after screenshot or recording, or a test named for
@@ -95,19 +104,21 @@ write, or none>. Do not write those repos.
 
 A slice session ends many turns before it is done, and each one sends the coordinator a note. A note that says "waiting on X" or "I'll do Y next" is not proof the session will carry on: it resumes only when a background job or subagent it started finishes, or when someone messages it.
 
-- On each note that promises a next step, check that something will bring the session back. Ask the session what will wake it if unsure. `get_session`'s `isRunning` can read false while a background job is still running, so don't treat it as proof either way. If nothing will, message it to continue at once.
+- On each note that promises a next step, check that something will bring the session back. A claimed watcher ("watching CI") is checked, not trusted: read the session's transcript with `list_events` and find the `run_in_background` command or subagent it started, with no result back yet. `get_session`'s `isRunning` can read false while a background job is still running, so don't treat it as proof either way. If nothing will wake it, message it to continue at once.
+- When a session goes quiet (no note for longer than its step should take), read its transcript with `list_events` and its PRs on GitHub before asking it anything. A slice's final report has failed to arrive before; its PR body still holds the result.
 - On a status question, compare each slice's PRs with the time since its last step (for example, an engine release with no game PR half an hour later). Don't explain a gap with the session's last claim.
 
 ## When a slice reports back
 
-Its report is a claim, not proof. Check before telling Nathaniel the slice is done:
+Its report is a claim, not proof. Check each thing it claims before accepting it, and before telling Nathaniel the slice is done:
 
-- The PR is merged, and its required check passed (`gh pr view <n> --json state,statusCheckRollup`).
+- Each PR it names is in the state it says, and its required checks passed (`gh pr view <n> --json state,statusCheckRollup`). Each CI run it cites concluded as it says (`gh run view <id>`). A watcher it says is running shows in `list_events` as a background command with no result yet.
+- What it found and any ready fix is in a PR body or on a pushed branch, not only in its notes. A fix that exists only locally goes back to the session to push.
 - The PR names the proof the brief asked for.
 - If the brief asked for a code review, the PR has its "Review" line, and nothing it confirmed is left unfixed without a reason.
 - The PR has a "Found, not fixed" section, and each filed finding is where the PR says.
-- If engine `src/` changed, the release tag, game pin, and meta pin table line up (`bash .claude/skills/sync/status.sh` prints this).
-- The plan records it: the slice's row says `done` and names its PRs; each filed finding is a row in the plan's Findings table marked `open`, and each it fixed is marked `fixed`; "Where it stands" is rewritten; any question for Nathaniel is a bullet under "Waiting on you" with a recommended answer. `node .claude/skills/plan-status/plan-status.mjs --check` passes.
+- If engine `src/` changed, the release tag is on master and the game pins it (`bash .claude/skills/sync/status.sh` prints both, and warns while the README pin table lags the game's pins).
+- The plan records it, in one meta PR that also moves the README pin table to the tags the slice reported, when it released: the slice's row says `done` and names its PRs; each filed finding is a row in the plan's Findings table marked `open`, and each it fixed is marked `fixed`; "Where it stands" is rewritten; any question for Nathaniel is a bullet under "Waiting on you" with a recommended answer. `node .claude/skills/plan-status/plan-status.mjs --check` passes.
 
 Then give Nathaniel the proof to accept or reject, and put any fix-now finding to him. A gap in the list above goes back to the same session.
 

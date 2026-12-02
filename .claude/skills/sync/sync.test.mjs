@@ -49,6 +49,16 @@ function commit(path, files, message = "change") {
 
 const pinJson = (tag) => `${JSON.stringify({ tag })}\n`;
 
+const pinTable = ({ engine, cards, cr }) =>
+  [
+    "| Repository | Role | Current pin |",
+    "| --- | --- | --- |",
+    `| [netrunner-engine](https://github.com/x/netrunner-engine) | engine | [\`${engine}\`](https://github.com/x/netrunner-engine/releases/tag/${engine}) |`,
+    `| [netrunner-cards-data](https://github.com/x/netrunner-cards-data) | cards | [\`${cards}\`](https://github.com/x/netrunner-cards-data/releases/tag/${cards}) |`,
+    `| [netrunner-comprehensive-rules-data](https://github.com/x/netrunner-comprehensive-rules-data) | CR | [\`${cr}\`](https://github.com/x/netrunner-comprehensive-rules-data/releases/tag/${cr}) |`,
+    "",
+  ].join("\n");
+
 function smokeStamp(root, pins, ended = "budget") {
   write(join(root, "netrunner-game/test-results/play-check-smoke/summary.json"), JSON.stringify({ ended, steps: 30, pins }));
 }
@@ -64,6 +74,10 @@ function workspace() {
     [`${sync}/status.sh`]: readFileSync(join(here, "status.sh"), "utf8"),
     [`${sync}/upstream_report.py`]: readFileSync(join(here, "upstream_report.py"), "utf8"),
     [`${sync}/off-branch-tags.txt`]: "# repo tag why\n",
+    // status.sh reads the pin table with skill-paths.mjs --pins.
+    ".github/scripts/skill-paths.mjs": readFileSync(join(here, "../../../.github/scripts/skill-paths.mjs"), "utf8"),
+    ".claude/hooks/sync-check.mjs": readFileSync(join(here, "../../hooks/sync-check.mjs"), "utf8"),
+    "README.md": pinTable(PINS),
   });
   repo(join(root, "netrunner-engine"), remotes, "master", {
     "src/index.ts": "x\n",
@@ -119,6 +133,32 @@ test("status.sh --final passes on a level workspace", () =>
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /Level: every checkout matches GitHub/);
     assert.match(r.out, /ran on engine v1\.0\.0, cards v1\.0\.0, cr v26\.03: ended budget/);
+  }));
+
+test("status.sh warns, without failing, while the README pin table lags a release the game already pins", () =>
+  inWorkspace((ws) => {
+    let r = status(ws, ["--final"]);
+    assert.match(r.out, /engine: table v1\.0\.0 \| game pins v1\.0\.0/);
+    assert.doesNotMatch(r.out, /pin table lags/);
+    // A slice released engine v1.0.1 and moved the game's pin; its done PR has not moved the table yet.
+    const engine = join(ws.root, "netrunner-engine");
+    commit(engine, { "src/index.ts": "fix\n" });
+    git(engine, "push", "-q", "origin", "master");
+    git(engine, "tag", "v1.0.1");
+    git(engine, "push", "-q", "origin", "v1.0.1");
+    const game = join(ws.root, "netrunner-game");
+    commit(game, { "data/engine-pin.json": pinJson("v1.0.1") });
+    git(game, "push", "-q", "origin", "master");
+    smokeStamp(ws.root, { ...PINS, engine: "v1.0.1" });
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: the README pin table lags the game's pins \(engine v1\.0\.0 in the table, v1\.0\.1 in the game\): the coordinator's done PR for the slice that released moves it/);
+    // The done PR moves the table: no warning.
+    commit(ws.root, { "README.md": pinTable({ ...PINS, engine: "v1.0.1" }) });
+    git(ws.root, "push", "-q", "origin", "main");
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /pin table lags/);
   }));
 
 test("status.sh fails when a release tag is not reachable from the default branch", () =>

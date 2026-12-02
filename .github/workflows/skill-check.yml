@@ -61,5 +61,7 @@ jobs:
           LOOKUP_ENGINE: ${{ github.workspace }}/netrunner-engine
       - name: Check the paths the skills and agents name
         run: node .github/scripts/skill-paths.mjs
-      - name: Test the path check and the sync scripts
+      - name: Test the path check, the PR body rule, and the sync scripts
         run: node --test .github/scripts/ .claude/skills/sync/
+        env:
+          LOOKUP_ENGINE: ${{ github.workspace }}/netrunner-engine

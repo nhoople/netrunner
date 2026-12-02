@@ -54,6 +54,12 @@ A slice that changes code also runs `/code-review` on its diff before opening th
 
 A session that coordinates a plan starts each slice with the [`coordinate` skill](../.claude/skills/coordinate/SKILL.md). It gives the brief every slice session gets and what to check when the slice reports back.
 
+#### Results live on GitHub
+
+A slice's results, what it found, and any fix that is ready but not merged live in a PR body or a pushed `claude/*` branch, never only in local notes or the shared notes folder. On 2026-12-02 ready fixes kept only in local notes were lost in a computer move, and one slice's final report never reached the coordinator; a PR body survives both.
+
+A slice's report is a claim. The coordinator checks each part before accepting it: every PR's state and required checks, every CI run it cites, and every background watcher it says is running (in the session's transcript, `list_events`). One slice said it was watching CI with no watcher running, so it never woke. When a session goes quiet, the coordinator reads its transcript and its PRs rather than waiting. The [`coordinate` skill](../.claude/skills/coordinate/SKILL.md) says how.
+
 #### Model and effort
 
 A session started by another session gets the same model and effort as the one that started it, unless the starter picks lower. It can never pick higher. So a coordinator runs at the highest level any of its slices needs, and picks lower from this table when it starts each slice.
@@ -103,7 +109,7 @@ A rule written in [`CLAUDE.md`](../CLAUDE.md) works only if the agent reads it a
 
 When a check replaces a rule in `CLAUDE.md`, delete the rule. `CLAUDE.md` should get shorter over time.
 
-A new or changed check must show it can fail. The PR that adds or changes a test, hook, lint, workflow, baseline tool or skill script breaks what it guards on purpose, shows the check failing, and says so in a "Broken on purpose" line under Proof. A check that has never failed may be looking at the wrong thing (decided 2026-12-02; the meta and engine PR checks that enforce this are built by TL-process-checks and TL-engine-checks in the [CR audit plan](plans/cr-audit-standardization-program.md)).
+A new or changed check must show it can fail. The PR that adds or changes a test, hook, lint, workflow, baseline tool or skill script breaks what it guards on purpose, shows the check failing, and says so in a "Broken on purpose" line under Proof. A check that has never failed may be looking at the wrong thing (decided 2026-12-02). Each repo's PR template asks for the line. The meta `PR body` check and the engine's `pr-body` check fail a PR that changes a check tool without it, reading the rule from the base branch so a PR cannot loosen it; the list of check tools is in each repo's `check-broken-on-purpose.mjs`.
 
 ## Monthly health check
 
