@@ -22,6 +22,8 @@
       "Bash(gh release view *)",
       "Bash(gh repo view *)",
       "Bash(bash .claude/skills/sync/status.sh)",
+      "Bash(bash .claude/skills/sync/status.sh --final)",
+      "Bash(node .claude/skills/play-check/play-check.mjs --smoke)",
       "Bash(node .claude/skills/plan-status/plan-status.mjs --check)",
       "Bash(node .claude/skills/plan-status/plan-status.mjs)",
       "Bash(npm test)",
