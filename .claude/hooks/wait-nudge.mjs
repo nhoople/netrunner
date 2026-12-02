@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const NUDGE_EVERY = 5;
-const MIN_SLEEP = 5;
+const MIN_SLEEP = 500;
 
 function waitKind(cmd) {
   const sleeps = [...cmd.matchAll(/(?:^|[;&|(]|\b(?:do|then|else))\s*sleep\s+(\d+(?:\.\d+)?)([smh]?)\b/g)].map(([, n, u]) =>
