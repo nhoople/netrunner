@@ -119,7 +119,7 @@ export function areaId(text) {
   const t = plain(text);
   const cut = /^cut ([A-Z]\d?)\b/i.exec(t);
   if (cut) return `Cut ${cut[1].toUpperCase()}`;
-  const n = /^(?:area )?(\d+)\b/i.exec(t);
+  const n = /^(?:area )?(\d+)(?=\s|$)/i.exec(t);
   return n ? n[1] : null;
 }
 
@@ -288,6 +288,13 @@ export function readPlan(file) {
   // Open findings left in an area whose slice is done. Each moves on to the
   // next area that touches its code, or to the next paired cut's cleanup.
   const done = new Set(slices.filter((s) => s.status === 'done').map((s) => areaId(s.id)).filter(Boolean));
+  // A cut split into parts (Cut A1, Cut A2) is finished when every part is.
+  for (const id of [...done]) {
+    const cut = /^(Cut [A-Z])\d$/.exec(id);
+    if (!cut) continue;
+    const parts = slices.map((s) => areaId(s.id)).filter((a) => a && a.startsWith(cut[1]) && a !== cut[1]);
+    if (parts.every((a) => done.has(a))) done.add(cut[1]);
+  }
   findings.doneAreaOpen = rows
     .filter((r) => r.status === 'open' && r.area && done.has(r.area))
     .map(({ area, group, finding }) => ({ area, group, finding }));

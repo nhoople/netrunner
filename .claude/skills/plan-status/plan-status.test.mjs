@@ -228,6 +228,8 @@ Nothing.
 |---|---|---|---|
 | 1 | Hosting | done | engine #1 |
 | 14 | Run flow | to do | |
+| Cut A1 | Cut A, part 1 | done | cards #1 |
+| Cut A2 | Cut A, part 2 | done | cards #2 |
 | Cut B | Paired cut B | to do | |
 
 ## Findings
@@ -238,6 +240,7 @@ Nothing.
 | 1 Hosting | ~~Fixed one~~ | fixed |
 | 14 Run flow (moved from area 1) | Moved on | open |
 | Cut B (cleanup) | For the cut | open |
+| Cut A (card JSON) | Left in cut A | open |
 | Tooling | No area | open |
 
 ## Done
@@ -253,13 +256,17 @@ test('an area id comes from a findings group or a known-failure tag', () => {
   assert.equal(areaId('Cut A1'), 'Cut A1');
   assert.equal(areaId('Tooling'), null);
   assert.equal(areaId('RF (fidelity)'), null);
+  assert.equal(areaId('1.21 Visibility'), null);
   assert.equal(findingGroup('14 Run flow (moved from area 2)'), '14 Run flow');
 });
 
 test('an open findings row left in a finished area is listed; a moved one counts under its new area', () => {
   const p = plan(AREAS_PLAN);
   assert.deepEqual(p.problems, []);
-  assert.deepEqual(p.findings.doneAreaOpen, [{ area: '1', group: '1 Hosting', finding: 'Left behind' }]);
+  assert.deepEqual(p.findings.doneAreaOpen, [
+    { area: '1', group: '1 Hosting', finding: 'Left behind' },
+    { area: 'Cut A', group: 'Cut A (card JSON)', finding: 'Left in cut A' },
+  ]);
   assert.deepEqual(p.findings.byGroup['14 Run flow'], { open: 1, fixed: 0, dropped: 0 });
 });
 
