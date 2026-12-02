@@ -38,7 +38,7 @@ const SKILL = `---
 name: demo
 ---
 Read \`netrunner-engine/src/rules.ts\` and the game's \`src/match/match.ts\`.
-Data is in \`netrunner-engine/vendor/cr-data/nodes.json\` (fetched, gitignored).
+Data is in \`netrunner-engine/vendor/cr-data/nodes.json\` (fetched, gitignored), and the client in \`public/play/\`, never built here.
 Printed text: \`netrunner-cards-data/data/print/printed/<slug>.json\`.
 See [how we work](../../../docs/how-we-work.md) and \`origin/<base>\`, \`summary.json\`, \`/play/\`.
 \`\`\`
@@ -67,7 +67,7 @@ function workspace() {
   git(cards, "tag", "v2.0.0");
   repo(join(ws, "netrunner-comprehensive-rules-data"), "master", { "data/nodes.json": "[]\n" });
   git(join(ws, "netrunner-comprehensive-rules-data"), "tag", "v26.03");
-  repo(join(ws, "netrunner-game"), "master", { "src/match/match.ts": "x\n", "tests/match/match.test.ts": "x\n" });
+  repo(join(ws, "netrunner-game"), "master", { "src/match/match.ts": "x\n", "tests/match/match.test.ts": "x\n", ".gitignore": "public/play/\n" });
   return ws;
 }
 
@@ -79,7 +79,7 @@ test("every path named in the skills and agents is found at the pins", () => {
     const r = check(ws, { notRepoPaths: none });
     assert.deepEqual(r.missing, []);
     assert.deepEqual(r.stale, []);
-    assert.equal(r.checked, 6);
+    assert.equal(r.checked, 7);
     assert.deepEqual(r.pins, { engine: "v1.0.0", cards: "v2.0.0", cr: "v26.03" });
   } finally {
     rmSync(ws, { recursive: true, force: true });

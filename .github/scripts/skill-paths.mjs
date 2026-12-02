@@ -105,7 +105,9 @@ export function repoRefs(root, pins) {
 }
 
 const inRepo = (repo, p) => git(repo.path, ["cat-file", "-e", `${repo.ref}:${p}`]).ok;
-const ignored = (dir, p) => git(dir, ["check-ignore", "-q", "--no-index", p]).ok;
+// Also as a folder: a folder-only pattern (`public/play/`) matches a missing
+// folder only with the slash, and in CI the folder is never built.
+const ignored = (dir, p) => [p, `${p}/`].some((q) => git(dir, ["check-ignore", "-q", "--no-index", q]).ok);
 
 /** Where a path named in a skill lives, or why it is not checked, or null if it is missing. */
 export function locate(path, { meta, repos }) {
