@@ -423,5 +423,7 @@ Every finding the [CR audit](../cr-audit-standardization-program.md) has filed, 
 | 13 Search, shuffle and deck order | Read/Write/Share and Woman in the Red Dress move the top card straight into the hand instead of drawing it, so abilities that trigger on a draw miss it; an engine test lists them as known exceptions | cut A2 (cards #328, engine #1114) | 8.4.5 | open |
 | 10 Card flags | Crypsis, Tycoon and the other encounter-end flags read next to Brahman's old reader take effect at once instead of becoming pending abilities | cut A2 (cards #328, engine #1114) | 9.6 | open |
 | Tooling | Playout seeds core 130, standard 75 and standard 124 fail (the same way on `v1.148.12`) but are not in `tests/fixtures/playout-seeds-weekly.json` | cut A2 (cards #328, engine #1114) | none (tooling) | open |
+| Tooling | A PR can bypass the `pr-body` check in meta and the engine by editing `pr-body.yml` itself, since `pull_request` runs the PR's own workflow file; `pull_request_target` (the base branch's file; safe, as the job runs no PR code) would close it. For TL-check-audit | TL-process-checks (meta #495) | none (tooling) | open |
+| Tooling | Meta PRs are not checked for filled Proof, Review and Found, not fixed headings, as engine and game PRs are. For TL-check-audit | TL-process-checks (meta #495) | none (tooling) | open |
 
 Area 11 was added on 2026-11-14. It takes the two jnet findings that had no area (terminal operation, psi bids) and three found by hand while fixing action counting.
