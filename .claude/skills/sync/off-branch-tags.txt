@@ -1,0 +1,10 @@
+# Release tags that are not reachable from their repo's default branch, kept
+# because the release-tags ruleset protects them from being moved or deleted.
+# status.sh fails on any other off-branch tag. Add one here only with why, and
+# only once its content is known to be on the default branch.
+#
+# repo tag why
+netrunner-engine v1.142.0 tagged on the PR head; master's squash merge 5b616d96 has the same tree
+netrunner-engine v1.148.5 tagged on the release branch head when GitHub failed the merge; master's 21f4f748 has the same tree
+netrunner-cards-data v1.142.0 tagged on the PR head; master's squash merge 6bb960e4 has the same tree
+netrunner-cards-data v1.97.0 tagged on the PR head; master's f02924e4 has the same data and differs only in README.md

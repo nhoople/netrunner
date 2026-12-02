@@ -35,4 +35,6 @@ The default card view shows printed text, stats, and per ability its class, trig
 
 Data comes from `netrunner-engine/vendor/cr-data` and `vendor/cards-data`. Each output names the tag it read. If `vendor/` is behind `data/cr-pin.json` or `data/cards-pin.json`, the script warns; run `npm run fetch-cr` or `npm run fetch-cards` in the engine. To read another engine checkout (a worktree), pass `--engine <dir>`. It reads cards `v1.148.0` and later in their grouped layout (`rules/`, `print/printed/`, `rulings/rulings/`) and older tags in the flat one. A missing printed or rulings folder, or a card with no printed file, is an error, not an empty result; a card with no rulings file has no rulings.
 
+The meta repo's Skill check workflow runs `lookup.test.mjs`: a CR node, a card with `--ir --rulings`, and an effect kind, against the engine at the README pin with its `vendor/` freshly fetched. Locally: `LOOKUP_ENGINE=<engine checkout> node --test .claude/skills/lookup/`.
+
 This reads the pinned datasets, not the working tree of `netrunner-cards-data` or `netrunner-comprehensive-rules-data`. For an unreleased card change, read that repo's files directly.

@@ -1,41 +1,127 @@
 #!/usr/bin/env bash
-# Read-only report of the five Netrunner checkouts for /sync.
-# Run from anywhere: bash .claude/skills/sync/status.sh
+# Report of the five Netrunner checkouts for /sync. It fetches; it changes nothing.
+#
+#   bash .claude/skills/sync/status.sh           # the report (step 1 of /sync)
+#   bash .claude/skills/sync/status.sh --final   # the report, then fail unless level (the last step)
+#
+# Exits 1 when a release tag in one of the four repos is not reachable from
+# that repo's default branch, unless off-branch-tags.txt lists it with why.
+# With --final it also exits 1 unless everything outside running slices is
+# level: each main checkout on its default branch, clean, level with origin;
+# no local branch and no open claude/* PR without a worktree; the upstream
+# clones pulled; and the play-check smoke run on the game's current pins.
+# A branch checked out in a worktree belongs to a running slice and is left out.
+#
+# Run it from the workspace or from a meta worktree: it finds the main checkout.
+# Test: node --test .claude/skills/sync/
 set -u
-root="$(cd "$(dirname "$0")/../../.." && pwd)"
+final=0
+case "${1:-}" in
+  --final) final=1 ;;
+  "") ;;
+  *) echo "usage: status.sh [--final]" >&2; exit 2 ;;
+esac
+here="$(cd "$(dirname "$0")" && pwd)"
+# The main checkout's folder, also from a meta worktree (which holds no inner repos).
+common="$(git -C "$here" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+if [ -n "$common" ]; then root="$(dirname "$common")"; else root="$(cd "$here/../../.." && pwd)"; fi
+
+failures=()  # fail every run
+unlevel=()   # fail with --final
+warnings=()
+
+# Branches checked out in a worktree of $1 other than $1 itself, one per line.
+worktree_branches() {
+  # A worktree whose folder is gone (prunable) holds its branch for no one.
+  local dir self line path="" branch=""
+  dir="$1"
+  self="$(cd "$dir" && pwd -P)"
+  { git -C "$dir" worktree list --porcelain; echo; } | while IFS= read -r line; do
+    case "$line" in
+      "worktree "*) path="${line#worktree }"; branch="" ;;
+      "branch refs/heads/"*) branch="${line#branch refs/heads/}" ;;
+      prunable*) path="" ;;
+      "")
+        [ -n "$branch" ] && [ -n "$path" ] && [ -d "$path" ] && [ "$(cd "$path" && pwd -P)" != "$self" ] && echo "$branch"
+        branch="" ;;
+    esac
+  done
+}
 
 report() {
   local dir="$1" repo="$2" base="$3"
   echo "== $repo ($dir, base $base)"
   if ! git -C "$dir" rev-parse --git-dir >/dev/null 2>&1; then
     echo "   MISSING checkout"
+    unlevel+=("$repo: checkout missing at $dir")
     return
   fi
   git -C "$dir" fetch -q --prune --tags origin 2>/dev/null || echo "   fetch failed"
+  if ! git -C "$dir" rev-parse -q --verify "origin/$base" >/dev/null; then
+    echo "   no origin/$base"
+    unlevel+=("$repo: no origin/$base to compare with")
+    return
+  fi
   local branch ahead behind
   branch="$(git -C "$dir" rev-parse --abbrev-ref HEAD)"
   ahead="$(git -C "$dir" rev-list --count "origin/$base..$base" 2>/dev/null || echo '?')"
   behind="$(git -C "$dir" rev-list --count "$base..origin/$base" 2>/dev/null || echo '?')"
   echo "   on: $branch | local $base ahead $ahead, behind $behind"
+  [ "$branch" != "$base" ] && unlevel+=("$repo: main checkout is on $branch, not $base")
+  [ "$ahead" != 0 ] && unlevel+=("$repo: local $base has $ahead commit(s) not on origin")
+  [ "$behind" != 0 ] && unlevel+=("$repo: local $base is $behind commit(s) behind origin")
   local dirty
   dirty="$(git -C "$dir" status --porcelain | head -10)"
-  [ -n "$dirty" ] && printf '   uncommitted:\n%s\n' "$(sed 's/^/     /' <<<"$dirty")"
-  local b
+  if [ -n "$dirty" ]; then
+    printf '   uncommitted:\n%s\n' "$(sed 's/^/     /' <<<"$dirty")"
+    unlevel+=("$repo: uncommitted changes in the main checkout")
+  fi
+  local inwt b
+  inwt="$(worktree_branches "$dir")"
   for b in $(git -C "$dir" for-each-ref --format='%(refname:short)' refs/heads/); do
     [ "$b" = "$base" ] && continue
-    local up="gone" merged="no"
+    [ "$b" = "$branch" ] && continue  # reported above as the checkout's branch
+    local up="gone" merged="no" where=""
     git -C "$dir" rev-parse -q --verify "origin/$b" >/dev/null && up="on origin"
     git -C "$dir" merge-base --is-ancestor "$b" "origin/$base" 2>/dev/null && merged="tip in $base"
-    echo "   branch $b: $up, $merged, $(git -C "$dir" rev-list --count "origin/$base..$b") commit(s) not in $base"
+    if grep -qxF "$b" <<<"$inwt"; then
+      where=", in a worktree (a running slice's)"
+    else
+      unlevel+=("$repo: branch $b has no worktree ($up, $merged): delete it if merged, else find whose it is")
+    fi
+    echo "   branch $b: $up, $merged, $(git -C "$dir" rev-list --count "origin/$base..$b") commit(s) not in $base$where"
   done
-  local prs
-  prs="$(gh pr list -R "nhoople/$repo" --state open --json number,headRefName,title \
-    -q '.[] | "   open PR #\(.number) \(.headRefName): \(.title)"' 2>/dev/null)"
-  [ -n "$prs" ] && echo "$prs"
+  local num head title prs
+  if ! prs="$(gh pr list -R "nhoople/$repo" --state open --json number,headRefName,title \
+    -q '.[] | "\(.number)\t\(.headRefName)\t\(.title)"' 2>/dev/null)"; then
+    echo "   open PRs: gh failed (not logged in, or offline)"
+    unlevel+=("$repo: could not list open PRs with gh, so an open claude/* PR may be missed")
+  fi
+  while IFS=$'\t' read -r num head title; do
+    [ -z "$num" ] && continue
+    echo "   open PR #$num $head: $title"
+    case "$head" in
+      claude/*) grep -qxF "$head" <<<"$inwt" \
+        || unlevel+=("$repo: open PR #$num ($head) has no worktree here: merge it, or find the session that owns it") ;;
+    esac
+  done <<<"$prs"
   local ci
   ci="$(gh run list -R "nhoople/$repo" --branch "$base" --limit 1 --json status,conclusion \
     -q 'if length == 0 then "none (no workflow runs)" else .[0] | "\(.status) \(.conclusion // "")" end' 2>/dev/null)"
   [ -n "$ci" ] && echo "   $base CI: $ci"
+  # A release tag off the default branch shipped something the branch may not
+  # have (a tag on an unmerged head once leaked hidden ids). The meta repo has no releases.
+  if [ "$repo" != netrunner ]; then
+    local t
+    for t in $(git -C "$dir" tag --list 'v*' --no-merged "origin/$base"); do
+      if awk -v r="$repo" -v t="$t" '$1 == r && $2 == t { found = 1 } END { exit !found }' "$here/off-branch-tags.txt" 2>/dev/null; then
+        echo "   tag $t: not on $base (listed in off-branch-tags.txt)"
+      else
+        echo "   tag $t: NOT reachable from origin/$base"
+        failures+=("$repo: release tag $t is not reachable from origin/$base. Tag the merge commit on $base; tags here are protected, so if it cannot move, list it in off-branch-tags.txt with why")
+      fi
+    done
+  fi
 }
 
 report "$root" netrunner main
@@ -44,18 +130,89 @@ report "$root/netrunner-cards-data" netrunner-cards-data master
 report "$root/netrunner-comprehensive-rules-data" netrunner-comprehensive-rules-data master
 report "$root/netrunner-game" netrunner-game master
 
+# Inner worktrees inside a meta worktree folder. A slice makes them beside its
+# meta worktree; when the folder is reused by a later session they are left over.
+echo "== inner worktrees in .claude/worktrees"
+found=0
+for repo in netrunner-engine netrunner-cards-data netrunner-comprehensive-rules-data netrunner-game; do
+  dir="$root/$repo"
+  git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 || continue
+  path=""
+  while IFS= read -r line; do
+    case "$line" in
+      "worktree "*) path="${line#worktree }"; tip=""; wbranch="detached"; prunable="" ;;
+      "HEAD "*) tip="${line#HEAD }" ;;
+      "branch refs/heads/"*) wbranch="${line#branch refs/heads/}" ;;
+      prunable*) prunable=1 ;;
+      "")
+        case "$path" in
+          "$root/.claude/worktrees/"*)
+            found=1
+            rel="${path#"$root/"}"
+            if [ -n "$prunable" ]; then
+              state="its folder is gone"
+            else
+              changes="$(git -C "$path" status --porcelain 2>/dev/null | grep -c .)"
+              merged="not in master"
+              git -C "$dir" merge-base --is-ancestor "$tip" origin/master 2>/dev/null && merged="tip in master"
+              state="$wbranch, $changes uncommitted, $merged"
+            fi
+            echo "   $rel: $state"
+            if [ -n "$prunable" ]; then
+              warnings+=("leftover inner worktree $rel ($state): git -C $repo worktree prune")
+            elif [ "$changes" = 0 ] && [ "$merged" = "tip in master" ]; then
+              warnings+=("leftover inner worktree $rel ($state): unless a running slice owns it, git -C $repo worktree remove $path")
+            fi
+            ;;
+        esac
+        path="" ;;
+    esac
+  done < <(git -C "$dir" worktree list --porcelain; echo)
+done
+[ "$found" = 0 ] && echo "   none"
+
 echo "== upstream reference clones (../upstream, read-only)"
 up="$root/../upstream"
 if [ -d "$up" ]; then
   for d in "$up"/*/; do
     git -C "$d" rev-parse --git-dir >/dev/null 2>&1 || continue
     git -C "$d" fetch -q origin 2>/dev/null || echo "   $(basename "$d"): fetch failed"
+    if [ "$(git -C "$d" rev-parse HEAD 2>/dev/null)" != "$(git -C "$d" rev-parse '@{u}' 2>/dev/null)" ]; then
+      unlevel+=("upstream clone $(basename "$d") is not at its upstream: pull it (step 4)")
+    fi
   done
   # What the fetched changes bring in, and whether they touch our cards or decks.
-  python3 -I "$root/.claude/skills/sync/upstream_report.py" "$root"
+  python3 -I "$here/upstream_report.py" "$root"
 else
   echo "   none (no ../upstream folder)"
 fi
+
+echo "== play-check smoke (/sync runs it when the game's pins change)"
+smoke="$(python3 -I - "$root" <<'EOF'
+import json, sys
+root = sys.argv[1]
+def tag(name):
+    try: return json.load(open(f"{root}/netrunner-game/data/{name}-pin.json"))["tag"]
+    except Exception: return None
+pins = {k: tag(k) for k in ("engine", "cards", "cr")}
+if None in pins.values():
+    print("skip\tno game pins to compare"); sys.exit()
+now = ", ".join(f"{k} {v}" for k, v in pins.items())
+try:
+    last = json.load(open(f"{root}/netrunner-game/test-results/play-check-smoke/summary.json"))
+except Exception:
+    print(f"due\tnever run here; the game pins {now}"); sys.exit()
+ran = ", ".join(f"{k} {v}" for k, v in (last.get("pins") or {}).items())
+if last.get("pins") != pins:
+    print(f"due\tlast run on {ran or 'unknown pins'}; the game now pins {now}")
+elif last.get("ended") not in ("done", "budget"):
+    print(f"due\tthe last run on {now} ended {last.get('ended')}: {str(last.get('detail', ''))[:200]}")
+else:
+    print(f"ok\tran on {now}: ended {last.get('ended')} after {last.get('steps')} steps")
+EOF
+)"
+echo "   ${smoke#*$'\t'}"
+[ "${smoke%%$'\t'*}" = due ] && unlevel+=("play-check smoke is due (${smoke#*$'\t'}): node .claude/skills/play-check/play-check.mjs --smoke")
 
 echo "== pins"
 python3 -I - "$root" <<'EOF'
@@ -107,3 +264,19 @@ print(f"   docs restating a pinned version: {len(hits)}" + ("" if not hits else 
 for h in hits[:15]:
     print(f"     {h}")
 EOF
+
+echo "== result"
+for w in "${warnings[@]}"; do echo "   warning: $w"; done
+for f in "${failures[@]}"; do echo "   FAIL: $f"; done
+if [ "$final" = 1 ]; then
+  for u in "${unlevel[@]}"; do echo "   NOT LEVEL: $u"; done
+fi
+if [ "${#failures[@]}" -gt 0 ] || { [ "$final" = 1 ] && [ "${#unlevel[@]}" -gt 0 ]; }; then
+  echo "   Not level. /sync is not finished until this passes."
+  exit 1
+fi
+if [ "$final" = 1 ]; then
+  echo "   Level: every checkout matches GitHub, outside running slices' worktrees."
+else
+  echo "   No release tag is off its default branch. ${#unlevel[@]} thing(s) not level yet (status.sh --final fails on them)."
+fi
