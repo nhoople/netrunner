@@ -69,7 +69,7 @@ function loadCr() {
 }
 
 function nodeLine(n) {
-  const head = [n.number, n.title].filter(Boolean).join(" ");
+  const head = [n.title].filter(Boolean).join(" ");
   const text = n.text_plain ?? n.snippet_plain ?? "";
   return text && text !== n.title ?`${head}${n.title ? "." : ""} ${text}`.trim() : head;
 }
