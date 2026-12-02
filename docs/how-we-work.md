@@ -109,7 +109,7 @@ A rule written in [`CLAUDE.md`](../CLAUDE.md) works only if the agent reads it a
 
 When a check replaces a rule in `CLAUDE.md`, delete the rule. `CLAUDE.md` should get shorter over time.
 
-A new or changed check must show it can fail. The PR that adds or changes a test, hook, lint, workflow, baseline tool or skill script breaks what it guards on purpose, shows the check failing, and says so in a "Broken on purpose" line under Proof. A check that has never failed may be looking at the wrong thing (decided 2026-12-02). Each repo's PR template asks for the line. The meta `PR body` check and the engine's `pr-body` check fail a PR that changes a check tool without it, reading the rule from the base branch so a PR cannot loosen it; the list of check tools is in each repo's `check-broken-on-purpose.mjs`.
+A new or changed check must show it can fail. The PR that adds or changes a test, hook, lint, workflow, baseline tool or skill script breaks what it guards on purpose, shows the check failing, and says so in a "Broken on purpose" line under Proof. A check that has never failed may be looking at the wrong thing (decided 2026-12-02). Each repo's PR template asks for the line. The meta `PR body` check and the engine's `pr-body` check fail a PR that changes a check tool without it, reading the rule from the base branch so a PR cannot loosen it by editing the script; the list of check tools is in the engine's and the meta repo's `check-broken-on-purpose.mjs`.
 
 ## Monthly health check
 

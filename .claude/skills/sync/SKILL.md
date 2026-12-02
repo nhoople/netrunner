@@ -13,7 +13,7 @@ Run `bash .claude/skills/sync/status.sh` from the workspace root (or a meta work
 
 - A branch in a worktree, and its open PR, belong to a running slice. Leave them alone (check `mcp__ccd_session_mgmt__list_sessions` if unsure).
 - `warning: leftover inner worktree`: a clean worktree whose tip is already on `master`, in a meta worktree folder. A later session reusing that folder finds it there. Remove it with the command shown unless a running slice owns it.
-- `warning: the README pin table lags the game's pins`: a plan slice released, and the coordinator's PR that records it done moves the table (git-hygiene, Releases). Leave it to that PR. If no slice is being recorded, move the table in a meta PR in this sync.
+- `warning: the README pin table differs from the game's pins`: a plan slice released, and the coordinator's PR that records it done moves the table (git-hygiene, Releases). Leave it to that PR. If no slice is being recorded, move the table in a meta PR in this sync.
 - `FAIL: ... release tag ... is not reachable`: the tag shipped a commit that is not on the default branch. The tag ruleset stops tags from moving, so report it to Nathaniel. If the tagged content is on the default branch under another commit (the same tree), list the tag in `off-branch-tags.txt` with that commit; otherwise it is a finding.
 
 If every repo is on its default branch, level with origin, clean, with no extra branches or open `claude/*` PRs, and the pins line up, run step 6's final check and stop.

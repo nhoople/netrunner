@@ -25,7 +25,10 @@ jobs:
           sparse-checkout: .github/scripts/check-broken-on-purpose.mjs
           sparse-checkout-cone-mode: false
       # The rule comes from the base branch, so a PR cannot loosen the rule
-      # that checks it. The PR's own copy runs only while the base has none.
+      # by editing the script. The PR's own copy runs only while the base has
+      # none. This workflow file itself runs from the PR (pull_request), so
+      # an edit here is not stopped by this check; it is a check tool, so its
+      # PR needs the line all the same.
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}

@@ -152,7 +152,7 @@ test("status.sh warns, without failing, while the README pin table lags a releas
     smokeStamp(ws.root, { ...PINS, engine: "v1.0.1" });
     r = status(ws, ["--final"]);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /warning: the README pin table lags the game's pins \(engine v1\.0\.0 in the table, v1\.0\.1 in the game\): the coordinator's done PR for the slice that released moves it/);
+    assert.match(r.out, /warning: the README pin table differs from the game's pins \(engine v1\.0\.0 in the table, v1\.0\.1 in the game\): the coordinator's done PR for the slice that released moves it/);
     // The done PR moves the table: no warning.
     commit(ws.root, { "README.md": pinTable({ ...PINS, engine: "v1.0.1" }) });
     git(ws.root, "push", "-q", "origin", "main");
