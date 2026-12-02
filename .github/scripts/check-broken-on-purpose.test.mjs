@@ -129,7 +129,7 @@ function headingCheck(files, text) {
   const dir = mkdtempSync(join(tmpdir(), "pr-body-headings-"));
   try {
     writeFileSync(join(dir, "changed-files.txt"), `${files.join("\n")}\n`);
-    const r = spawnSync("bash", ["-e", "-c", bash], { encoding: "utf8", env: { ...process.env, BODY: text, RUNNER_TEMP: dir } });
+    const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", bash], { encoding: "utf8", env: { ...process.env, BODY: text, RUNNER_TEMP: dir } });
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -159,6 +159,13 @@ test("a plan-only or docs-only PR needs only Proof", () => {
   const mixed = headingCheck([...docs, ".claude/skills/plan-status/plan-status.mjs"], "## Proof\n\nThe plan check passes.\n");
   assert.equal(mixed.code, 1, mixed.out);
   assert.match(mixed.out, /"## Review" is missing/);
+  // A skill's or an agent's .md is not a doc here: it changes how sessions work.
+  const skill = headingCheck(["docs/how-we-work.md", ".claude/skills/sync/SKILL.md"], "## Proof\n\nA rule.\n");
+  assert.equal(skill.code, 1, skill.out);
+  assert.match(skill.out, /"## Review" is missing/);
+  const none = headingCheck([], filled);
+  assert.equal(none.code, 1, none.out);
+  assert.match(none.out, /file list is empty/);
 });
 
 test("fails a body with no line under Proof, an empty line, and an n/a without a reason; passes the rest", () => {

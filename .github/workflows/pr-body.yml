@@ -54,9 +54,15 @@ jobs:
         run: |
           printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' > "$RUNNER_TEMP/body.md"
           headings=("Proof" "Review" "Found, not fixed")
-          if ! grep -qv '\.md$' "$RUNNER_TEMP/changed-files.txt"; then
+          # Docs only: every file is Markdown outside .claude/ (a skill's or an
+          # agent's .md changes how sessions work, so it is not a doc here).
+          if ! grep -q . "$RUNNER_TEMP/changed-files.txt"; then
+            echo "The PR's file list is empty."
+            exit 1
+          elif ! grep -v '^\.claude/' "$RUNNER_TEMP/changed-files.txt" | grep -qv '\.md$' &&
+            ! grep -q '^\.claude/' "$RUNNER_TEMP/changed-files.txt"; then
             headings=("Proof")
-            echo "Only Markdown changed (a plan or a doc): only Proof is required."
+            echo "Only docs changed (Markdown outside .claude/): only Proof is required."
           fi
           missing=()
           for heading in "${headings[@]}"; do
