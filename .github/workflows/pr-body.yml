@@ -1,14 +1,27 @@
 name: PR body
 
+# Every PR fills the Proof, Review, and "Found, not fixed" headings from
+# .github/PULL_REQUEST_TEMPLATE.md. `n/a` or `none` with a reason counts as
+# filled; an empty heading or only the template's comment does not. A PR that
+# changes only Markdown (a plan, a doc) needs only Proof. The engine's and the
+# game's pr-body workflows are the model.
+#
 # A PR that changes a check tool (a workflow, a script in .github/scripts, a
 # session hook, or a skill's code: .github/scripts/check-broken-on-purpose.mjs
-# lists them) has a "Broken on purpose:" line under "## Proof": what it broke
-# on purpose and how the check failed, or `n/a — <reason>`.
-# See Sustain in docs/how-we-work.md. The engine's pr-body workflow
-# (engine #1116) is the model.
+# lists them) also has a "Broken on purpose:" line under "## Proof": what it
+# broke on purpose and how the check failed, or `n/a — <reason>`.
+# See Sustain in docs/how-we-work.md.
 
 on:
   pull_request:
+    types: [opened, edited, reopened, synchronize]
+  # pull_request runs the PR's own copy of this file, so a PR could skip the
+  # check by editing it (TL-check-audit). pull_request_target runs the base
+  # branch's copy. It is safe here because the job checks out and runs no PR
+  # code: it reads the PR body, the PR's file list, and the rule script from
+  # the base branch. Once this is on main, the pull_request trigger above
+  # goes, and the check runs only from the base branch.
+  pull_request_target:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
@@ -20,30 +33,57 @@ jobs:
     if: github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-        with:
-          sparse-checkout: .github/scripts/check-broken-on-purpose.mjs
-          sparse-checkout-cone-mode: false
       # The rule comes from the base branch, so a PR cannot loosen the rule
-      # by editing the script. The PR's own copy runs only while the base has
-      # none. This workflow file itself runs from the PR (pull_request), so
-      # an edit here is not stopped by this check; it is a check tool, so its
-      # PR needs the line all the same.
+      # that checks it. Nothing from the PR is checked out.
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
           sparse-checkout: .github/scripts/check-broken-on-purpose.mjs
           sparse-checkout-cone-mode: false
-      - name: Check the Broken on purpose line when a check tool changed
+      - name: List the PR's files
         env:
-          BODY: ${{ github.event.pull_request.body }}
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
             --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/changed-files.txt"
-          script=base/.github/scripts/check-broken-on-purpose.mjs
-          [ -f "$script" ] || script=.github/scripts/check-broken-on-purpose.mjs
-          echo "Rule: $script"
-          node "$script" "$RUNNER_TEMP/changed-files.txt"
+      - name: Check the Proof, Review, and Found, not fixed headings
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$BODY" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs' > "$RUNNER_TEMP/body.md"
+          headings=("Proof" "Review" "Found, not fixed")
+          # Docs only: every file is Markdown outside .claude/ (a skill's or an
+          # agent's .md changes how sessions work, so it is not a doc here).
+          if ! grep -q . "$RUNNER_TEMP/changed-files.txt"; then
+            echo "The PR's file list is empty."
+            exit 1
+          elif ! grep -v '^\.claude/' "$RUNNER_TEMP/changed-files.txt" | grep -qv '\.md$' &&
+            ! grep -q '^\.claude/' "$RUNNER_TEMP/changed-files.txt"; then
+            headings=("Proof")
+            echo "Only docs changed (Markdown outside .claude/): only Proof is required."
+          fi
+          missing=()
+          for heading in "${headings[@]}"; do
+            text=$(awk -v h="## $heading" '
+              $0 == h { on = 1; next }
+              on && /^## / { exit }
+              on { print }' "$RUNNER_TEMP/body.md" | tr -d '[:space:]')
+            if ! grep -qxF "## $heading" "$RUNNER_TEMP/body.md"; then
+              missing+=("\"## $heading\" is missing")
+            elif [ -z "$text" ]; then
+              missing+=("\"## $heading\" is empty")
+            fi
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            printf '%s\n' "${missing[@]}"
+            echo
+            echo "Fill each heading from .github/PULL_REQUEST_TEMPLATE.md. Write n/a or none with a reason if it does not apply."
+            exit 1
+          fi
+          echo "${headings[*]} filled."
+      - name: Check the Broken on purpose line when a check tool changed
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: node base/.github/scripts/check-broken-on-purpose.mjs "$RUNNER_TEMP/changed-files.txt"

@@ -103,7 +103,7 @@ If the session ends without this pass, the next session runs it before new work.
 ### Ruleset notes
 
 - **`master-protection`:** no deletions, no force-push; require PR; **0** approvals; required checks `test` and `pr-body` (engine and game) / `validate` (cards) / `transform-validate` (CR).- **`release-tags`:** protects `refs/tags/v*` from deletion and force-push.
-- **Meta repo `main-protection`:** the same rules on `main` (no deletions, no force-push, require PR, **0** approvals), with required check `public-check`. Its `pr-body` check (the `PR body` workflow) runs on every PR but is not required until Nathaniel adds it to the ruleset. No tag ruleset: the meta repo has no releases.
+- **Meta repo `main-protection`:** the same rules on `main` (no deletions, no force-push, require PR, **0** approvals), with required checks `public-check` and `pr-body` (the `PR body` workflow; required since 2026-12-02). No tag ruleset: the meta repo has no releases.
 - **Bypass:** only the admin role, in all nine rulesets. A bypass for an app that is no longer connected makes GitHub reject every edit to that ruleset; the stale Cursor app entry was removed from all of them on 2026-11-19 for that reason.
 - Agents typically cannot PATCH settings / POST rulesets (403); Nathaniel applies changes. Recreate payloads (if ever needed) live in git history of this doc / prior receipts — not outstanding work.
 

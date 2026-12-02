@@ -101,13 +101,71 @@ test("the PR body workflow runs the rule from the base branch, so a PR cannot lo
   const workflow = readFileSync(join(meta, ".github/workflows/pr-body.yml"), "utf8");
   assert.match(workflow, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\s+path: base\b/);
   const step = workflow.slice(workflow.indexOf("Check the Broken on purpose line"));
-  assert.ok(step.includes("script=base/.github/scripts/check-broken-on-purpose.mjs"), step);
-  // The PR's copy only when the base has none (the PR that added it).
-  assert.ok(step.includes('[ -f "$script" ] || script=.github/scripts/check-broken-on-purpose.mjs'), step);
-  assert.match(step, /node "\$script" /);
-  assert.doesNotMatch(step, /node \.github\/scripts\/check-broken-on-purpose\.mjs/);
+  assert.match(step, /node base\/\.github\/scripts\/check-broken-on-purpose\.mjs "\$RUNNER_TEMP\/changed-files\.txt"/);
+  assert.doesNotMatch(step, /node "?\.github\/scripts\/check-broken-on-purpose\.mjs/);
   // The base copy is read alone, so the rule must import nothing from the repo.
   assert.doesNotMatch(readFileSync(script, "utf8"), /^import .* from "\.{1,2}\//m);
+});
+
+test("the PR body workflow runs from the base branch's copy of itself and checks out no PR code, so a PR cannot skip it by editing it", () => {
+  const workflow = readFileSync(join(meta, ".github/workflows/pr-body.yml"), "utf8");
+  // pull_request_target runs the base branch's copy of this file.
+  assert.match(workflow, /^ {2}pull_request_target:$/m);
+  // Every checkout is of the base branch: none of the PR's head.
+  const checkouts = workflow.split("uses: actions/checkout@").slice(1);
+  assert.ok(checkouts.length > 0);
+  for (const step of checkouts) assert.match(step.split(/\n\s+- /)[0], /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+  assert.doesNotMatch(workflow, /pull_request\.head\.(sha|ref)/);
+});
+
+/** The heading check's `run:` script, read from the workflow, run in bash on `files` and `text`. */
+function headingCheck(files, text) {
+  const workflow = readFileSync(join(meta, ".github/workflows/pr-body.yml"), "utf8");
+  const from = workflow.indexOf("- name: Check the Proof, Review, and Found, not fixed headings");
+  assert.ok(from >= 0, "no heading check step in pr-body.yml");
+  const lines = workflow.slice(workflow.indexOf("run: |", from)).split("\n").slice(1);
+  const end = lines.findIndex((l) => l.trim() && !l.startsWith(" ".repeat(10)));
+  const bash = lines.slice(0, end < 0 ? undefined : end).map((l) => l.slice(10)).join("\n");
+  const dir = mkdtempSync(join(tmpdir(), "pr-body-headings-"));
+  try {
+    writeFileSync(join(dir, "changed-files.txt"), `${files.join("\n")}\n`);
+    const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", bash], { encoding: "utf8", env: { ...process.env, BODY: text, RUNNER_TEMP: dir } });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const filled = "## Proof\n\nA test.\n\n## Review\n\nnone — docs.\n\n## Found, not fixed\n\nnone\n";
+
+test("a PR body fills Proof, Review and Found, not fixed, as in the engine and the game", () => {
+  const code = [".claude/hooks/wait-nudge.mjs", "README.md"];
+  assert.equal(headingCheck(code, filled).code, 0);
+  const noReview = headingCheck(code, "## Proof\n\nA test.\n\n## Found, not fixed\n\nnone\n");
+  assert.equal(noReview.code, 1, noReview.out);
+  assert.match(noReview.out, /"## Review" is missing/);
+  const empty = headingCheck(code, "## Proof\n\nA test.\n\n## Review\n\n<!-- the template's comment -->\n\n## Found, not fixed\n\nnone\n");
+  assert.equal(empty.code, 1, empty.out);
+  assert.match(empty.out, /"## Review" is empty/);
+});
+
+test("a plan-only or docs-only PR needs only Proof", () => {
+  const docs = ["docs/plans/product-ui.md", "docs/how-we-work.md", "README.md"];
+  assert.equal(headingCheck(docs, "## Proof\n\nThe plan check passes.\n").code, 0);
+  const noProof = headingCheck(docs, "## Summary\n\nA plan update.\n");
+  assert.equal(noProof.code, 1, noProof.out);
+  assert.match(noProof.out, /"## Proof" is missing/);
+  // One file that is not Markdown makes it a code PR again.
+  const mixed = headingCheck([...docs, ".claude/skills/plan-status/plan-status.mjs"], "## Proof\n\nThe plan check passes.\n");
+  assert.equal(mixed.code, 1, mixed.out);
+  assert.match(mixed.out, /"## Review" is missing/);
+  // A skill's or an agent's .md is not a doc here: it changes how sessions work.
+  const skill = headingCheck(["docs/how-we-work.md", ".claude/skills/sync/SKILL.md"], "## Proof\n\nA rule.\n");
+  assert.equal(skill.code, 1, skill.out);
+  assert.match(skill.out, /"## Review" is missing/);
+  const none = headingCheck([], filled);
+  assert.equal(none.code, 1, none.out);
+  assert.match(none.out, /file list is empty/);
 });
 
 test("fails a body with no line under Proof, an empty line, and an n/a without a reason; passes the rest", () => {
