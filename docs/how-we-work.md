@@ -103,6 +103,8 @@ A rule written in [`CLAUDE.md`](../CLAUDE.md) works only if the agent reads it a
 
 When a check replaces a rule in `CLAUDE.md`, delete the rule. `CLAUDE.md` should get shorter over time.
 
+A new or changed check must show it can fail. The PR that adds or changes a test, hook, lint, workflow, baseline tool or skill script breaks what it guards on purpose, shows the check failing, and says so in a "Broken on purpose" line under Proof. A check that has never failed may be looking at the wrong thing (decided 2026-12-02; the meta and engine PR checks that enforce this are built by TL-skill-check and TL-engine-checks in the [CR audit plan](plans/cr-audit-standardization-program.md)).
+
 ## Monthly health check
 
 Once a month, a session collects these numbers and adds a dated row to [`health.md`](health.md), which also says how to collect each one. A number that keeps growing is an early warning that the maintainer can read without reading code.
