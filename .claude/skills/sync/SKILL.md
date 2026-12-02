@@ -9,9 +9,13 @@ The policy lives in `docs/git-hygiene.md` (End of session, releases, `claude/*` 
 
 ## 1. Look before acting
 
-Run `bash .claude/skills/sync/status.sh` from the workspace root. It is read-only. It fetches each repo and prints, per repo: current branch, local commits ahead of or behind origin, uncommitted files, other local branches (whether their remote is gone and whether the tip is already merged), open PRs, and the default branch's latest CI run. Then it compares release tags with the pins.
+Run `bash .claude/skills/sync/status.sh` from the workspace root (or a meta worktree; it finds the main checkout). It changes nothing but fetching. It prints, per repo: current branch, local commits ahead of or behind origin, uncommitted files, other local branches (whether their remote is gone, whether the tip is already merged, and whether a worktree holds it), open PRs, the default branch's latest CI run, and any release tag that is not on the default branch. Then the inner worktrees inside `.claude/worktrees/*` folders, the upstream clones, whether the `play-check` smoke has run on the game's current pins, and the pins.
 
-If every repo is on its default branch, level with origin, clean, with no extra branches or open `claude/*` PRs, and the pins line up, say so in one line and stop.
+- A branch in a worktree, and its open PR, belong to a running slice. Leave them alone (check `mcp__ccd_session_mgmt__list_sessions` if unsure).
+- `warning: leftover inner worktree`: a clean worktree whose tip is already on `master`, in a meta worktree folder. A later session reusing that folder finds it there. Remove it with the command shown unless a running slice owns it.
+- `FAIL: ... release tag ... is not reachable`: the tag shipped a commit that is not on the default branch. The tag ruleset stops tags from moving, so report it to Nathaniel. If the tagged content is on the default branch under another commit (the same tree), list the tag in `off-branch-tags.txt` with that commit; otherwise it is a finding.
+
+If every repo is on its default branch, level with origin, clean, with no extra branches or open `claude/*` PRs, and the pins line up, run step 6's final check and stop.
 
 ## 2. Per repo, in this order
 
@@ -33,6 +37,7 @@ From the status report's pins section:
 - **Engine `src/` commits on `master` since the latest tag** mean a maintenance release may be due (git-hygiene "Releases" 1). Test-only, validator-only, docs, and dependency changes are not. Do not cut a release on your own: say what changed and ask. If Nathaniel says release: bump `package.json` (`npm version <x> --no-git-tag-version`) in the PR; after merge, `gh release create <tag> --target <merge sha>` with notes in the style of the previous release; then bump `netrunner-game/data/engine-pin.json` (run `npm run fetch-engine`, `npm install`, `npm run build:engine`, `npm run fetch-data`, then the game's CI steps), and update the pin table in the meta `README.md`. No other doc restates the current versions; if `status.sh` reports one that does, fix that doc to link the pin table instead.
 - **Game pins behind the latest engine or cards tag**, or **engine pins behind the latest cards or CR tag:** report it. Bump only when a release in this session intended it.
 - Never move a pin to `master`; pins name release tags.
+- **The game's pins changed** (this sync pulled a pin bump into `netrunner-game`, or the report says the smoke is due): in the game, `npm run fetch-engine`, `npm install`, `npm run build:engine`, then from the workspace root run `node .claude/skills/play-check/play-check.mjs --smoke` (about 20 seconds). It plays 30 steps of a match on the new pins and fails unless the match keeps going. A failure is a finding for Nathaniel: say where it stopped (the `detail` in its `summary.json`); do not move the pin back.
 
 ## 4. Upstream reference clones
 
@@ -47,5 +52,7 @@ After the meta repo is level with origin, refresh Nathaniel's pinned plan status
 
 ## 6. Finish
 
-- Every checkout on its default branch (`main` for meta, `master` for the four), level with origin, clean, and the upstream clones pulled.
-- Report per repo in a few lines: what merged (PR links), what was released, anything left and why, and whether the plan status page was refreshed.
+Run `bash .claude/skills/sync/status.sh --final`. It repeats the report and exits 1 unless everything outside running slices is level: each main checkout on its default branch (`main` for meta, `master` for the four), level with origin, and clean; no local branch and no open `claude/*` PR without a worktree; no release tag off its default branch; the upstream clones pulled; and a passing `play-check` smoke run on the game's current pins. It lists each problem as `NOT LEVEL:` or `FAIL:`.
+
+- Exit 0: report per repo in a few lines: what merged (PR links), what was released, anything left and why, and whether the plan status page was refreshed.
+- Exit 1: fix what it names and run it again. If something has to stay (it needs Nathaniel, or another session owns it), the report's first line is **Sync not finished**, followed by each `NOT LEVEL` and `FAIL` line and why it stays. Never report a sync as done while `--final` fails.

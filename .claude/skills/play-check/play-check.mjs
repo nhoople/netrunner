@@ -13,7 +13,12 @@
  *   node .claude/skills/play-check/play-check.mjs [--game <dir>] [--out <dir>]
  *     [--steps 400] [--seed 1] [--widths phone,desktop] [--seats corp,runner,spectator]
  *     [--turns 6] [--runs 3] [--accesses 3] [--policy weighted|default|random] [--build]
- *     [--a11y on|off] [--self-test drop-snapshot]
+ *     [--a11y on|off] [--self-test drop-snapshot] [--smoke]
+ *
+ * --smoke plays one short match (30 steps unless --steps says otherwise) with
+ * no browser, screenshots, or accessibility pass, and fails unless it ends
+ * `done` or `budget`. /sync runs it when the game's pins change; its
+ * summary.json records the pins it ran on, which `status.sh` reads.
  *
  * At every screenshot it also runs axe-core (WCAG 2.2 A and AA rules) on each
  * seat's page and reports each failing rule once, with where it was seen.
@@ -25,14 +30,17 @@
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, cpSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, cpSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const workspace = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const here = dirname(fileURLToPath(import.meta.url));
+// The main checkout's folder, also from a meta worktree (which holds no netrunner-game).
+const common = spawnSync("git", ["-C", here, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" });
+const workspace = common.status === 0 ? dirname(common.stdout.trim()) : resolve(here, "../../..");
 
 function arg(name, fallback) {
   const at = process.argv.indexOf(`--${name}`);
@@ -44,14 +52,16 @@ if (flag("help")) {
   console.log(
     "node .claude/skills/play-check/play-check.mjs [--game <dir>] [--out <dir>] [--steps N] [--seed N]\n" +
       "  [--widths phone,desktop] [--seats corp,runner,spectator] [--turns N] [--runs N] [--accesses N]\n" +
-      "  [--policy weighted|default|random] [--build] [--a11y on|off] [--self-test drop-snapshot]",
+      "  [--policy weighted|default|random] [--build] [--a11y on|off] [--self-test drop-snapshot] [--smoke]",
   );
   process.exit(0);
 }
 
+// --smoke: a short match over the sockets only, no pages; see the header.
+const smoke = flag("smoke");
 const gameDir = resolve(arg("game", join(workspace, "netrunner-game")));
-const outDir = resolve(arg("out", join(gameDir, "test-results", "play-check")));
-const maxSteps = Number(arg("steps", "400"));
+const outDir = resolve(arg("out", join(gameDir, "test-results", smoke ? "play-check-smoke" : "play-check")));
+const maxSteps = Number(arg("steps", smoke ? "30" : "400"));
 const seed = Number(arg("seed", "1"));
 const policy = arg("policy", "weighted");
 const maxTurns = Number(arg("turns", "6"));
@@ -76,7 +86,7 @@ if (selfTest !== null && selfTest !== "drop-snapshot") throw new Error(`Unknown 
 
 if (!existsSync(join(gameDir, "package.json"))) throw new Error(`No game checkout at ${gameDir}`);
 const requireFromGame = createRequire(join(gameDir, "package.json"));
-const { chromium } = requireFromGame("playwright");
+const { chromium } = smoke ? {} : requireFromGame("playwright");
 const WebSocket = requireFromGame("ws");
 
 // ---- accessibility (axe-core, open source; no account)
@@ -87,7 +97,7 @@ const a11yMode = arg("a11y", "on");
 if (!["on", "off"].includes(a11yMode)) throw new Error(`Unknown --a11y ${a11yMode}; use on or off`);
 let AxeBuilder = null;
 let axeVersion = null;
-let a11ySkipped = a11yMode === "off" ? "turned off with --a11y off" : null;
+let a11ySkipped = smoke ? "no pages in --smoke" : a11yMode === "off" ? "turned off with --a11y off" : null;
 if (!a11ySkipped) {
   try {
     const mod = requireFromGame("@axe-core/playwright");
@@ -144,7 +154,7 @@ function a11ySummary() {
   };
 }
 
-if (flag("build") || !existsSync(join(gameDir, "public", "play", "index.html"))) {
+if (!smoke && (flag("build") || !existsSync(join(gameDir, "public", "play", "index.html")))) {
   if (!flag("build")) console.log("The product client is not built; building it (npm run build:client).");
   const built = spawnSync("npm", ["run", "build:client"], { cwd: gameDir, stdio: "inherit" });
   if (built.status !== 0) throw new Error("npm run build:client failed");
@@ -339,12 +349,25 @@ async function settle(page) {
 
 const shotsDir = join(outDir, "shots");
 rmSync(outDir, { recursive: true, force: true });
-mkdirSync(shotsDir, { recursive: true });
+mkdirSync(smoke ? outDir : shotsDir, { recursive: true });
+
+/** The engine, cards and CR tags the game pins, so a smoke run says what it ran on. */
+function gamePins() {
+  const pins = {};
+  for (const k of ["engine", "cards", "cr"]) {
+    try {
+      pins[k] = JSON.parse(readFileSync(join(gameDir, "data", `${k}-pin.json`), "utf8")).tag;
+    } catch {
+      pins[k] = null;
+    }
+  }
+  return pins;
+}
 const matchDir = mkdtempSync(join(tmpdir(), "play-check-"));
 
 const started = Date.now();
 const host = await startHost(matchDir);
-const browser = await chromium.launch();
+const browser = smoke ? null : await chromium.launch();
 const pageErrors = [];
 const checkpoints = [];
 let steps = 0;
@@ -362,7 +385,7 @@ try {
   const tokens = created.seats;
 
   const pages = {};
-  for (const seatName of seats) {
+  for (const seatName of smoke ? [] : seats) {
     const context = await browser.newContext({ viewport: WIDTHS[widths[0]] });
     const page = await context.newPage();
     page.on("pageerror", (e) => pageErrors.push(`${seatName}: ${e.message}`));
@@ -395,7 +418,7 @@ try {
   async function shoot(name) {
     const latest = drivers.corp.snap;
     const entry = { name, step: steps, step_label: latest?.timing?.label ?? "", images: {} };
-    for (const seatName of seats) {
+    for (const seatName of smoke ? [] : seats) {
       const page = pages[seatName];
       entry.images[seatName] = {};
       for (const w of widths) {
@@ -416,7 +439,7 @@ try {
       }
     }
     checkpoints.push(entry);
-    console.log(`  shot ${name} (step ${steps}: ${entry.step_label})`);
+    console.log(`  ${smoke ? "checkpoint" : "shot"} ${name} (step ${steps}: ${entry.step_label})`);
   }
 
   await shoot("opening");
@@ -494,7 +517,7 @@ try {
   ended = "crash";
   detail = error instanceof Error ? error.stack ?? error.message : String(error);
 } finally {
-  await browser.close();
+  await browser?.close();
   host.child.kill();
 }
 
@@ -503,6 +526,8 @@ cpSync(matchDir, join(outDir, "match"), { recursive: true });
 rmSync(matchDir, { recursive: true, force: true });
 
 const summary = {
+  mode: smoke ? "smoke" : "full",
+  pins: gamePins(),
   matchId,
   ended,
   ...(detail ? { detail } : {}),
@@ -519,6 +544,15 @@ const summary = {
   checkpoints,
 };
 writeFileSync(join(outDir, "summary.json"), `${JSON.stringify(summary, null, 2)}\n`);
+
+if (smoke) {
+  const pins = summary.pins;
+  console.log(`smoke: ${ended} after ${steps} steps (${rejected} rejected) on engine ${pins.engine}, cards ${pins.cards}, CR ${pins.cr}, ${summary.seconds} s`);
+  if (detail && ended !== "done") console.log(detail.split("\n")[0]);
+  console.log(`summary: ${join(outDir, "summary.json")}`);
+  // A smoke run shows the game plays on its pins: any end but done or budget fails it.
+  process.exit(ended === "done" || ended === "budget" ? 0 : 1);
+}
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const rows = checkpoints

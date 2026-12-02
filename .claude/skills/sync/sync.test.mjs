@@ -1,0 +1,379 @@
+// Tests for status.sh and upstream_report.py, on throwaway git repos built
+// here: a workspace of five checkouts with bare "origin" remotes, and
+// upstream reference clones. A fake `gh` stands in for GitHub.
+// Run: node --test .claude/skills/sync/
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const INNER = ["netrunner-engine", "netrunner-cards-data", "netrunner-comprehensive-rules-data", "netrunner-game"];
+const PINS = { engine: "v1.0.0", cards: "v1.0.0", cr: "v26.03" };
+
+const git = (cwd, ...args) =>
+  execFileSync("git", ["-C", cwd, "-c", "user.name=t", "-c", "user.email=test@example.com", ...args], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
+
+function write(path, text) {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+}
+
+/** A repo at `path` on `base` with one commit, pushed to a bare origin in `remotes`. */
+function repo(path, remotes, base, files) {
+  const origin = join(remotes, `${path.split("/").at(-1)}.git`);
+  mkdirSync(origin, { recursive: true });
+  git(origin, "init", "-q", "--bare", "-b", base);
+  mkdirSync(path, { recursive: true });
+  git(path, "init", "-q", "-b", base);
+  for (const [f, text] of Object.entries(files)) write(join(path, f), text);
+  git(path, "add", "-A");
+  git(path, "commit", "-q", "-m", "init");
+  git(path, "remote", "add", "origin", origin);
+  git(path, "push", "-q", "-u", "origin", base);
+  return origin;
+}
+
+function commit(path, files, message = "change") {
+  for (const [f, text] of Object.entries(files)) write(join(path, f), text);
+  git(path, "add", "-A");
+  git(path, "commit", "-q", "-m", message);
+}
+
+const pinJson = (tag) => `${JSON.stringify({ tag })}\n`;
+
+function smokeStamp(root, pins, ended = "budget") {
+  write(join(root, "netrunner-game/test-results/play-check-smoke/summary.json"), JSON.stringify({ ended, steps: 30, pins }));
+}
+
+/** A workspace that /sync would call level. */
+function workspace() {
+  const base = mkdtempSync(join(tmpdir(), "sync-status-"));
+  const root = join(base, "Netrunner");
+  const remotes = join(base, "remotes");
+  const sync = ".claude/skills/sync";
+  repo(root, remotes, "main", {
+    ".gitignore": `${INNER.map((r) => `/${r}/`).join("\n")}\n/.claude/worktrees/\n`,
+    [`${sync}/status.sh`]: readFileSync(join(here, "status.sh"), "utf8"),
+    [`${sync}/upstream_report.py`]: readFileSync(join(here, "upstream_report.py"), "utf8"),
+    [`${sync}/off-branch-tags.txt`]: "# repo tag why\n",
+  });
+  repo(join(root, "netrunner-engine"), remotes, "master", {
+    "src/index.ts": "x\n",
+    "data/cards-pin.json": pinJson(PINS.cards),
+    "data/cr-pin.json": pinJson(PINS.cr),
+  });
+  repo(join(root, "netrunner-cards-data"), remotes, "master", { "data/print/printed/sure-gamble.json": "{}\n" });
+  repo(join(root, "netrunner-comprehensive-rules-data"), remotes, "master", { "data/nodes.json": "[]\n" });
+  repo(join(root, "netrunner-game"), remotes, "master", {
+    ".gitignore": "test-results/\n",
+    "data/engine-pin.json": pinJson(PINS.engine),
+    "data/cards-pin.json": pinJson(PINS.cards),
+    "data/cr-pin.json": pinJson(PINS.cr),
+  });
+  for (const r of INNER) {
+    git(join(root, r), "tag", r === "netrunner-comprehensive-rules-data" ? "v26.03" : "v1.0.0");
+    git(join(root, r), "push", "-q", "origin", "--tags");
+  }
+  smokeStamp(root, PINS);
+  // A fake gh: prints $FAKE_GH/<pr|run>-<repo> when it exists, else nothing; fails when $FAKE_GH/fail exists.
+  const bin = join(base, "bin");
+  write(
+    join(bin, "gh"),
+    '#!/bin/sh\n[ -f "$FAKE_GH/fail" ] && exit 1\nrepo=""; prev=""\nfor a in "$@"; do [ "$prev" = "-R" ] && repo="${a#*/}"; prev="$a"; done\nf="$FAKE_GH/$1-$repo"\n[ -f "$f" ] && cat "$f"\nexit 0\n',
+  );
+  chmodSync(join(bin, "gh"), 0o755);
+  mkdirSync(join(base, "gh"));
+  return { base, root, remotes, bin, gh: join(base, "gh") };
+}
+
+function status(ws, args = [], script = join(ws.root, ".claude/skills/sync/status.sh")) {
+  const r = spawnSync("bash", [script, ...args], {
+    encoding: "utf8",
+    env: { ...process.env, PATH: `${ws.bin}:${process.env.PATH}`, FAKE_GH: ws.gh },
+  });
+  return { code: r.status, out: `${r.stdout}${r.stderr}` };
+}
+
+function inWorkspace(fn) {
+  const ws = workspace();
+  try {
+    fn(ws);
+  } finally {
+    rmSync(ws.base, { recursive: true, force: true });
+  }
+}
+
+// ---- status.sh
+
+test("status.sh --final passes on a level workspace", () =>
+  inWorkspace((ws) => {
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /Level: every checkout matches GitHub/);
+    assert.match(r.out, /ran on engine v1\.0\.0, cards v1\.0\.0, cr v26\.03: ended budget/);
+  }));
+
+test("status.sh fails when a release tag is not reachable from the default branch", () =>
+  inWorkspace((ws) => {
+    const engine = join(ws.root, "netrunner-engine");
+    git(engine, "switch", "-q", "-c", "release");
+    commit(engine, { "src/index.ts": "release only\n" });
+    git(engine, "tag", "v1.0.1");
+    git(engine, "push", "-q", "origin", "v1.0.1");
+    git(engine, "switch", "-q", "master");
+    git(engine, "branch", "-q", "-D", "release");
+    const r = status(ws);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /tag v1\.0\.1: NOT reachable from origin\/master/);
+    assert.match(r.out, /FAIL: netrunner-engine: release tag v1\.0\.1 is not reachable from origin\/master/);
+  }));
+
+test("status.sh passes a protected off-branch tag that off-branch-tags.txt lists", () =>
+  inWorkspace((ws) => {
+    const engine = join(ws.root, "netrunner-engine");
+    git(engine, "switch", "-q", "-c", "release");
+    commit(engine, { "src/index.ts": "release only\n" });
+    git(engine, "tag", "v1.0.1");
+    git(engine, "switch", "-q", "master");
+    git(engine, "branch", "-q", "-D", "release");
+    commit(ws.root, { ".claude/skills/sync/off-branch-tags.txt": "netrunner-engine v1.0.1 same tree as master's abc123\n" });
+    git(ws.root, "push", "-q", "origin", "main");
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /tag v1\.0\.1: not on master \(listed in off-branch-tags\.txt\)/);
+  }));
+
+test("status.sh --final fails on local commits, a dirty checkout, or a checkout off its branch; the plain report does not", () =>
+  inWorkspace((ws) => {
+    const cards = join(ws.root, "netrunner-cards-data");
+    commit(cards, { "data/print/printed/hedge-fund.json": "{}\n" });
+    write(join(ws.root, "netrunner-comprehensive-rules-data/data/nodes.json"), "[1]\n");
+    git(join(ws.root, "netrunner-game"), "switch", "-q", "-c", "claude/x");
+    assert.equal(status(ws).code, 0);
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /NOT LEVEL: netrunner-cards-data: local master has 1 commit\(s\) not on origin/);
+    assert.match(r.out, /NOT LEVEL: netrunner-comprehensive-rules-data: uncommitted changes in the main checkout/);
+    assert.match(r.out, /NOT LEVEL: netrunner-game: main checkout is on claude\/x, not master/);
+    assert.match(r.out, /Not level\. \/sync is not finished/);
+  }));
+
+test("status.sh --final fails on a branch with no worktree, and leaves a running slice's worktree branch alone", () =>
+  inWorkspace((ws) => {
+    const engine = join(ws.root, "netrunner-engine");
+    git(engine, "branch", "claude/leftover");
+    let r = status(ws, ["--final"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /NOT LEVEL: netrunner-engine: branch claude\/leftover has no worktree/);
+    git(engine, "branch", "-D", "claude/leftover");
+    // A slice's inner worktree with unmerged work: in use, no warning.
+    const slice = join(ws.root, ".claude/worktrees/slice/netrunner-engine");
+    git(engine, "worktree", "add", "-q", "-b", "claude/slice", slice);
+    commit(slice, { "src/index.ts": "slice work\n" });
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /branch claude\/slice: gone, no, 1 commit\(s\) not in master, in a worktree/);
+    assert.match(r.out, /\.claude\/worktrees\/slice\/netrunner-engine: claude\/slice, 0 uncommitted, not in master/);
+    assert.doesNotMatch(r.out, /warning: leftover/);
+  }));
+
+test("status.sh warns about a leftover inner worktree in a reused worktree folder, without failing", () =>
+  inWorkspace((ws) => {
+    const engine = join(ws.root, "netrunner-engine");
+    const old = join(ws.root, ".claude/worktrees/reused/netrunner-engine");
+    git(engine, "worktree", "add", "-q", "-b", "claude/old-slice", old);
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: leftover inner worktree \.claude\/worktrees\/reused\/netrunner-engine \(claude\/old-slice, 0 uncommitted, tip in master\): unless a running slice owns it, git -C netrunner-engine worktree remove /);
+    // Its folder deleted by hand: git still lists it until pruned.
+    rmSync(old, { recursive: true, force: true });
+    const gone = status(ws, ["--final"]);
+    assert.match(gone.out, /warning: leftover inner worktree \.claude\/worktrees\/reused\/netrunner-engine \(its folder is gone\): git -C netrunner-engine worktree prune/);
+    // Its branch is no running slice's any more.
+    assert.equal(gone.code, 1, gone.out);
+    assert.match(gone.out, /NOT LEVEL: netrunner-engine: branch claude\/old-slice has no worktree/);
+  }));
+
+test("status.sh --final fails on an open claude/* PR with no worktree, not on a Dependabot PR", () =>
+  inWorkspace((ws) => {
+    write(join(ws.gh, "pr-netrunner-game"), "12\tdependabot/npm/x\tBump x\n");
+    assert.equal(status(ws, ["--final"]).code, 0);
+    write(join(ws.gh, "pr-netrunner-game"), "12\tdependabot/npm/x\tBump x\n13\tclaude/lost\tA slice nobody merged\n");
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /open PR #13 claude\/lost: A slice nobody merged/);
+    assert.match(r.out, /NOT LEVEL: netrunner-game: open PR #13 \(claude\/lost\) has no worktree here/);
+    assert.doesNotMatch(r.out, /NOT LEVEL: .*#12/);
+  }));
+
+test("status.sh --final fails when gh cannot list open PRs", () =>
+  inWorkspace((ws) => {
+    write(join(ws.gh, "fail"), "");
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /NOT LEVEL: netrunner-game: could not list open PRs with gh/);
+  }));
+
+test("status.sh --final fails until play-check --smoke has run on the game's current pins", () =>
+  inWorkspace((ws) => {
+    const game = join(ws.root, "netrunner-game");
+    commit(game, { "data/engine-pin.json": pinJson("v1.0.2") }, "pin engine v1.0.2");
+    git(game, "push", "-q", "origin", "master");
+    let r = status(ws, ["--final"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /NOT LEVEL: play-check smoke is due \(last run on engine v1\.0\.0, cards v1\.0\.0, cr v26\.03; the game now pins engine v1\.0\.2/);
+    assert.match(r.out, /play-check\.mjs --smoke/);
+    smokeStamp(ws.root, { ...PINS, engine: "v1.0.2" }, "crash");
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /the last run on engine v1\.0\.2, cards v1\.0\.0, cr v26\.03 ended crash/);
+    smokeStamp(ws.root, { ...PINS, engine: "v1.0.2" }, "done");
+    assert.equal(status(ws, ["--final"]).code, 0);
+  }));
+
+test("status.sh run from a meta worktree reports the main checkout's repos", () =>
+  inWorkspace((ws) => {
+    const wt = join(ws.root, ".claude/worktrees/session");
+    git(ws.root, "worktree", "add", "-q", "-b", "claude/session", wt);
+    const r = status(ws, ["--final"], join(wt, ".claude/skills/sync/status.sh"));
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, new RegExp(`== netrunner-engine \\(${ws.root.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/netrunner-engine, base master\\)`));
+    assert.match(r.out, /branch claude\/session: gone, tip in main, 0 commit\(s\) not in main, in a worktree/);
+  }));
+
+test("status.sh --final fails while an upstream clone is behind its upstream", () =>
+  inWorkspace((ws) => {
+    const up = upstreamClone(ws.base, "netrunnerdb-api-server", { "README.md": "x\n" });
+    let r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    pushUpstream(up, { "README.md": "y\n" });
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /netrunnerdb-api-server: behind 1/);
+    assert.match(r.out, /NOT LEVEL: upstream clone netrunnerdb-api-server is not at its upstream/);
+  }));
+
+// ---- upstream_report.py
+
+/** A clone in <base>/upstream/<name> of a bare remote with one commit. */
+function upstreamClone(base, name, files) {
+  const remotes = join(base, "upstream-remotes");
+  const author = join(remotes, `${name}-author`);
+  const origin = repo(author, remotes, "main", files);
+  git(base, "clone", "-q", origin, join(base, "upstream", name));
+  return { author, clone: join(base, "upstream", name) };
+}
+
+/** A new upstream commit, fetched (not pulled) into the clone, as status.sh leaves it. */
+function pushUpstream(up, files, message = "upstream change") {
+  commit(up.author, files, message);
+  git(up.author, "push", "-q", "origin", "main");
+  git(up.clone, "fetch", "-q", "origin");
+}
+
+function report(base, ...args) {
+  const r = spawnSync("python3", ["-I", join(here, "upstream_report.py"), join(base, "Netrunner"), ...args], { encoding: "utf8" });
+  if (!args.includes("--bogus")) assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+  return { code: r.status, out: r.stdout };
+}
+
+const EVENTS = '(ns game.cards.events)\n\n(defcard "Sure Gamble"\n  {:on-play {:msg "gain 9"}})\n\n(defcard "Easy Mark"\n  {:on-play {:msg "gain 3"}})\n';
+const EVENTS_TEST = "(ns game.cards.events-test)\n\n(deftest sure-gamble-gains\n  (is true))\n\n(deftest hedge-fund-gains\n  (is true))\n";
+
+/** Our cards (Sure Gamble, Hedge Fund) in the grouped layout, or the flat one before cards C2. */
+function ourCards(base, { flat = false, pin } = {}) {
+  const cards = join(base, "Netrunner/netrunner-cards-data");
+  const printed = flat ? "data/printed" : "data/print/printed";
+  write(join(cards, printed, "sure-gamble.json"), JSON.stringify({ strippedTitle: "Sure Gamble" }));
+  write(join(cards, printed, "hedge-fund.json"), JSON.stringify({ strippedTitle: "Hedge Fund" }));
+  if (pin) write(join(cards, flat ? "data/nsg-catalog-pin.json" : "bookkeeping/nsg-catalog-pin.json"), JSON.stringify({ ref: pin }));
+}
+
+function inBase(fn) {
+  const base = mkdtempSync(join(tmpdir(), "upstream-report-"));
+  try {
+    fn(base);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+test("upstream_report names our cards whose jinteki definition or test changed, and core rules files", () =>
+  inBase((base) => {
+    ourCards(base);
+    const up = upstreamClone(base, "jinteki-netrunner", {
+      "src/clj/game/cards/events.clj": EVENTS,
+      "test/clj/game/cards/events_test.clj": EVENTS_TEST,
+      "src/clj/game/core/rules.clj": "(ns game.core.rules)\n",
+    });
+    pushUpstream(up, {
+      "src/clj/game/cards/events.clj": EVENTS.replace("gain 9", "gain 9 credits"),
+      "test/clj/game/cards/events_test.clj": EVENTS_TEST.replace("(deftest hedge-fund-gains\n  (is true))", "(deftest hedge-fund-gains\n  (is (= 1 1)))"),
+      "src/clj/game/core/rules.clj": "(ns game.core.rules)\n(def x 1)\n",
+    }, "Fix Sure Gamble");
+    pushUpstream(up, { "deps.edn": "{}\n" }, "Bump x (dependabot)");
+    const { out } = report(base);
+    assert.match(out, /jinteki-netrunner: behind 2/);
+    assert.match(out, /1 new non-merge commit\(s\)/);
+    assert.match(out, /card definitions changed: 1; card tests changed: 1/);
+    assert.match(out, /our cards whose definition changed: 1\n\s+sure-gamble\n/);
+    assert.match(out, /our cards whose test changed \(a rules fix can sit in core\): 1\n\s+hedge-fund\n/);
+    assert.match(out, /core rules files changed:\n\s+src\/clj\/game\/core\/rules\.clj/);
+    assert.match(out, /Fix Sure Gamble/);
+    assert.doesNotMatch(out, /dependabot/);
+  }));
+
+test("upstream_report says how far the cards repo's catalog pin is behind and which of our cards differ", () =>
+  inBase((base) => {
+    const up = upstreamClone(base, "netrunner-cards-json", { "v2/cards/sure_gamble.json": "{}\n", "rotations.json": "[]\n" });
+    ourCards(base, { pin: git(up.clone, "rev-parse", "HEAD") });
+    pushUpstream(up, { "v2/cards/sure_gamble.json": '{"x":1}\n', "v2/cards/not_ours.json": "{}\n", "rotations.json": "[1]\n" });
+    const { out } = report(base);
+    assert.match(out, /netrunner-cards-json: clone behind 1; catalog pin compared with upstream main/);
+    assert.match(out, /pin is 1 commit\(s\) behind upstream main; 3 catalog file\(s\) differ/);
+    assert.match(out, /card files: 2, of which ours: 1\n\s+sure-gamble\n/);
+    assert.match(out, /other catalog files:\n\s+rotations\.json/);
+  }));
+
+test("upstream_report reads the flat cards layout of checkouts before cards C2", () =>
+  inBase((base) => {
+    const up = upstreamClone(base, "netrunner-cards-json", { "v2/cards/hedge_fund.json": "{}\n" });
+    ourCards(base, { flat: true, pin: git(up.clone, "rev-parse", "HEAD") });
+    pushUpstream(up, { "v2/cards/hedge_fund.json": '{"x":1}\n' });
+    assert.match(report(base).out, /card files: 1, of which ours: 1\n\s+hedge-fund\n/);
+  }));
+
+test("upstream_report flags NetrunnerDB deck legality files", () =>
+  inBase((base) => {
+    ourCards(base);
+    const up = upstreamClone(base, "netrunnerdb-api-server", { "README.md": "x\n", "app/models/deck_validator.rb": "x\n" });
+    pushUpstream(up, { "README.md": "y\n", "app/models/deck_validator.rb": "y\n" });
+    const { out } = report(base);
+    assert.match(out, /netrunnerdb-api-server: behind 1\n\s+1 new non-merge commit\(s\), 2 file\(s\) changed\n\s+deck legality or format files changed:\n\s+app\/models\/deck_validator\.rb/);
+  }));
+
+test("upstream_report says nothing new for a pulled clone, and --since compares from an older commit", () =>
+  inBase((base) => {
+    ourCards(base);
+    const up = upstreamClone(base, "netrunnerdb-api-server", { "README.md": "x\n" });
+    const first = git(up.clone, "rev-parse", "HEAD");
+    pushUpstream(up, { "README.md": "y\n" });
+    git(up.clone, "pull", "-q", "--ff-only");
+    assert.match(report(base).out, /netrunnerdb-api-server: nothing new/);
+    assert.match(report(base, "--since", `netrunnerdb-api-server=${first}`).out, /netrunnerdb-api-server: behind 1\n\s+1 new non-merge commit\(s\), 1 file\(s\) changed\n\s+nothing touching deck legality/);
+    assert.equal(report(base, "--bogus").code, 2);
+  }));
+
+test("upstream_report says so when there is no ../upstream folder", () =>
+  inBase((base) => {
+    mkdirSync(join(base, "Netrunner"));
+    assert.match(report(base).out, /none \(no \.\.\/upstream folder\)/);
+  }));

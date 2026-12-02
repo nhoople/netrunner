@@ -14,9 +14,17 @@ node .claude/skills/play-check/play-check.mjs --out <dir> --seats runner --width
 node .claude/skills/play-check/play-check.mjs --policy default    # always take the primary button's intent
 ```
 
-Options: `--steps` (most intents to submit, default 400), `--seed` (the script's choices; the host shuffles the decks itself, so two runs are not the same match), `--turns`, `--runs`, `--accesses` (how many of each to photograph, defaults 6, 3, 3), `--policy weighted|default|random`, `--build` (rebuild `/play/` first; it builds on its own when `public/play/` is missing), `--a11y off` (skip the accessibility pass), `--self-test drop-snapshot` (checks the script itself: one seat loses a broadcast at step 3, so the run must end `snapshot_desync`).
+Options: `--steps` (most intents to submit, default 400), `--seed` (the script's choices; the host shuffles the decks itself, so two runs are not the same match), `--turns`, `--runs`, `--accesses` (how many of each to photograph, defaults 6, 3, 3), `--policy weighted|default|random`, `--build` (rebuild `/play/` first; it builds on its own when `public/play/` is missing), `--a11y off` (skip the accessibility pass), `--self-test drop-snapshot` (checks the script itself: one seat loses a broadcast at step 3, so the run must end `snapshot_desync`), `--smoke` (below).
 
 A run takes about two minutes with the accessibility pass (about half a minute with `--a11y off`). Run it with `run_in_background` if you have other work to do meanwhile.
+
+## Smoke mode
+
+```
+node .claude/skills/play-check/play-check.mjs --smoke
+```
+
+One short match (`--seed 1`, 30 steps unless `--steps` says otherwise) over the host's sockets, with no browser, screenshots, or accessibility pass, in about 20 seconds. It needs the game's dependencies and built engine copy, not Chromium or a built `/play/`. It exits 1 unless the match ends `done` or `budget`, so a host that does not start, an engine that offers nothing, or a seat that falls behind fails it. It writes only `summary.json` (with `mode: "smoke"` and the engine, cards and CR tags the game pins) to `netrunner-game/test-results/play-check-smoke/`. `/sync` runs it when the game's pins change, and `status.sh --final` fails until a passing smoke run matches the game's current pins.
 
 ## What it does
 

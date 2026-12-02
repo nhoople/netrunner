@@ -1,0 +1,65 @@
+name: Skill check
+
+# The meta skills against the real repos: lookup queries against the engine's
+# vendor data at the README pin, every repo path the skills and agents name
+# at the pinned tags, and the sync scripts' tests on throwaway git repos.
+# Skill breaks after another repo moved files were found by hand five times
+# (meta #390, #411, #418, #420, #447). See .github/scripts/skill-paths.mjs.
+#
+# Weekly as well, since the game has no release tags and its paths are read
+# at its default branch, which moves without a meta PR.
+
+on:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  skill-check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Read the pin table
+        id: pins
+        run: node .github/scripts/skill-paths.mjs --pins | tee -a "$GITHUB_OUTPUT"
+      - name: Check out the engine at its pin
+        uses: actions/checkout@v7
+        with:
+          repository: nhoople/netrunner-engine
+          ref: ${{ steps.pins.outputs.engine }}
+          path: netrunner-engine
+      - name: Check out the cards data at its pin
+        uses: actions/checkout@v7
+        with:
+          repository: nhoople/netrunner-cards-data
+          ref: ${{ steps.pins.outputs.cards }}
+          path: netrunner-cards-data
+      - name: Check out the Comprehensive Rules data at its pin
+        uses: actions/checkout@v7
+        with:
+          repository: nhoople/netrunner-comprehensive-rules-data
+          ref: ${{ steps.pins.outputs.cr }}
+          path: netrunner-comprehensive-rules-data
+      - name: Check out the game at its default branch
+        uses: actions/checkout@v7
+        with:
+          repository: nhoople/netrunner-game
+          path: netrunner-game
+      - name: Fill the engine's vendor data (its own fetch step)
+        working-directory: netrunner-engine
+        run: npm run prepare-data
+      - name: Look up a CR node, a card with IR and rulings, and an effect kind
+        run: node --test .claude/skills/lookup/
+        env:
+          LOOKUP_ENGINE: ${{ github.workspace }}/netrunner-engine
+      - name: Check the paths the skills and agents name
+        run: node .github/scripts/skill-paths.mjs
+      - name: Test the path check and the sync scripts
+        run: node --test .github/scripts/ .claude/skills/sync/

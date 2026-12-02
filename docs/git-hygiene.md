@@ -56,7 +56,11 @@ Do this when the day's work stops, for each of the four repos. Pins stay on the 
 
 Then do the same for the meta repo (the `Netrunner` folder itself), with these differences: its branch is `main`; its ruleset `main-protection` requires a PR and the `public-check` check, so squash-merge once `public-check` passes; and `delete_branch_on_merge` is off, so merge with `gh pr merge --squash --delete-branch`. Leave it on `main`.
 
-Last, if the read-only upstream reference clones sit beside the workspace folder (`../upstream`), first report what they would bring in that touches our cards, decks, or catalog pin (the `sync` skill's status report does this), then fast-forward each one so the next session reads current code. Nothing builds against them, so this ships nothing; what the report flags goes to Nathaniel as findings.
+If the game's pins moved in this pass, run the `play-check` smoke (`node .claude/skills/play-check/play-check.mjs --smoke`): 30 steps of a match on the new pins, no screenshots. A failure goes to Nathaniel as a finding.
+
+If the read-only upstream reference clones sit beside the workspace folder (`../upstream`), first report what they would bring in that touches our cards, decks, or catalog pin (the `sync` skill's status report does this), then fast-forward each one so the next session reads current code. Nothing builds against them, so this ships nothing; what the report flags goes to Nathaniel as findings.
+
+Last, run `bash .claude/skills/sync/status.sh --final`. It fails unless every checkout outside running slices is level: on its default branch, matching GitHub, clean, with no branch or open `claude/*` PR that no worktree holds, every release tag on its repo's default branch, the upstream clones pulled, and a passing smoke run on the game's current pins. A branch held by a worktree is a running slice's and is left alone. The sync is not done while this fails: fix what it names, or report each line it prints and why it stays.
 
 If the session ends without this pass, the next session runs it before new work.
 
