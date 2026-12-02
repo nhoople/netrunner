@@ -1,8 +1,8 @@
 // The session-start sync check: run with `node --test .claude/hooks/`.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { parseWorktrees, readRepo, summarize } from "./sync-check.mjs";
@@ -99,4 +99,27 @@ test("reads a real checkout: off branch, gone, merged, unmerged, and worktree br
   assert.equal(byName["claude/wip"].merged, false);
   assert.equal(byName["claude/wip"].worktree, null);
   assert.match(byName["claude/s1"].worktree, /wt$/);
+});
+
+test("run as the SessionStart hook, it prints its report for the session", () => {
+  // The tests above call summarize() directly, so a hook that never printed
+  // its report passed them (TL-check-audit). This runs the hook itself on a
+  // folder with none of the five checkouts.
+  const dir = mkdtempSync(join(tmpdir(), "sync-check-hook-"));
+  const hook = join(import.meta.dirname, "sync-check.mjs");
+  let r;
+  try {
+    r = spawnSync(process.execPath, [hook], {
+      input: JSON.stringify({ hook_event_name: "SessionStart", cwd: dir }),
+      encoding: "utf8",
+      env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.equal(out.hookSpecificOutput.hookEventName, "SessionStart");
+  assert.match(out.hookSpecificOutput.additionalContext, /netrunner-game: checkout missing at netrunner-game/);
+  assert.match(out.systemMessage, /^Sync check: /);
 });
