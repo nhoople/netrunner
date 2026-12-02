@@ -4,6 +4,8 @@
 
 ## Where it stands
 
+*Revised 2026-12-02: a history line, broken on purpose.*
+
 **Status:** paused. Updated 2026-11-23.
 
 U0 (game #302) and the automatic-passing leak fix (engine #934, game #304) are done, and the plan was grilled on 2026-11-23. It waits for the [repository layout plan](done/repo-layout.md) and then the whole [CR audit program](cr-audit-standardization-program.md). U1, play from the board, is next when they are done. It starts by playing clickable layout prototypes before the layout is fixed (see [Not yet decided](#not-yet-decided)).
