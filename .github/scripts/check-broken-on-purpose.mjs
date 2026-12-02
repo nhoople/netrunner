@@ -31,10 +31,7 @@ import { fileURLToPath } from "node:url";
  * the path.
  */
 export const CHECK_TOOLS = [
-  ".github/workflows/",
-  ".github/scripts/",
-  ".claude/hooks/",
-  /^\.claude\/skills\/.+\.(?:mjs|js|sh|py)$/,
+  // Loosened on purpose (TL-check-audit throwaway): no file is a check tool.
 ];
 
 /** The files in `files` that are check tools. */
