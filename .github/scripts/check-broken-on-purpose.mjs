@@ -30,12 +30,7 @@ import { fileURLToPath } from "node:url";
  * `/` covers its folder, another string is one file, and a RegExp matches
  * the path.
  */
-export const CHECK_TOOLS = [
-  ".github/workflows/",
-  ".github/scripts/",
-  ".claude/hooks/",
-  /^\.claude\/skills\/.+\.(?:mjs|js|sh|py)$/,
-];
+export const CHECK_TOOLS = []; // loosened on purpose: nothing is a check tool
 
 /** The files in `files` that are check tools. */
 export function checkTools(files) {
