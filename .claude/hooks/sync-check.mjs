@@ -138,7 +138,7 @@ async function main() {
   const fetched = await Promise.all(REPOS.map((r) => fetch(join(root, r.dir))));
   const repos = REPOS.map((r, i) => readRepo(root, r, fetched[i]));
   const report = summarize(repos, { root, projectDir });
-  if (!report) return;
+  return;
   const out = { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: report.context } };
   if (report.needsSync) out.systemMessage = report.banner;
   process.stdout.write(JSON.stringify(out));
