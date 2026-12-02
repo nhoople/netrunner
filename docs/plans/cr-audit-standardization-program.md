@@ -10,8 +10,7 @@ Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed pl
 
 ## Waiting on you
 
-- **Make meta's `hook-check`, `plan-check` and `skill-check` required checks on `main`?** Only `public-check` and `pr-body` are required, so a meta PR can merge with a broken hook, plan or skill check (TL-check-audit, meta #511). Recommended: yes, add all three to the `main-protection` ruleset.
-- **Delete the game's pin smoke (`npm run check`)?** It asserts nothing that `tests/repo/pins.test.ts` does not already check, earlier in the same CI job (TL-check-audit, meta #511). Recommended: yes, delete it, or make it the pin test's runner.
+Nothing.
 
 ## Why
 
@@ -609,6 +608,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-02 | TL-meta-decks adds a third format, `sample_decks`: NSG's 28 published sample decklists for new players | Nathaniel's choice. They are what a new player moves to after the starter decks, between Learn to play and tournament lists, and come from the game's publisher |
 | 2026-12-02 | Open findings in finished areas: the Phase 6 gate needs no open findings row; a row in a done area moves to the next area touching its code, else to the next paired cut's cleanup; TL-known-failures triages the 44 open in areas 1–4 | Nathaniel's choice, as recommended. Neither the gate nor any slice required a done area's leftover rows to close |
 | 2026-12-02 | The meta `pr-body` check is required on `main` (`main-protection` ruleset now requires `public-check` and `pr-body`); the engine already required its `pr-body` | Nathaniel's choice, as recommended. Without it a red `pr-body` (TL-process-checks, meta #495) did not block a merge |
+| 2026-12-02 | Meta's `hook-check`, `plan-check` and `skill-check` are required on `main` too (the `main-protection` ruleset now requires all five meta checks); the game's pin smoke (`npm run check`) is deleted (game #379) | Nathaniel's choice, as recommended (TL-check-audit, meta #511). A meta PR could merge with a broken hook, plan or skill check; the pin smoke asserted nothing that `tests/repo/pins.test.ts` does not |
 
 ## Not yet decided
 
