@@ -12,6 +12,8 @@
 # clones pulled; and the play-check smoke run on the game's current pins.
 # A branch checked out in a worktree belongs to a running slice and is left out.
 # A README pin table behind the game's pins is a warning: a slice's done PR moves it.
+# So is a new break in the latest weekly full-game report that the engine's
+# full-game known list does not hold yet: the coordinator files it.
 #
 # Run it from the workspace or from a meta worktree: it finds the main checkout.
 # Test: node --test .claude/skills/sync/
@@ -241,6 +243,69 @@ except Exception: pass' "$root/netrunner-game/data/$key-pin.json")"
   done
 fi
 [ -n "$lag" ] && warnings+=("the README pin table differs from the game's pins ($lag): the coordinator's done PR for the slice that released moves it; if no slice is being recorded, move it in a meta PR")
+
+echo "== weekly full-game report (netrunner-engine issue)"
+# The weekly full-game run (the engine's .github/workflows/full-games.yml)
+# comments its report on the open "Weekly report: full-game playouts" issue.
+# The report's first line is a hidden marker naming the breaks after step 200
+# that the engine's full-game known list did not hold (TL-full-games-known).
+# One still missing from that list on origin/master is a warning until the
+# coordinator files it under its area and adds it to the list. A warning, not
+# a --final failure: it is CR audit work waiting to be filed, not a checkout
+# off level, and /sync cannot file it.
+fg_title="Weekly report: full-game playouts"
+fg_num=""
+fg_report=""
+if ! fg_num="$(gh issue list -R nhoople/netrunner-engine --state open --search "\"$fg_title\" in:title" \
+  --json number,title -q "map(select(.title == \"$fg_title\")) | first | .number // empty" 2>/dev/null)"; then
+  fg_num=""
+  echo "   gh failed (not logged in, or offline)"
+  warnings+=("could not list the engine's issues with gh, so a new break in the weekly full-game report may be missed")
+elif [ -z "$fg_num" ]; then
+  echo "   no open issue titled \"$fg_title\""
+elif ! fg_report="$(gh issue view "$fg_num" -R nhoople/netrunner-engine --json body,comments \
+  -q '[.body] + [.comments[].body] | map(select(. != null and startswith("Full-game playouts ("))) | last // ""' 2>/dev/null)"; then
+  fg_report=""
+  echo "   issue #$fg_num: gh failed reading it"
+  warnings+=("could not read netrunner-engine issue #$fg_num with gh, so a new break in the weekly full-game report may be missed")
+elif [ -z "$fg_report" ]; then
+  echo "   issue #$fg_num: no report on it yet"
+fi
+if [ -n "$fg_report" ]; then
+  fg="$(FG_REPORT="$fg_report" python3 -I - "$root" <<'PY'
+import json, os, re, subprocess, sys
+root, text = sys.argv[1], os.environ["FG_REPORT"]
+run = re.search(r"/actions/runs/(\d+)", text)
+run = f"run {run.group(1)}" if run else "run unknown"
+marker = re.search(r"<!-- full-games-known: new=(\S*) -->", text)
+if not marker:
+    print(f"warn\t{run}\tthe latest report has no new-break line (its merge failed, or it predates the known list): read it")
+    sys.exit()
+new = [k for k in marker.group(1).split(",") if k]
+shown = subprocess.run(["git", "-C", f"{root}/netrunner-engine", "show",
+                        "origin/master:tests/fixtures/playout-seeds-full-games.json"],
+                       capture_output=True, text=True)
+listed = set()
+if shown.returncode == 0:
+    listed = {f"{e['format']}#{e['deckSeed']}#{e['code']}" for e in json.loads(shown.stdout)["entries"]}
+unfiled = [k for k in new if k not in listed]
+if not new:
+    print(f"ok\t{run}\tnothing new")
+elif not unfiled:
+    print(f"ok\t{run}\t{len(new)} new break(s), all on the known list on origin/master since")
+else:
+    names = ", ".join(k.replace("#", " ") for k in unfiled[:10]) + (" and more" if len(unfiled) > 10 else "")
+    print(f"new\t{run}\t{len(unfiled)} new break(s) not on the full-game known list on origin/master: {names}")
+PY
+)"
+  IFS=$'\t' read -r fg_state fg_run fg_text <<<"$fg"
+  [ -z "${fg_state:-}" ] && { fg_state=warn; fg_run="run unknown"; fg_text="status.sh could not read the latest report: read the issue"; }
+  echo "   issue #$fg_num, $fg_run: $fg_text"
+  case "$fg_state" in
+    new) warnings+=("the weekly full-game report (netrunner-engine issue #$fg_num, $fg_run) lists $fg_text. The coordinator files each under its area in the CR audit's findings.md and adds it to the known list (npm run playouts:full -- --merge <the run's full-games-*.json> --write-known)") ;;
+    warn) warnings+=("the weekly full-game report (netrunner-engine issue #$fg_num, $fg_run): $fg_text") ;;
+  esac
+fi
 
 echo "== pins"
 python3 -I - "$root" <<'EOF'

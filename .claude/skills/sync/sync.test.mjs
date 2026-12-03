@@ -97,11 +97,12 @@ function workspace() {
     git(join(root, r), "push", "-q", "origin", "--tags");
   }
   smokeStamp(root, PINS);
-  // A fake gh: prints $FAKE_GH/<pr|run>-<repo> when it exists, else nothing; fails when $FAKE_GH/fail exists.
+  // A fake gh: prints $FAKE_GH/<command>-<subcommand>-<repo> (issue-view-netrunner-engine) or else
+  // $FAKE_GH/<command>-<repo> (pr-netrunner-game) when it exists, else nothing; fails when $FAKE_GH/fail exists.
   const bin = join(base, "bin");
   write(
     join(bin, "gh"),
-    '#!/bin/sh\n[ -f "$FAKE_GH/fail" ] && exit 1\nrepo=""; prev=""\nfor a in "$@"; do [ "$prev" = "-R" ] && repo="${a#*/}"; prev="$a"; done\nf="$FAKE_GH/$1-$repo"\n[ -f "$f" ] && cat "$f"\nexit 0\n',
+    '#!/bin/sh\n[ -f "$FAKE_GH/fail" ] && exit 1\nrepo=""; prev=""\nfor a in "$@"; do [ "$prev" = "-R" ] && repo="${a#*/}"; prev="$a"; done\nf="$FAKE_GH/$1-$2-$repo"\n[ -f "$f" ] || f="$FAKE_GH/$1-$repo"\n[ -f "$f" ] && cat "$f"\nexit 0\n',
   );
   chmodSync(join(bin, "gh"), 0o755);
   mkdirSync(join(base, "gh"));
@@ -159,6 +160,70 @@ test("status.sh warns, without failing, while the README pin table lags a releas
     r = status(ws, ["--final"]);
     assert.equal(r.code, 0, r.out);
     assert.doesNotMatch(r.out, /pin table lags/);
+  }));
+
+// The weekly full-game run's report as the issue holds it: the workflow's
+// first line, then the report, whose first line names the new breaks
+// (the engine's tests/playout/full-games.ts, newBreaksMarker).
+const fullGameReport = (newKeys) =>
+  [
+    "Full-game playouts (`npm run playouts:full`, seeds 1–200 per format) on `master` (workflow_dispatch): https://github.com/nhoople/netrunner-engine/actions/runs/123",
+    "",
+    "This run reports and does not fail.",
+    "",
+    `<!-- full-games-known: new=${newKeys.join(",")} -->`,
+    "",
+    "1800 playouts played to the end.",
+  ].join("\n");
+
+function weeklyIssue(ws, report) {
+  write(join(ws.gh, "issue-list-netrunner-engine"), "1133\n");
+  write(join(ws.gh, "issue-view-netrunner-engine"), `${report}\n`);
+}
+
+test("status.sh warns, without failing --final, while the weekly full-game report lists a break not on the engine's known list", () =>
+  inWorkspace((ws) => {
+    weeklyIssue(ws, fullGameReport(["startup#12#REFUSED", "eternal#5#NO_ZONE"]));
+    let r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /issue #1133, run 123: 2 new break\(s\) not on the full-game known list on origin\/master: startup 12 REFUSED, eternal 5 NO_ZONE/);
+    assert.match(r.out, /warning: the weekly full-game report \(netrunner-engine issue #1133, run 123\) lists 2 new break\(s\) .* adds it to the known list/);
+    // The coordinator adds one to the engine's list on master: only the other still warns.
+    const engine = join(ws.root, "netrunner-engine");
+    const entry = (format, deckSeed, code) => ({ format, deckSeed, step: 300, code, recorded: "2026-12-02", detail: "x", area: "area 11" });
+    const list = (...entries) => `${JSON.stringify({ steps: 2000, entries })}\n`;
+    commit(engine, { "tests/fixtures/playout-seeds-full-games.json": list(entry("startup", 12, "REFUSED")) });
+    git(engine, "push", "-q", "origin", "master");
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /lists 1 new break\(s\) not on the full-game known list on origin\/master: eternal 5 NO_ZONE\./);
+    // Both on the list: the warning is off.
+    commit(engine, { "tests/fixtures/playout-seeds-full-games.json": list(entry("startup", 12, "REFUSED"), entry("eternal", 5, "NO_ZONE")) });
+    git(engine, "push", "-q", "origin", "master");
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /issue #1133, run 123: 2 new break\(s\), all on the known list on origin\/master since/);
+    assert.doesNotMatch(r.out, /warning: the weekly full-game report/);
+  }));
+
+test("status.sh gives no full-game warning when the latest weekly report lists nothing new, or no issue is open", () =>
+  inWorkspace((ws) => {
+    let r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /no open issue titled "Weekly report: full-game playouts"/);
+    weeklyIssue(ws, fullGameReport([]));
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /issue #1133, run 123: nothing new/);
+    assert.doesNotMatch(r.out, /warning: the weekly full-game report/);
+  }));
+
+test("status.sh warns when the latest weekly full-game report has no new-break line to read", () =>
+  inWorkspace((ws) => {
+    weeklyIssue(ws, "Full-game playouts (`npm run playouts:full`) on `master` (schedule): https://github.com/nhoople/netrunner-engine/actions/runs/77\n\n**No report: no format's results could be merged.**");
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: the weekly full-game report \(netrunner-engine issue #1133, run 77\): the latest report has no new-break line/);
   }));
 
 test("status.sh fails when a release tag is not reachable from the default branch", () =>
