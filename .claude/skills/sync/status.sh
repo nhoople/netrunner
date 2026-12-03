@@ -264,7 +264,7 @@ if ! fg_num="$(gh issue list -R nhoople/netrunner-engine --state open --search "
 elif [ -z "$fg_num" ]; then
   echo "   no open issue titled \"$fg_title\""
 elif ! fg_report="$(gh issue view "$fg_num" -R nhoople/netrunner-engine --json body,comments \
-  -q '[.body] + [.comments[].body] | map(select(startswith("Full-game playouts ("))) | last // ""' 2>/dev/null)"; then
+  -q '[.body] + [.comments[].body] | map(select(. != null and startswith("Full-game playouts ("))) | last // ""' 2>/dev/null)"; then
   fg_report=""
   echo "   issue #$fg_num: gh failed reading it"
   warnings+=("could not read netrunner-engine issue #$fg_num with gh, so a new break in the weekly full-game report may be missed")
@@ -299,6 +299,7 @@ else:
 PY
 )"
   IFS=$'\t' read -r fg_state fg_run fg_text <<<"$fg"
+  [ -z "${fg_state:-}" ] && { fg_state=warn; fg_run="run unknown"; fg_text="status.sh could not read the latest report: read the issue"; }
   echo "   issue #$fg_num, $fg_run: $fg_text"
   case "$fg_state" in
     new) warnings+=("the weekly full-game report (netrunner-engine issue #$fg_num, $fg_run) lists $fg_text. The coordinator files each under its area in the CR audit's findings.md and adds it to the known list (npm run playouts:full -- --merge <the run's full-games-*.json> --write-known)") ;;
