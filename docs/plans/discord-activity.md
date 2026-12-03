@@ -78,6 +78,7 @@ For Core Sets, Startup, Standard, and Eternal, the host checks both decks agains
 ## Not yet decided
 
 - **Whether a player hears back when their report is fixed.** For example, a Discord message to the reporter. Blocks: slicing this plan.
+- **Whether the player's log draws from the engine's events.** The CR audit replaces the engine's text log with structured events, named like effect kinds and returned with each step ([decided 2026-12-02](cr-audit-standardization-program.md#decisions-for-a-human)). Today the game writes its own player log from its applied intents. Drawing from engine events would need a seat filter built on `getPublicView` and `hiddenCards` (CR 1.21, 10.2.2a), which the audit leaves until something seat-facing needs it. Blocks: slicing this plan.
 
 ## Done
 
