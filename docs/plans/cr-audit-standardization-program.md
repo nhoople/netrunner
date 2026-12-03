@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-03.
 
-Areas 1–4 are done, with fix-now slices FX-card-id and FX-urtica. Cuts A1 and A2 are done; 21 flags wait for area 10. Twelve tooling slices are done (TL-play-check through TL-leftovers): checks were hardened and shown to fail, known failures are tagged by area, playouts deal real decklists, and a weekly run plays every format to the end and flags only new breaks (101 known, filed by area). Playouts run about 3 times faster with identical results, and each step now returns structured events. Next: area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Areas 1–4 are done, with fix-now slices FX-card-id and FX-urtica. Cuts A1 and A2 are done; 21 flags wait for area 10. Twelve tooling slices are done (TL-play-check through TL-leftovers): checks were hardened and shown to fail, known failures are tagged by area, playouts deal real decklists, and a weekly run plays every format to the end and flags only new breaks (101 known, filed by area). Playouts run about 3 times faster with identical results, and each step now returns structured events. Area 14 (run flow) is running. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
@@ -512,7 +512,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 4 | Visibility | done | engine #1105, #1106 (release), #1107, game #355, meta #460 | engine (+ cards, game) | after area 3 | See the [Areas](#areas) table. |
 | Cut A1 | Paired cut A, card fixes | done | cards #326, engine #1112, #1113 (release), game #358, meta #471 | cards + engine + game + meta | after area 4 | Split 2026-12-01 (the inventory found no aliases to drop). The cut A findings rows and printed-sweep cards that card JSON alone fixes, about 40 cards (Lionsmane, Flip Switch, Professional Contacts, the `may_resolve_subroutine_on_rezzed_ice` rename, Mycoweb's filter, the breakers' interface marks, Boto, Time Bomb and others), each with an engine test that fails on the old cards pin. One paired release. |
 | Cut A2 | Paired cut A, flags and labels | done | cards #327, #328, engine #1114, #1115 (release), game #359, meta #479 | cards + engine + game + meta | after cut A1 | The 265 missing labels on areas 1–4's conditional and play abilities, with the label check extended to them, and Brahman's flag as a declared conditional ability with its engine reader deleted. Narrowed 2026-12-02: the other 21 area 1–4 flags need a new hook, a trigger-time stipulation or once-per-use marker on records, or are not conditional abilities, so they go to area 10 (cut C). One paired release. |
-| 14 | Run flow | to do | | engine (+ cards, game) | after area 4, before area 5 | See the [Areas](#areas) table. |
+| 14 | Run flow | running | | engine (+ cards, game) | after area 4, before area 5 | See the [Areas](#areas) table. |
 | 5 | Corp install | to do | | engine (+ cards, game) | after area 14 | See the [Areas](#areas) table. |
 | 6 | Runner install | to do | | engine (+ cards, game) | after area 5 | See the [Areas](#areas) table. |
 | 7 | Rez and derez | to do | | engine (+ cards, game) | after area 6 | See the [Areas](#areas) table. |
