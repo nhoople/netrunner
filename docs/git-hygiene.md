@@ -102,7 +102,8 @@ If the session ends without this pass, the next session runs it before new work.
 
 ### Ruleset notes
 
-- **`master-protection`:** no deletions, no force-push; require PR; **0** approvals; required checks `test` and `pr-body` (engine and game) / `validate` (cards) / `transform-validate` (CR).- **`release-tags`:** protects `refs/tags/v*` from deletion and force-push.
+- **`master-protection`:** no deletions, no force-push; require PR; **0** approvals; required checks `test` and `pr-body` (engine and game) / `validate` (cards) / `transform-validate` (CR).
+- **`release-tags`:** protects `refs/tags/v*` from deletion and force-push, so a wrong tag cannot be deleted, re-created or moved. Tag only the squash commit that merged the release PR, after the REST API shows it merged. If a tag lands anywhere else, ask Nathaniel. When the default branch has the same tree under another commit, list the tag in the check's known list (each repo's `check-release-tags` script) and in `.claude/skills/sync/off-branch-tags.txt` with that commit, as for engine `v1.148.5`. Otherwise tag the merge commit as the next patch version.
 - **Meta repo `main-protection`:** the same rules on `main` (no deletions, no force-push, require PR, **0** approvals), with required checks `public-check` and `pr-body` (the `PR body` workflow; required since 2026-12-02). No tag ruleset: the meta repo has no releases.
 - **Bypass:** only the admin role, in all nine rulesets. A bypass for an app that is no longer connected makes GitHub reject every edit to that ruleset; the stale Cursor app entry was removed from all of them on 2026-11-19 for that reason.
 - Agents typically cannot PATCH settings / POST rulesets (403); Nathaniel applies changes. Recreate payloads (if ever needed) live in git history of this doc / prior receipts — not outstanding work.
