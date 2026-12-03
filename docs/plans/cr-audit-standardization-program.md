@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-02.
 
-Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id and FX-urtica. Cuts A1 and A2 are done (cards `v1.148.5`, engine `v1.148.13`); 21 flags wait for area 10. Eight tooling slices are done (TL-play-check through TL-full-games): checks were hardened and shown to fail, known failures are tagged by area, playouts deal real decklists, and a weekly run plays every format to the end. Its first run finished 79% of 1,800 games and found 101 rule breaks after step 200, filed by area. TL-full-games-known is running; then TL-log-off and TL-events (text log off in playouts, structured events), then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Resumed after the [repository layout plan](done/repo-layout.md); the 200-seed playouts and full visibility fuzz run weekly. Areas 1–4 are done, with fix-now slices FX-card-id and FX-urtica. Cuts A1 and A2 are done (cards `v1.148.5`, engine `v1.148.13`); 21 flags wait for area 10. Eight tooling slices are done (TL-play-check through TL-full-games): checks were hardened and shown to fail, known failures are tagged by area, playouts deal real decklists, and a weekly run plays every format to the end. Its first run finished 79% of 1,800 games; 101 rule breaks after step 200 are filed by area. TL-full-games-known is running, then TL-log-off and TL-events (text log off in playouts, structured events), then area 14. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
