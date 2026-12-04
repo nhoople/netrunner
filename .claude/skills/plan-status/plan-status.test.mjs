@@ -228,6 +228,9 @@ Nothing.
 |---|---|---|---|
 | 1 | Hosting | done | engine #1 |
 | 14 | Run flow | to do | |
+| 5a | Corp install, part 1 | done | engine #2 |
+| 5b | Corp install, part 2 | running | |
+| 5c | Corp install, part 3 | to do | |
 | Cut A1 | Cut A, part 1 | done | cards #1 |
 | Cut A2 | Cut A, part 2 | done | cards #2 |
 | Cut B | Paired cut B | to do | |
@@ -321,4 +324,11 @@ test('a week starts on Monday, UTC', () => {
   assert.equal(weekOf('2026-12-02T23:00:00Z'), '2026-11-30');
   assert.equal(weekOf('2026-11-30T00:00:00Z'), '2026-11-30');
   assert.equal(weekOf('2026-11-29T23:59:59Z'), '2026-11-23');
+});
+
+test('a tag for an area run as slices counts against its first slice not done', () => {
+  const p = plan(AREAS_PLAN);
+  const k = readKnownFailures(engine({ invariants: { 'area 5': 4 } }), [p]);
+  assert.deepEqual(k.rows.map((r) => [r.area, r.name, r.status, r.count]), [['5', 'Corp install, part 2', 'running', 4]]);
+  assert.deepEqual(k.problems, []);
 });
