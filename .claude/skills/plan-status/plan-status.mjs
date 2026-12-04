@@ -119,8 +119,15 @@ export function areaId(text) {
   const t = plain(text);
   const cut = /^cut ([A-Z]\d?)\b/i.exec(t);
   if (cut) return `Cut ${cut[1].toUpperCase()}`;
-  const n = /^(?:area )?(\d+)(?=\s|$)/i.exec(t);
-  return n ? n[1] : null;
+  const n = /^(?:area )?(\d+[a-z]?)(?=\s|$)/i.exec(t);
+  return n ? n[1].toLowerCase() : null;
+}
+
+// The area or cut an id is a part of, for an area or cut run as slices:
+// "5a" is part of "5", "Cut A1" of "Cut A". Null for an id that is not a part.
+export function partOf(id) {
+  const m = /^(\d+)[a-z]$/.exec(id || '') || /^(Cut [A-Z])\d$/.exec(id || '');
+  return m ? m[1] : null;
 }
 
 // Findings tables in blocks of lines: counts by status and group, and each row.
@@ -288,12 +295,13 @@ export function readPlan(file) {
   // Open findings left in an area whose slice is done. Each moves on to the
   // next area that touches its code, or to the next paired cut's cleanup.
   const done = new Set(slices.filter((s) => s.status === 'done').map((s) => areaId(s.id)).filter(Boolean));
-  // A cut split into parts (Cut A1, Cut A2) is finished when every part is.
+  // An area or cut split into parts (5a, 5b; Cut A1, Cut A2) is finished
+  // when every part is.
   for (const id of [...done]) {
-    const cut = /^(Cut [A-Z])\d$/.exec(id);
-    if (!cut) continue;
-    const parts = slices.map((s) => areaId(s.id)).filter((a) => a && a.startsWith(cut[1]) && a !== cut[1]);
-    if (parts.every((a) => done.has(a))) done.add(cut[1]);
+    const whole = partOf(id);
+    if (!whole) continue;
+    const parts = slices.map((s) => areaId(s.id)).filter((a) => partOf(a) === whole);
+    if (parts.every((a) => done.has(a))) done.add(whole);
   }
   findings.doneAreaOpen = rows
     .filter((r) => r.status === 'open' && r.area && done.has(r.area))
@@ -376,6 +384,15 @@ export function readKnownFailures(engineDir, plans = []) {
   } catch {}
   const plan = plans.find((p) => p.slices.some((s) => s.group === AREAS_GROUP));
   const slices = new Map((plan?.slices || []).filter((s) => s.group === AREAS_GROUP).map((s) => [areaId(s.id), s]));
+  // A tag for an area run as slices ("area 5", slices 5a, 5b, 5c) counts
+  // against the first of its slices not done, or its first when all are.
+  const real = new Set(slices.keys());
+  for (const [id, s] of [...slices]) {
+    const whole = partOf(id);
+    if (!whole || real.has(whole)) continue;
+    const cur = slices.get(whole);
+    if (!cur || (cur.status === 'done' && s.status !== 'done')) slices.set(whole, s);
+  }
   const rows = [];
   const problems = [];
   for (const [list, counts] of Object.entries(table.lists)) {
