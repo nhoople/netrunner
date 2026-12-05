@@ -138,6 +138,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 | Hiding a choice's shape makes the Corp confirm its only option: a hidden card with one destination, an install with nothing to pick, a non-ice card in Accelerated Beta Test, and the trash pick's must cards. Make these quicker to answer in the client without changing what the Runner sees | CR audit FX-hidden-picks (engine #1153, game #385) | open |
 | The trash pick's primary button falls back to the first option | CR audit FX-hidden-picks (game #385) | open |
 | The Corp's own label for the single trash-first offer now reads "…, trashing cards there first", no longer "…, trashing the card it replaces", for a hidden asset going over an asset. Only the Corp sees it | CR audit FX-install-trash (engine #1156, game #386) | open |
+| The Runner's Shard question at a successful central run names its stand-in when no Shard is in the grip ("Jailbreak: Breach R&D"). It is the Runner's own card, so nothing leaks, but "Breach R&D" alone would read better | CR audit 6c (engine #1162, game #387) | open |
 
 ## Decisions for a human
 
