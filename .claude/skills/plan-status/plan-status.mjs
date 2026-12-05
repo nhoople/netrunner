@@ -340,8 +340,8 @@ export function readPlan(file) {
     const what = r.planOwned ? `"${r.finding.slice(0, 60)}"` : `"${r.finding.slice(0, 60)}" under "${r.group}"`;
     problems.push(
       r.planOwned
-        ? `open finding ${what} has no owner: this plan has no slice to do, next or running. Move it to the plan that will fix it, as docs/how-we-work.md (Findings) says`
-        : `open finding ${what} has no owner: put it under an area or cut with a slice to do, next or running, or the id of such a slice, with a "(moved from …)" note, as docs/how-we-work.md (Findings) says`,
+        ? `open finding ${what} has no owner: plan ${slug} has no slice to do, next or running left. Move it to the plan that will fix it, as docs/how-we-work.md (Findings) says`
+        : `open finding ${what} has no owner${r.area && done.has(r.area) ? `: area ${r.area} is finished, and a finished area keeps no open findings` : ''}. Put it under an area or cut with a slice to do, next or running, or the id of such a slice (a rework slice such as "4-rework" when several are left in one finished area), with a "(moved from …)" note, as docs/how-we-work.md (Findings) says`,
     );
   }
 

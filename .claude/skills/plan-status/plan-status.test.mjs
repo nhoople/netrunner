@@ -368,6 +368,15 @@ test('the check names each unowned row and where it may go', () => {
   const msgs = plan(AREAS_PLAN).problems;
   assert.deepEqual(msgs.filter((m) => /has no owner/.test(m)).map((m) => /under "([^"]+)"/.exec(m)[1]), ['1 Hosting', 'Cut A (card JSON)', 'Tooling']);
   assert.match(msgs[0], /area or cut with a slice to do, next or running, or the id of such a slice/);
+  assert.match(msgs[0], /area 1 is finished, and a finished area keeps no open findings/);
+  assert.match(msgs[0], /rework slice such as "4-rework"/);
+  assert.doesNotMatch(msgs[2], /is finished/);
+});
+
+test('a plan-owned finding fails, naming the plan, once that plan has no slice left to run', () => {
+  const noArea = GOOD.replace('| Area | Finding | Status |\n|---|---|---|\n| S2 | A bug | open |\n| 1 | ~~Another~~ | fixed |', '| Finding | Status |\n|---|---|\n| A bug | open |');
+  assert.equal(problems(noArea), '');
+  assert.match(problems(noArea.replace('| S2 | **Second** | next |', '| S2 | **Second** | done | game #2 |')), /"A bug" has no owner: plan a-plan has no slice to do, next or running left/);
 });
 
 test('a findings row cut off from its table by a line of text fails', () => {
