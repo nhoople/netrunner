@@ -32,6 +32,8 @@ const root = resolve(here, '../../..');
 export const PLAN_STATUSES = ['not started', 'active', 'paused', 'done'];
 export const SLICE_STATUSES = ['done', 'running', 'next', 'to do', 'dropped'];
 export const FINDING_STATUSES = ['open', 'fixed', 'dropped'];
+// A slice that can still fix a finding (docs/how-we-work.md, Findings).
+export const STILL_TO_RUN = ['to do', 'next', 'running'];
 const REQUIRED = ['Where it stands', 'Waiting on you', 'Done'];
 
 // Markdown to plain text, for labels.
@@ -76,8 +78,11 @@ function sections(text) {
 }
 
 // Tables in a block of lines, each tagged with the nearest "### " heading above it.
+// Lines that start with "|" but belong to no table (a line of text cut them off
+// from their header) are listed in found.stray, by index.
 function tables(lines, defaultGroup) {
   const found = [];
+  found.stray = [];
   let group = defaultGroup;
   let i = 0;
   let fenced = false;
@@ -101,6 +106,7 @@ function tables(lines, defaultGroup) {
       i = j;
       continue;
     }
+    if (/^\|/.test(lines[i])) found.stray.push(i);
     i++;
   }
   return found;
@@ -109,7 +115,7 @@ function tables(lines, defaultGroup) {
 // A findings row moved on from a finished area keeps a note in its Area cell:
 // "14 Run flow (moved from area 2)". It counts under its new area.
 export function findingGroup(cell) {
-  return plain(cell).replace(/\s*\(moved from [^)]*\)\s*$/i, '');
+  return plain(cell).replace(/(\s*\(moved from [^)]*\))+\s*$/i, '');
 }
 
 // The slice id a findings group or a known-failure tag names: "14 Run flow" and
@@ -130,18 +136,31 @@ export function partOf(id) {
   return m ? m[1] : null;
 }
 
-// Findings tables in blocks of lines: counts by status and group, and each row.
+// Findings tables in blocks of lines ({ name, lines }): counts by status and
+// group, and each row. A table with no Area column belongs to its plan as a
+// whole (planOwned).
 function readFindings(sources, problems) {
   const findings = { open: 0, fixed: 0, dropped: 0, byGroup: {} };
   const rows = [];
-  for (const lines of sources) {
-    for (const t of tables(lines, 'Findings')) {
+  for (const { name, lines } of sources) {
+    const found = tables(lines, 'Findings');
+    // One problem per run of stray lines.
+    for (const [k, i] of found.stray.entries()) {
+      if (found.stray[k - 1] === i - 1) continue;
+      let end = k;
+      while (found.stray[end + 1] === found.stray[end] + 1) end++;
+      const at = end > k ? `lines ${i + 1}–${found.stray[end] + 1}` : `line ${i + 1}`;
+      problems.push(`${at} of ${name} ${end > k ? 'are table rows' : 'is a table row'} outside a table: a line of text above cut them off from the header, so they are not read. Move the text out of the table`);
+    }
+    for (const t of found) {
       const si = col(t.header, ['status']);
       if (si < 0) {
         problems.push(`a findings table (line ${t.line + 1}) has no Status column`);
         continue;
       }
       const fi = col(t.header, ['finding']);
+      const ai = col(t.header, ['area']);
+      const planOwned = ai < 0;
       for (const r of t.rows) {
         const s = plain(r.cells[si] || '').toLowerCase();
         if (!FINDING_STATUSES.includes(s)) {
@@ -149,10 +168,10 @@ function readFindings(sources, problems) {
           continue;
         }
         findings[s]++;
-        const g = findingGroup(r.cells[0]);
+        const g = findingGroup(r.cells[planOwned ? 0 : ai] || '');
         findings.byGroup[g] ??= { open: 0, fixed: 0, dropped: 0 };
         findings.byGroup[g][s]++;
-        rows.push({ group: g, area: areaId(g), status: s, finding: fi >= 0 ? plain(r.cells[fi] || '') : '' });
+        rows.push({ group: g, area: areaId(g), status: s, finding: fi >= 0 ? plain(r.cells[fi] || '') : '', planOwned });
       }
     }
   }
@@ -287,9 +306,9 @@ export function readPlan(file) {
 
   // Findings: a "## Findings" section, or docs/plans/<slug>/findings.md.
   const sources = [];
-  if (secs.has('Findings')) sources.push(secs.get('Findings'));
+  if (secs.has('Findings')) sources.push({ name: '"## Findings"', lines: secs.get('Findings') });
   const side = join(dirname(file), slug, 'findings.md');
-  if (existsSync(side)) sources.push(readFileSync(side, 'utf8').split('\n'));
+  if (existsSync(side)) sources.push({ name: `${slug}/findings.md`, lines: readFileSync(side, 'utf8').split('\n') });
   const { findings, rows } = readFindings(sources, problems);
 
   // Open findings left in an area whose slice is done. Each moves on to the
@@ -306,6 +325,25 @@ export function readPlan(file) {
   findings.doneAreaOpen = rows
     .filter((r) => r.status === 'open' && r.area && done.has(r.area))
     .map(({ area, group, finding }) => ({ area, group, finding }));
+
+  // Every open finding names what will fix it (docs/how-we-work.md, Findings):
+  // its group is an area or cut with a slice still to run ("14 Run flow",
+  // "Cut B (cleanup)"; an area cut into parts while any part is), or the id
+  // of such a slice ("TL-leftovers-2"). A findings table with no Area column
+  // belongs to its plan, which owns its rows while it has a slice still to run.
+  const toRun = slices.filter((s) => STILL_TO_RUN.includes(s.status));
+  const runIds = new Set(toRun.map((s) => s.id));
+  const runAreas = new Set(toRun.map((s) => areaId(s.id)).filter(Boolean));
+  for (const a of [...runAreas]) if (partOf(a)) runAreas.add(partOf(a));
+  const owned = (r) => (r.planOwned ? toRun.length > 0 : runIds.has(r.group) || (r.area !== null && runAreas.has(r.area)));
+  for (const r of rows.filter((x) => x.status === 'open' && !owned(x))) {
+    const what = r.planOwned ? `"${r.finding.slice(0, 60)}"` : `"${r.finding.slice(0, 60)}" under "${r.group}"`;
+    problems.push(
+      r.planOwned
+        ? `open finding ${what} has no owner: plan ${slug} has no slice to do, next or running left. Move it to the plan that will fix it, as docs/how-we-work.md (Findings) says`
+        : `open finding ${what} has no owner${r.area && done.has(r.area) ? `: area ${r.area} is finished, and a finished area keeps no open findings` : ''}. Put it under an area or cut with a slice to do, next or running, or the id of such a slice (a rework slice such as "4-rework" when several are left in one finished area), with a "(moved from …)" note, as docs/how-we-work.md (Findings) says`,
+    );
+  }
 
   return { slug, file: `docs/plans/${slug}.md`, title, status, updated, summary, waiting, slices, findings, problems };
 }
@@ -347,10 +385,10 @@ export function findingsByWeek(file) {
     const planText = read(paths[0]);
     if (planText) {
       const f = sections(planText).get('Findings');
-      if (f) sources.push(f);
+      if (f) sources.push({ name: '"## Findings"', lines: f });
     }
     const side = read(paths[1]);
-    if (side) sources.push(side.split('\n'));
+    if (side) sources.push({ name: 'findings.md', lines: side.split('\n') });
     const { findings } = readFindings(sources, []);
     return { open: findings.open, fixed: findings.fixed, dropped: findings.dropped };
   };
