@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-05.
 
-Areas 1–6 and 14 are done, with fix-now slices FX-card-id and FX-urtica. Cuts A1 and A2 are done; 21 flags wait for area 10. Area 5 (Corp install, engine `v1.148.19`) ran as four slices: one install procedure, "cannot install" on every path, and a shared rez step. Area 6 (Runner install, engine `v1.148.28`, game #388) ran as four slices: one install procedure for every grip, heap, stack and hosted install, a pause for trash interrupts at 8.5.16c, the Runner ordering successful-run abilities, and the seat leaks it found closed. The spectator now sees the run. TL-leftovers-2 is running. Every open finding now has an owner, which the Plan check enforces (meta #567). Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Areas 1–6 and 14 are done, with fix-now slices FX-card-id and FX-urtica. Cuts A1 and A2 are done. Area 5 (Corp install, engine `v1.148.19`) ran as four slices: one install procedure, "cannot install" on every path, and a shared rez step. Area 6 (Runner install, engine `v1.148.28`, game #388) ran as four slices: one install procedure for every grip, heap, stack and hosted install, a pause for trash interrupts at 8.5.16c, the Runner ordering successful-run abilities, and the seat leaks it found closed. The spectator now sees the run. TL-leftovers-2 is running. Every open finding now has an owner, which the Plan check enforces (meta #567). Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
