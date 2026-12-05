@@ -11,6 +11,7 @@ Areas 1–5 and 14 are done, with fix-now slices FX-card-id and FX-urtica. Cuts 
 ## Waiting on you
 
 - **Start 6d?** Recommended: yes. It finishes area 6: the rows 6c left, its known failures, and a release. Nothing else is running.
+- **Who owns the open Tooling findings?** 13 Tooling rows are open, 6 of them filed on 2026-12-05 by 6c and the area 14 hand check, and no slice owns them. Options: (1) a small tooling slice after area 6 that takes the open rows, as TL-leftovers did before area 14; (2) the spectator run fix alone (`spectatorView` in the game never copies `run`, CR 10.2.3a) in 6d's game pin PR, since 6d already ends with a game pin. Recommended: both. The spectator fix goes in 6d, and the rest goes to a tooling slice after area 6.
 
 ## Why
 
