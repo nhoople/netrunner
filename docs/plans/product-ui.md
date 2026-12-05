@@ -158,6 +158,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 ## Not yet decided
 
 - **The board layout.** Blocks: U1. The leading choice is the mirrored table: each seat's own side at the bottom, servers as columns with ice hanging toward the Runner, drawn flat, and during a run the attacked server's ice comes forward to a center stage. The others compared on 2026-11-23 were a stage and strip (servers shrink to a strip, the center shows what matters now) and sideways lanes (each server a row, ice pointing across at the Runner's rig). U1 starts by building clickable prototypes of the leading choice, and of the stage and strip if wanted, on a Learn to play match in the browser pane. The maintainer plays them before the layout is fixed.
+- **Where and how the board shows a card being played or installed, and what is being accessed.** Blocks: U1. Today the /play/ side panel lists them in "Accessing" and, from CR audit slice 6c, "Being installed" (a facedown Corp card shows only as a facedown card, CR 10.2.2a). That placement is a stopgap (Nathaniel, 2026-12-05): U1's clickable prototypes try where these belong on the board (for example in the center stage, or beside the side they belong to), and U4 draws them in their final form. The engine already sends each seat what it may see, so moving them is a client change only.
 - **How the layout fits a sideways phone.** Blocks: U1. Depends on the layout. The leading idea is a hand that shows as a low row of card tops on a short screen and rises when tapped, so the board keeps its room.
 
 ## Tests
