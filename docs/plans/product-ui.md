@@ -137,6 +137,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 | The Runner's log reads "Choose a hidden card" when the Corp picks a server with its count hidden: `hiddenChoiceLabel` (`src/match/match.ts`) labels every count-hidden choice as a card pick. Nothing leaks; the wording is off. FX-hidden-picks (engine #1153, #1155) adds Accelerated Beta Test, Worlds Plaza and the trash pick to it | CR audit 5d (game #384, engine #1150) | open |
 | Hiding a choice's shape makes the Corp confirm its only option: a hidden card with one destination, an install with nothing to pick, a non-ice card in Accelerated Beta Test, and the trash pick's must cards. Make these quicker to answer in the client without changing what the Runner sees | CR audit FX-hidden-picks (engine #1153, game #385) | open |
 | The trash pick's primary button falls back to the first option | CR audit FX-hidden-picks (game #385) | open |
+| The Corp's own label for the single trash-first offer now reads "…, trashing cards there first", no longer "…, trashing the card it replaces", for a hidden asset going over an asset. Only the Corp sees it | CR audit FX-install-trash (engine #1156, game #386) | open |
 
 ## Decisions for a human
 
