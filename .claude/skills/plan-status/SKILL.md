@@ -17,6 +17,8 @@ node .claude/skills/plan-status/plan-status.mjs --check
 
 Run it after editing the roadmap or any plan in `docs/plans/`. The meta repo's `Plan check` workflow runs it, and its tests (`plan-status.test.mjs`), on every PR.
 
+Besides the format, it fails on an open finding with no owner: a row whose Area cell is not an area or cut with a slice to do, next or running, or the id of such a slice (the rule is in `docs/how-we-work.md`, Findings). A findings table with no Area column belongs to its plan, which owns its rows while it has a slice still to run. It also fails on table rows a line of text has cut off from their header, which it would otherwise skip without a word.
+
 ## Where things stand, in chat
 
 1. Run `node .claude/skills/plan-status/plan-status.mjs` from the workspace root. It prints `{ roadmap, plans, knownFailures, findingsByWeek }`: the roadmap's status, paragraph, questions and path to version 1, then each plan's status, its "Where it stands" paragraph, its slices with their status and PRs, what is waiting on Nathaniel, the findings counts and `findings.doneAreaOpen` (open findings left in an area whose slice is done), the engine's known failures by area, and open against fixed findings at the end of each week. `--report` prints the last three as text.

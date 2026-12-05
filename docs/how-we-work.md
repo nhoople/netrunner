@@ -86,6 +86,14 @@ A finding is anything a session notices that its slice did not set out to change
 | Filed | Anything else worth doing | Rules gaps go in the [CR audit findings table](plans/cr-audit-standardization-program/findings.md) under their area, with the source and CR number, as `open`. Other findings go in the Findings table of the plan that owns that area, or on the [roadmap](roadmap.md) if no plan does |
 | Dropped | Not worth doing, or already covered | Nothing beyond the PR line below |
 
+Every open finding names what will fix it (Nathaniel, 2026-12-05). Its Area cell is one of:
+
+- an area or cut with a slice still to run (`to do`, `next` or `running`), such as `11 Turn structure` or `Cut B (cleanup)`. An area cut into parts (5a–5d) counts while any part does;
+- the id of such a slice, such as `TL-leftovers-2` for a tooling row or `LOG-remove`;
+- in a plan whose findings table has no Area column, such as [product UI](plans/product-ui.md), the plan itself, while it has a slice still to run. A finding another plan will fix moves to that plan's table, or to the [roadmap](roadmap.md) if no plan does.
+
+A row that moves keeps a "(moved from …)" note naming where it was, such as `11 Turn structure (moved from area 5)`. `Tooling`, a finished area, or a label that names no slice owns nothing. When the coordinator records a slice, any open finding left with no owner is moved in the same plan PR: to an existing slice, or to a new slice that goes to the maintainer under "Waiting on you" with a recommended answer. Once about 5 open Tooling rows have no slice, a tooling slice is proposed at the next area boundary, as TL-leftovers was before area 14. The `Plan check` (`plan-status --check`) fails on an open row with no owner.
+
 Every PR lists its findings in a "Found, not fixed" section: each one, where it went, and why. Each repo's PR template (`.github/PULL_REQUEST_TEMPLATE.md`) has this heading, next to "Proof" and "Review". The engine's dead code sweep ([engine #937](https://github.com/nhoople/netrunner-engine/pull/937)) is the model. Its "Kept on purpose" table found four supported currents with no effect in play, which went to a fix-now session.
 
 Why so few findings get fixed right away: fixing one copy of a procedure turns up the copies next to it, so fixing each finding as it appears does not converge. Each early fix also costs a release and pins, jumps the queue, and is often rewritten when its area lands. Until players use a build, a wrong card harms no one, so only a bug that misleads the checks or leaks hidden information is worth that cost (narrowed 2026-11-21). The CR audit's per-area recipe replaces all the copies with one shared helper. When an area lands, compare how many of its findings were filed with how many were fixed. The filed rate should drop afterward.

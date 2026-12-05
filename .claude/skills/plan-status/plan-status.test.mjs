@@ -32,7 +32,7 @@ S1 is done. S2 is next.
 
 | Area | Finding | Status |
 |---|---|---|
-| 1 | A bug | open |
+| S2 | A bug | open |
 | 1 | ~~Another~~ | fixed |
 
 ## Not yet decided
@@ -90,7 +90,7 @@ test('a question waiting on Nathaniel needs a recommended answer', () => {
 });
 
 test('a findings row needs a status', () => {
-  assert.match(problems(GOOD.replace('| 1 | A bug | open |', '| 1 | A bug | maybe |')), /status "maybe"/);
+  assert.match(problems(GOOD.replace('| S2 | A bug | open |', '| S2 | A bug | maybe |')), /status "maybe"/);
 });
 
 test('the required sections are there, in order', () => {
@@ -99,7 +99,8 @@ test('the required sections are there, in order', () => {
 });
 
 test('a plan with no slices yet must say it has not started', () => {
-  const noSlices = GOOD.replace(/## Slices[\s\S]*?## Findings/, '## Findings');
+  // With no slices, nothing owns an open finding, so the plan holds none here.
+  const noSlices = GOOD.replace(/## Slices[\s\S]*?## Findings/, '## Findings').replace('| S2 | A bug | open |\n', '');
   assert.match(problems(noSlices), /not started/);
   assert.equal(problems(noSlices.replace('**Status:** active.', '**Status:** not started.')), '');
 });
@@ -108,7 +109,7 @@ test('findings can live in docs/plans/<plan>/findings.md', () => {
   const dir = mkdtempSync(join(tmpdir(), 'plan-status-'));
   writeFileSync(join(dir, 'a-plan.md'), GOOD.replace(/## Findings[\s\S]*?## Not yet decided/, '## Not yet decided'));
   mkdirSync(join(dir, 'a-plan'));
-  writeFileSync(join(dir, 'a-plan', 'findings.md'), '| Area | Finding | Status |\n|---|---|---|\n| 2 | X | open |\n| 2 | Y | dropped |\n');
+  writeFileSync(join(dir, 'a-plan', 'findings.md'), '| Area | Finding | Status |\n|---|---|---|\n| S2 | X | open |\n| 2 | Y | dropped |\n');
   const [p] = readPlans(dir);
   assert.deepEqual([p.findings.open, p.findings.dropped], [1, 1]);
 });
@@ -261,11 +262,11 @@ test('an area id comes from a findings group or a known-failure tag', () => {
   assert.equal(areaId('RF (fidelity)'), null);
   assert.equal(areaId('1.21 Visibility'), null);
   assert.equal(findingGroup('14 Run flow (moved from area 2)'), '14 Run flow');
+  assert.equal(findingGroup('TL-x (moved from Tooling) (moved from area 4)'), 'TL-x');
 });
 
 test('an open findings row left in a finished area is listed; a moved one counts under its new area', () => {
   const p = plan(AREAS_PLAN);
-  assert.deepEqual(p.problems, []);
   assert.deepEqual(p.findings.doneAreaOpen, [
     { area: '1', group: '1 Hosting', finding: 'Left behind' },
     { area: 'Cut A', group: 'Cut A (card JSON)', finding: 'Left in cut A' },
@@ -308,9 +309,9 @@ test('findings by week read the last commit of each week from git, and the worki
     g(date, 'commit', '-q', '-m', date);
   };
   commit('2026-11-03T10:00:00Z', GOOD); // 1 open, 1 fixed
-  commit('2026-11-05T10:00:00Z', GOOD.replace('| 1 | A bug | open |', '| 1 | A bug | open |\n| 1 | B bug | open |')); // later that week: 2 open
-  commit('2026-11-11T10:00:00Z', GOOD.replace('| 1 | A bug | open |', '| 1 | ~~A bug~~ | fixed |')); // next week: 0 open, 2 fixed
-  writeFileSync(file, GOOD.replace('| 1 | A bug | open |', '| 1 | A bug | open |\n| 1 | C | open |\n| 1 | D | open |'));
+  commit('2026-11-05T10:00:00Z', GOOD.replace('| S2 | A bug | open |', '| S2 | A bug | open |\n| 1 | B bug | open |')); // later that week: 2 open
+  commit('2026-11-11T10:00:00Z', GOOD.replace('| S2 | A bug | open |', '| S2 | ~~A bug~~ | fixed |')); // next week: 0 open, 2 fixed
+  writeFileSync(file, GOOD.replace('| S2 | A bug | open |', '| S2 | A bug | open |\n| 1 | C | open |\n| 1 | D | open |'));
   const weeks = findingsByWeek(file);
   assert.deepEqual(weeks.map((w) => [w.week, w.open, w.fixed]), [
     ['2026-11-02', 2, 1],
@@ -331,4 +332,51 @@ test('a tag for an area run as slices counts against its first slice not done', 
   const k = readKnownFailures(engine({ invariants: { 'area 5': 4 } }), [p]);
   assert.deepEqual(k.rows.map((r) => [r.area, r.name, r.status, r.count]), [['5', 'Corp install, part 2', 'running', 4]]);
   assert.deepEqual(k.problems, []);
+});
+
+// TL-finding-owners: every open finding names what will fix it (docs/how-we-work.md, Findings).
+
+test('the plan check fails on a planted open finding with no owner, and passes once it names one', () => {
+  const planted = (area, status = 'open') => GOOD.replace('| 1 | ~~Another~~ | fixed |', `| 1 | ~~Another~~ | fixed |\n| ${area} | Planted | ${status} |`);
+  assert.equal(problems(GOOD), '');
+  assert.match(problems(planted('Tooling')), /open finding "Planted" under "Tooling" has no owner/);
+  // Its slice, named as its group, is still to run (S2 is next).
+  assert.equal(problems(planted('S2')), '');
+  assert.equal(problems(planted('S2 (moved from Tooling)')), '');
+  // The Area column is read wherever it sits.
+  assert.equal(problems(GOOD.replace('| Area | Finding | Status |', '| Finding | Area | Status |').replace('| S2 | A bug | open |', '| A bug | S2 | open |')), '');
+  // A slice that is done owns nothing, nor does a group that names no slice.
+  assert.match(problems(planted('S1')), /"Planted" under "S1" has no owner/);
+  assert.match(problems(planted('RF (fidelity)')), /"Planted" under "RF \(fidelity\)" has no owner/);
+  // Only open rows need one.
+  assert.equal(problems(planted('Tooling', 'fixed')), '');
+  assert.equal(problems(planted('Tooling', 'dropped')), '');
+});
+
+test('an open finding passes only under an area or cut with a slice still to run, counting areas cut into parts', () => {
+  const owned = (area) => plan(AREAS_PLAN.replace(/\| Area \| Finding \| Status \|\n\|---\|---\|---\|\n[\s\S]*?\n\n/, `| Area | Finding | Status |\n|---|---|---|\n| ${area} | Row | open |\n\n`)).problems.join('\n');
+  for (const area of ['14 Run flow', '14 Run flow (moved from area 1)', '5 Corp install', '5b Corp install, part 2', '5c', 'Cut B', 'Cut B (cleanup)', 'Cut B (card JSON) (moved from area 1)']) {
+    assert.equal(owned(area), '', area);
+  }
+  // Area 1 is done, 5a is done, both parts of cut A are done, and area 99 has no slice.
+  for (const area of ['1 Hosting', '5a Corp install, part 1', 'Cut A (card JSON)', 'Cut A2', '99 Nowhere', 'Tooling', 'All']) {
+    assert.match(owned(area), /has no owner/, area);
+  }
+});
+
+test('the check names each unowned row and where it may go', () => {
+  const msgs = plan(AREAS_PLAN).problems;
+  assert.deepEqual(msgs.filter((m) => /has no owner/.test(m)).map((m) => /under "([^"]+)"/.exec(m)[1]), ['1 Hosting', 'Cut A (card JSON)', 'Tooling']);
+  assert.match(msgs[0], /area or cut with a slice to do, next or running, or the id of such a slice/);
+});
+
+test('a findings row cut off from its table by a line of text fails', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'plan-status-'));
+  writeFileSync(join(dir, 'a-plan.md'), GOOD.replace(/## Findings[\s\S]*?## Not yet decided/, '## Not yet decided'));
+  mkdirSync(join(dir, 'a-plan'));
+  writeFileSync(join(dir, 'a-plan', 'findings.md'), '| Area | Finding | Status |\n|---|---|---|\n| S2 | X | open |\n\nA note about the rows.\n| Tooling | Y | open |\n');
+  const [p] = readPlans(dir);
+  assert.match(p.problems.join('\n'), /line 6 of a-plan\/findings\.md is a table row outside a table/);
+  // It is not counted, so its missing owner is not reported either.
+  assert.equal(p.findings.open, 1);
 });
