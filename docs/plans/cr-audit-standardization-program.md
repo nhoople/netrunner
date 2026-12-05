@@ -652,6 +652,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-05 | Area 6 shows a card being installed in the play area (8.5.16a) for both sides, rather than a fix-now slice for the Corp first | It hides what the Runner may see but leaks nothing and changes no Corp choice; the Runner's install follows the same 8.5.16 steps and needs the same play-area state. Nathaniel, as recommended |
 | 2026-12-05 | The /play/ table shows a card being installed in a "Being installed" section of the side panel, beside "Accessing", for every seat; where the board shows it later is for the product UI plan's U1 prototypes | Nathaniel, as recommended ("Use recommendation"), slice 6c (game #387) |
 | 2026-12-05 | The Shard leak is fixed by stopping every successful R&D, HQ or Archives run for the same hidden question whenever the grip holds a card the Corp cannot see, in every deck | Nathaniel, as recommended ("Go with recommendation"), slice 6c (engine #1162, `v1.148.26`) |
+| 2026-12-05 | Area 14's hand check, skipped on 2026-12-03, was played after all: five runs in the browser pane on engine `v1.148.26` and game `3695611` (an empty server, rezzed and unrezzed ice, subroutines firing, jacking out at movement and from Karunā's subroutine, a breach with an access). The run steps, jacking out and each run's end follow the rules; four findings were filed, none in the engine | Nathaniel asked for it ("can we run that one as well?") |
 
 ## Not yet decided
 

@@ -139,6 +139,8 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 | The trash pick's primary button falls back to the first option | CR audit FX-hidden-picks (game #385) | open |
 | The Corp's own label for the single trash-first offer now reads "…, trashing cards there first", no longer "…, trashing the card it replaces", for a hidden asset going over an asset. Only the Corp sees it | CR audit FX-install-trash (engine #1156, game #386) | open |
 | The Runner's Shard question at a successful central run names its stand-in when no Shard is in the grip ("Jailbreak: Breach R&D"). It is the Runner's own card, so nothing leaks, but "Breach R&D" alone would read better | CR audit 6c (engine #1162, game #387) | open |
+| The game log has no line for an ice encounter, its subroutines, or the damage they do: in the area 14 hand check Tithe and Karunā took 3 cards from the grip with nothing logged, so a seat sees cards vanish. U6's log should name each encounter and each subroutine that resolves | Area 14 hand check (2026-12-05) | open |
+| The side panel's "Accessing" section keeps the last accessed card after the access and the run have ended, until the next action; it reads as if the access were still going on | Area 14 hand check (2026-12-05) | open |
 
 ## Decisions for a human
 
