@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-05.
 
-Areas 1–5 and 14 are done, with fix-now slices FX-card-id and FX-urtica. Cuts A1 and A2 are done; 21 flags wait for area 10. Area 5 (Corp install, engine `v1.148.19`) ran as four slices (engine #1146–#1151, game #384): one install procedure every install calls, "cannot install" on every path, and an early shared rez step (`rezCard`). FX-hidden-picks (engine `v1.148.22`, game #385) closed the four install-pick leaks in three releases. FX-install-trash (engine `v1.148.24`, game #386) closed it in the Corp's basic install. Area 6 (Runner install) runs as three engine slices. 6a (engine #1158) built the shared procedure and the play area for both sides; 6b (effect installs from the grip and the heap) is running. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
+Areas 1–5 and 14 are done, with fix-now slices FX-card-id and FX-urtica. Cuts A1 and A2 are done; 21 flags wait for area 10. Area 5 (Corp install, engine `v1.148.19`) ran as four slices (engine #1146–#1151, game #384): one install procedure every install calls, "cannot install" on every path, and an early shared rez step (`rezCard`). FX-hidden-picks (engine `v1.148.22`, game #385) closed the four install-pick leaks in three releases. FX-install-trash (engine `v1.148.24`) closed it in the Corp's basic install. Area 6 (Runner install) runs as three engine slices. 6a (engine #1158) built the shared procedure and the play area for both sides; 6b (effect installs) is running. Sweep: 1,348 match, 45 wrong, 341 filed, 282 fixed.
 
 ## Waiting on you
 
