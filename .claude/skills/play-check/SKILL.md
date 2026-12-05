@@ -14,7 +14,7 @@ node .claude/skills/play-check/play-check.mjs --out <dir> --seats runner --width
 node .claude/skills/play-check/play-check.mjs --policy default    # always take the primary button's intent
 ```
 
-Options: `--steps` (most intents to submit, default 400), `--seed` (the script's choices; the host shuffles the decks itself, so two runs are not the same match), `--turns`, `--runs`, `--accesses` (how many of each to photograph, defaults 6, 3, 3), `--policy weighted|default|random`, `--build` (rebuild `/play/` first; it builds on its own when `public/play/` is missing), `--a11y off` (skip the accessibility pass), `--self-test drop-snapshot` (checks the script itself: one seat loses a broadcast at step 3, so the run must end `snapshot_desync`), `--smoke` (below).
+Options: `--steps` (most intents to submit, default 400), `--seed` (the script's choices; the host shuffles the decks itself, so two runs are not the same match), `--turns`, `--runs`, `--accesses` (how many of each to photograph, defaults 6, 3, 3), `--policy weighted|default|random`, `--build` (rebuild `/play/` first; on its own it runs the game's `scripts/fresh-builds.mjs`, which builds the engine copy and `/play/` when they are missing or older than their sources), `--a11y off` (skip the accessibility pass), `--self-test drop-snapshot` (checks the script itself: one seat loses a broadcast at step 3, so the run must end `snapshot_desync`), `--smoke` (below).
 
 A run takes about two minutes with the accessibility pass (about half a minute with `--a11y off`). Run it with `run_in_background` if you have other work to do meanwhile.
 

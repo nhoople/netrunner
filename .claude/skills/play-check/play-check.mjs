@@ -26,7 +26,9 @@
  *
  * Needs the game's dependencies and Playwright's Chromium (the game's
  * `test:browser` setup), and `@axe-core/playwright` in the game for the
- * accessibility pass. Read-only for the repos; writes only under --out.
+ * accessibility pass. Changes no tracked file: it writes under --out, and
+ * the game's gitignored builds (`deps/netrunner-engine`, `public/play`)
+ * when they are stale.
  */
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -154,6 +156,15 @@ function a11ySummary() {
   };
 }
 
+// The game's own build check (`npm start` runs it too) builds the engine
+// copy and the product client when a pull left them stale, so the
+// screenshots never show an old client. A game from before that check only
+// builds a missing client.
+const freshBuilds = join(gameDir, "scripts", "fresh-builds.mjs");
+if (existsSync(freshBuilds)) {
+  const fresh = spawnSync(process.execPath, [freshBuilds], { cwd: gameDir, stdio: "inherit" });
+  if (fresh.status !== 0) throw new Error("the game's scripts/fresh-builds.mjs failed");
+}
 if (!smoke && (flag("build") || !existsSync(join(gameDir, "public", "play", "index.html")))) {
   if (!flag("build")) console.log("The product client is not built; building it (npm run build:client).");
   const built = spawnSync("npm", ["run", "build:client"], { cwd: gameDir, stdio: "inherit" });
