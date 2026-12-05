@@ -79,6 +79,7 @@ For Core Sets, Startup, Standard, and Eternal, the host checks both decks agains
 
 - **Whether a player hears back when their report is fixed.** For example, a Discord message to the reporter. Blocks: slicing this plan.
 - **Whether the player's log draws from the engine's events.** The CR audit replaces the engine's text log with structured events, named like effect kinds and returned with each step ([decided 2026-12-02](cr-audit-standardization-program.md#decisions-for-a-human)). Today the game writes its own player log from its applied intents. Drawing from engine events would need a seat filter built on `getPublicView` and `hiddenCards` (CR 1.21, 10.2.2a), which the audit leaves until something seat-facing needs it. Blocks: slicing this plan.
+- **Whether the host pads its response times.** A seat can time the server's answer to its own intent, or when the next snapshot arrives, and that reflects the engine's work over hidden cards (CR 10.2.2a), as the run times did before they went to the debug view only (game #389, 2026-12-05). Network jitter may hide it; measure on the hosted server before deciding. Found by TL-leftovers-2.
 
 ## Done
 

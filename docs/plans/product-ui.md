@@ -142,6 +142,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 | The game log has no line for an ice encounter, its subroutines, or the damage they do: in the area 14 hand check Tithe and Karunā took 3 cards from the grip with nothing logged, so a seat sees cards vanish. U6's log should name each encounter and each subroutine that resolves | Area 14 hand check (2026-12-05) | open |
 | The side panel's "Accessing" section keeps the last accessed card after the access and the run have ended, until the next action; it reads as if the access were still going on | Area 14 hand check (2026-12-05) | open |
 | The spectator gets no `pendingTrashPrevent` (the trash-interrupt window, CR 10.2.3a): `spectatorView` lists its fields by name, and the client draws the window for no seat yet. Add it to `spectatorView` when the client draws the window; seat-view-checker: not a hide today | CR audit 6d (game #388) | open |
+| A spectator reads "Runner: Choose" after a choice it was not shown when the answer revealed something (`notForSpectators` is dropped when `shown`). The reveal is open; smallest fix: keep only the reveal in the public summary when the spectator was not asked | CR audit TL-leftovers-2 (game #389) | open |
 
 ## Decisions for a human
 
