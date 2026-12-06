@@ -150,6 +150,8 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 | The client leaves out facedown Runner cards (for the Corp and spectators) and every hosted card (`installedOf` in `client/src/board.ts`; `hostedCards` is never read), so a rez offer for a hosted ice points at a card with no slot (U4, hosted cards on their host) | CR audit 7c (game #392) | open |
 | No game test checks a seat's snapshot after a derez (no title, code, image or glossary entry for the Runner and spectators) | CR audit 7c (game #392) | open |
 | U4's zoom view: key any printed-text cache by printing code and read only what the snapshot's glossary holds, so a derez does not keep a title | CR audit 7c (game #392) | open |
+| A spectator sees "Hidden" for the breach's pre-access options and the 10.3.1j declaration, though their labels name no hidden card (`publicPendingChoice`) | CR audit 8c (engine #1178) | open |
+| The visibility fuzz allows the Runner a card title because an `access_card` intent named it, not because an access happened; build that allowance from the step's events | CR audit 8c (game #393) | open |
 
 ## Decisions for a human
 
