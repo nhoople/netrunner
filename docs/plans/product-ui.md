@@ -144,6 +144,12 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 | The spectator gets no `pendingTrashPrevent` (the trash-interrupt window, CR 10.2.3a): `spectatorView` lists its fields by name, and the client draws the window for no seat yet. Add it to `spectatorView` when the client draws the window; seat-view-checker: not a hide today | CR audit 6d (game #388) | open |
 | A spectator reads "Runner: Choose" after a choice it was not shown when the answer revealed something (`notForSpectators` is dropped when `shown`). The reveal is open; smallest fix: keep only the reveal in the public summary when the spectator was not asked | CR audit TL-leftovers-2 (game #389) | open |
 | No game test plays a rez offer that holds only its decline (seat-view-checker found no host path that answers a choice for a seat, so the offers wait for the Corp either way); add one with the next table slice | CR audit 7b (game #390) | open |
+| No game test plays one of the seven new hidden rez offers (False Echo and the rest) and checks the Runner's log line | CR audit 7c (game #391) | open |
+| A rez offer's public log line reuses "Choose a hidden card", written for deck searches, which reads oddly for a rez | CR audit 7c (game #391) | open |
+| `spectatorView` leaves out `PublicView.pendingSubroutineBreak`; optional, since the spectator gets the priority holder from `timing` and the break from the log | CR audit 7c (game #391) | open |
+| The client leaves out facedown Runner cards (for the Corp and spectators) and every hosted card (`installedOf` in `client/src/board.ts`; `hostedCards` is never read), so a rez offer for a hosted ice points at a card with no slot (U4, hosted cards on their host) | CR audit 7c (game #392) | open |
+| No game test checks a seat's snapshot after a derez (no title, code, image or glossary entry for the Runner and spectators) | CR audit 7c (game #392) | open |
+| U4's zoom view: key any printed-text cache by printing code and read only what the snapshot's glossary holds, so a derez does not keep a title | CR audit 7c (game #392) | open |
 
 ## Decisions for a human
 
