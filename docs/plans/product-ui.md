@@ -4,9 +4,9 @@
 
 ## Where it stands
 
-**Status:** paused. Updated 2026-11-23.
+**Status:** paused. Updated 2026-12-07.
 
-U0 (game #302) and the automatic-passing leak fix (engine #934, game #304) are done, and the plan was grilled on 2026-11-23. It waits for the [repository layout plan](done/repo-layout.md) and then the whole [CR audit program](cr-audit-standardization-program.md). U1, play from the board, is next when they are done. It starts by playing clickable layout prototypes before the layout is fixed (see [Not yet decided](#not-yet-decided)).
+U0 (game #302) and the automatic-passing leak fix (engine #934, game #304) are done, and the plan was grilled on 2026-11-23. It waits for the [repository layout plan](done/repo-layout.md) and then the whole [CR audit program](cr-audit-standardization-program.md). U1, play from the board, is next when they are done. It starts by playing clickable layout prototypes before the layout is fixed (see [Not yet decided](#not-yet-decided)). Sound came back into the plan on 2026-12-07 as slice U8, after U7.
 
 ## Waiting on you
 
@@ -74,7 +74,7 @@ One Learn to play match, both seats, through the Corp's first turn and a Runner 
 - **Printed text wins (CR 1.2.1).** A card a seat may see shows its printed text.
 - **One layout, drawn from one board model.** The layout reads only the board model (see [Shared pieces](#shared-pieces)), so a second layout could be added later without touching game logic. Which layout, and whether it stays flat, is [not yet decided](#not-yet-decided). The first client's angled felt (`rotateX`) shrank the far side and made cards harder to read, so it was removed.
 - **Landscape, desktop to phone.** Phones and tablets are locked to landscape in the Activity settings. Desktop is not locked; the one layout scales with the window, down to a phone held sideways. Every slice works on desktop and on a sideways phone.
-- **Arena's play, our look.** The interaction model follows the [reference model](#reference-model). The palette, card backs, panels, and motion are the project's own.
+- **Arena's play, our look.** The interaction model follows the [reference model](#reference-model). The palette, card backs, panels, motion, and sound are the project's own.
 
 ## Technology
 
@@ -86,6 +86,7 @@ One Learn to play match, both seats, through the Corp's first turn and a Runner 
 | Click and drag to play | Native Pointer Events, which treat mouse and touch alike. A drop only picks one of the legal intents already lit. Use `@thisbeyond/solid-dnd` only if this turns out too thin | U1 |
 | Fanned hand, glow, card backs | CSS transforms and custom properties. A card's place in the fan is computed from its index and set as a CSS variable | U1, U4 |
 | Cards moving between zones | The View Transitions API, with a `view-transition-name` from each card id. Spike it first in Discord's mobile webview; if it falls short, use [Motion](https://motion.dev) or FLIP by hand | U6 |
+| Sound effects | The Web Audio API, with no library. One `AudioContext`; each sound is decoded once into a buffer and played by board event. The context resumes on the seat's first tap or key, as browsers (Discord's webview included) allow no sound before that. Spike it in Discord's mobile webview first, as for motion | U8 |
 | Styling | Plain CSS. Design tokens (palette, spacing, radii, motion timing) are custom properties on `:root`. `@layer` sets the order, container queries fit the Activity frame, and card states are `data-*` attributes (`data-state="playable"`). Split into one file per component, or CSS Modules, if it grows | All; tokens settle in U7 |
 
 Not adopted:
@@ -124,8 +125,9 @@ Sizes: **S** ≈ half a session, **M** ≈ one session, **L** ≈ two or three. 
 | U5 | **Choices and targets** | to do |  | M | Pending abilities and the open choice sit in a column of source cards at the side, newest on top, and simultaneous triggers are ordered there. A trace, a cost choice, and a "choose a card" each get a prompt that names the source card. Legal targets light up on the board and are chosen by clicking them | Rest of 1 |
 | U6 | **Log and motion** | to do |  | M | A log in plain sentences, in a side drawer that can be closed, naming only cards that seat may see. Cards move between zones with short transitions, so a draw, install, trash, or access is seen. The last change on the board is marked | 8, 13 |
 | U7 | **Fit the frame, and our look** | to do |  | M | The final fit from a sideways phone frame to a desktop one without scrolling, with touch-sized targets; every earlier slice already works at both sizes. This is the layout the Discord Activity frame will use. The project's own visual pass lands here: palette, card backs, panel style. The Discord SDK itself stays in Phase 6 | 12 |
+| U8 | **Sound** | to do |  | M | Short sounds for the events U6 animates: draw, install, rez, play, run start, ice encountered, access, score, steal, trash, damage, and the turn passing. A sound plays only for an event that seat may see, and never tells two hidden things apart: a facedown install sounds the same whatever the card is (CR 10.2.2a). A spectator hears what its view shows. Volume and mute in one control, kept per device. Sound is never the only cue: each event is also seen on the board or in the log (WCAG 1.3.3). Our own sounds, not Arena's | None; new |
 
-Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts after the repository layout plan and the CR audit program are done. U1 and U2 together are the first point at which a turn is playable without the list. U4 can move ahead of U3 if a played match shows missing zones hurt more than the run view.
+Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7 → U8. U1 starts after the repository layout plan and the CR audit program are done. U1 and U2 together are the first point at which a turn is playable without the list. U4 can move ahead of U3 if a played match shows missing zones hurt more than the run view.
 
 ## Findings
 
@@ -174,6 +176,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 
 - **The board layout.** Blocks: U1. The leading choice is the mirrored table: each seat's own side at the bottom, servers as columns with ice hanging toward the Runner, drawn flat, and during a run the attacked server's ice comes forward to a center stage. The others compared on 2026-11-23 were a stage and strip (servers shrink to a strip, the center shows what matters now) and sideways lanes (each server a row, ice pointing across at the Runner's rig). U1 starts by building clickable prototypes of the leading choice, and of the stage and strip if wanted, on a Learn to play match in the browser pane. The maintainer plays them before the layout is fixed.
 - **Where and how the board shows a card being played or installed, and what is being accessed.** Blocks: U1. Today the /play/ side panel lists them in "Accessing" and, from CR audit slice 6c, "Being installed" (a facedown Corp card shows only as a facedown card, CR 10.2.2a). That placement is a stopgap (Nathaniel, 2026-12-05): U1's clickable prototypes try where these belong on the board (for example in the center stage, or beside the side they belong to), and U4 draws them in their final form. The engine already sends each seat what it may see, so moving them is a client change only.
+- **Where the sounds come from.** Blocks: U8. A free sound library whose licence allows use in a public game (CC0, for example), sounds made for the project, or a paid pack. Each file's source and licence is recorded beside it.
 - **How the layout fits a sideways phone.** Blocks: U1. Depends on the layout. The leading idea is a hand that shows as a low row of card tops on a short screen and rises when tapped, so the board keeps its room.
 
 ## Tests
@@ -191,7 +194,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 
 - Discord sign-in, the embedded app SDK, matchmaking, the deck library, and deployment. Those are Phase 6.
 - A deck builder. Decks come from NetrunnerDB, per the Phase 6 design.
-- Sound, themes, cosmetics, emotes, and a turn timer.
+- Themes, cosmetics, emotes, music, and a turn timer.
 - Arena's art, card frames, fonts, effects, sounds, and exact layout. The reference is how it plays.
 - Changes to the verification table. Those are in the [verification table plan](done/verification-table.md).
 - A second layout, or letting the player choose one. Revisit after Done if playing shows a need.
@@ -199,4 +202,4 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 
 ## Done
 
-Two people can play a full Learn to play match through `/play/` without the flat list, on a desktop and on a phone-sized landscape frame, and each sees only their seat. Each plays from their own side of the board with one primary button, and a turn with no decisions needs no clicks beyond the plays themselves. A spectator can follow that whole match and sees neither hand. Then this plan moves to `docs/plans/done/`.
+Two people can play a full Learn to play match through `/play/` without the flat list, on a desktop and on a phone-sized landscape frame, and each sees only their seat. Each plays from their own side of the board with one primary button, and a turn with no decisions needs no clicks beyond the plays themselves. A spectator can follow that whole match and sees neither hand. The board's events have sound, which each player can mute. Then this plan moves to `docs/plans/done/`.
