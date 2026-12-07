@@ -152,6 +152,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7. U1 starts aft
 | U4's zoom view: key any printed-text cache by printing code and read only what the snapshot's glossary holds, so a derez does not keep a title | CR audit 7c (game #392) | open |
 | A spectator sees "Hidden" for the breach's pre-access options and the 10.3.1j declaration, though their labels name no hidden card (`publicPendingChoice`) | CR audit 8c (engine #1178) | open |
 | The visibility fuzz allows the Runner a card title because an `access_card` intent named it, not because an access happened; build that allowance from the step's events | CR audit 8c (game #393) | open |
+| The table does not draw set-aside cards (`client/src/table.tsx` never reads `setAside`), so on `/play/` no seat sees which cards Skorpios Defense Systems sets aside while the Corp chooses. U4 draws the set-aside zone | CR audit 9 (game #395) | open |
 
 ## Decisions for a human
 
