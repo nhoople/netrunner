@@ -101,7 +101,9 @@ bug is found and before the fix, run the test-writer agent
 printed text and a plain description of what the rules require, never the
 diff or the code at fault. Its test must fail on engine master; the fix makes
 it pass. Show both in the PR, with the commands. /code-review still runs
-after." "none" for docs, plan, or card-data-only slices>.
+after." "none" for docs, plan, or card-data-only slices. The rule goes by
+the change: a card-data slice that also changes engine src/ runs it
+(Nathaniel, 2026-12-08)>.
 
 Proof: <the proof from the plan's "Tests" for this slice: a played match or
 part of one, a before-and-after screenshot or recording, or a test named for
