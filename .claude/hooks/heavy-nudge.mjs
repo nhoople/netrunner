@@ -1,0 +1,206 @@
+#!/usr/bin/env node
+// PreToolUse hook (Bash): when a session runs a heavy job directly (a full
+// test suite, the full visibility fuzz, full games or playouts, a mutation
+// run) instead of through .claude/scripts/heavy.sh, refuse the command and
+// say how to run it through heavy.sh.
+//
+// heavy.sh lets one heavy job run on this machine at once: one full engine
+// suite already uses every core, so two at once each run at half speed and
+// push timing tests into timeouts. Only the brief asked sessions to use it
+// (TL-slice-check, meta #614). Unlike wait-nudge this one refuses rather
+// than reminds, because a reminder arrives after the job has already
+// started. A refused command costs one retry, wrapped in heavy.sh.
+//
+// Covered: npm test (or npx vitest) with no test file or folder given, in
+// the engine; any npm test in the game, whose script runs every test file
+// even when given one; npm run test:jnet and test:browser; the visibility
+// fuzz; playouts and full games; Stryker. A command that already goes
+// through heavy.sh, including `watch.sh -- bash heavy.sh -- ...`, passes.
+//
+// Test: node --test .claude/hooks/
+
+import { basename, resolve } from "node:path";
+
+const HEAVY_SCRIPTS = {
+  "test:jnet": "the engine's jnet suite",
+  "test:browser": "the game's browser tests",
+  "fuzz:visibility": "the visibility fuzz",
+  playouts: "the seeded playouts",
+  "playouts:nightly": "the 200-seed playouts",
+  "playouts:full": "the full-game run",
+};
+const HEAVY_FILES = {
+  "visibility-fuzz.ts": "the visibility fuzz",
+  "full-games.ts": "the full-game run",
+  "playouts.ts": "the seeded playouts",
+};
+// Vitest flags that take a value as the next word, so that word is not a
+// test file filter.
+const VITEST_VALUE_FLAGS = new Set([
+  "-c", "--config", "-r", "--root", "--dir", "-t", "--testNamePattern", "--reporter",
+  "--outputFile", "--project", "--shard", "--pool", "--maxWorkers", "--minWorkers", "--environment",
+]);
+
+// Split a command line into words and separators, honouring quotes. Good
+// enough for the commands sessions type; not a full shell parser.
+function lex(cmd) {
+  const out = [];
+  let word = null;
+  for (let i = 0; i < cmd.length; i++) {
+    const c = cmd[i];
+    if (c === "'" || c === '"') {
+      const end = cmd.indexOf(c, i + 1);
+      const stop = end < 0 ? cmd.length : end;
+      word = (word ?? "") + cmd.slice(i + 1, stop);
+      i = stop;
+    } else if (c === "\\" && i + 1 < cmd.length) {
+      word = (word ?? "") + cmd[++i];
+    } else if (/\s/.test(c) && c !== "\n") {
+      if (word !== null) out.push(word), (word = null);
+    } else if (c === "&" && (cmd[i - 1] === ">" || cmd[i + 1] === ">")) {
+      word = (word ?? "") + c; // 2>&1, &>log: a redirection, not a separator
+    } else if (/[;&|\n()]/.test(c)) {
+      if (word !== null) out.push(word), (word = null);
+      if (out.at(-1)?.sep) continue;
+      out.push({ sep: true });
+    } else {
+      word = (word ?? "") + c;
+    }
+  }
+  if (word !== null) out.push(word);
+  // Segments: runs of words between separators.
+  const segs = [[]];
+  for (const t of out) t.sep ? segs.push([]) : segs.at(-1).push(t);
+  return segs.filter((s) => s.length);
+}
+
+// Drop redirections (`> log`, `2>&1`, `2>/dev/null`), which are not arguments.
+function dropRedirections(words) {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const t = words[i];
+    if (/^(\d*|&)(>>?|<)(&\d+)?$/.test(t)) {
+      if (!/&\d+$/.test(t)) i++;
+    } else if (!/^(\d*|&)(>>?|<)./.test(t)) out.push(t);
+  }
+  return out;
+}
+
+// Drop the wrappers that run the rest of the line as a command.
+function unwrap(words) {
+  let w = dropRedirections(words);
+  for (;;) {
+    while (w.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(w[0])) w = w.slice(1);
+    const [head] = w;
+    if (["time", "nice", "exec", "command", "env"].includes(head)) {
+      w = w.slice(1);
+      while (w[0]?.startsWith("-")) w = w.slice(1);
+    } else if (head === "timeout") {
+      w = w.slice(1);
+      while (w[0]?.startsWith("-")) w = w.slice(1);
+      w = w.slice(1); // the duration
+    } else return w;
+  }
+}
+
+const isScript = (word, name) => basename(word ?? "") === name;
+
+// What heavy job a segment runs, or null. `dir` is the folder it runs in.
+function heavyJob(words, dir, depth) {
+  const w = unwrap(words);
+  if (!w.length) return null;
+  const [head, ...rest] = w;
+  // bash heavy.sh ... / bash watch.sh -- ... / bash -c "..."
+  if (head === "bash" || head === "sh" || head.endsWith(".sh")) {
+    const args = head.endsWith(".sh") ? w : rest;
+    if (args[0] === "-c" && args[1] !== undefined) return depth < 4 ? heavyIn(args[1], dir, depth + 1) : null;
+    if (isScript(args[0], "heavy.sh")) return null;
+    if (isScript(args[0], "watch.sh")) {
+      const at = args.indexOf("--");
+      return at < 0 ? null : heavyJob(args.slice(at + 1), dir, depth + 1);
+    }
+    return null;
+  }
+  if (head === "npm") {
+    let d = dir;
+    const args = [];
+    for (let i = 0; i < rest.length; i++) {
+      if ((rest[i] === "--prefix" || rest[i] === "-C") && rest[i + 1]) d = resolve(d, rest[++i]);
+      else args.push(rest[i]);
+    }
+    const sub = args.find((a) => !a.startsWith("-"));
+    const afterSub = args.slice(args.indexOf(sub) + 1);
+    let script = null;
+    let scriptArgs = [];
+    if (sub === "test" || sub === "t" || sub === "tst") {
+      script = "test";
+      scriptArgs = afterSub;
+    } else if (sub === "run" || sub === "run-script") {
+      script = afterSub.find((a) => !a.startsWith("-")) ?? null;
+      scriptArgs = afterSub.slice(afterSub.indexOf(script) + 1);
+    }
+    if (!script) return null;
+    if (HEAVY_SCRIPTS[script]) return HEAVY_SCRIPTS[script];
+    if (script.startsWith("mutate:")) return "a mutation run";
+    if (script !== "test") return null;
+    if (inGame(d)) return "the game's full test suite (its npm test runs every test file, even when given one)";
+    const dash = scriptArgs.indexOf("--");
+    return dash >= 0 && namesTests(scriptArgs.slice(dash + 1)) ? null : "the full test suite";
+  }
+  if (head === "npx" || head === "pnpm" || head === "yarn") return heavyJob(rest.filter((a) => a !== "--yes" && a !== "-y"), dir, depth + 1);
+  if (head === "vitest") return namesTests(rest[0] === "run" ? rest.slice(1) : rest) ? null : "the full test suite";
+  if (head === "stryker") return "a mutation run";
+  if (head === "tsx" || head === "node") {
+    const file = rest.find((a) => !a.startsWith("-"));
+    if (file && HEAVY_FILES[basename(file)] && /scripts\//.test(file)) return HEAVY_FILES[basename(file)];
+    if (rest.includes("--test") && rest.some((a) => a.includes("**"))) return "the full test suite";
+    return null;
+  }
+  return null;
+}
+
+// Whether vitest arguments name test files or folders to run.
+function namesTests(args) {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (VITEST_VALUE_FLAGS.has(a)) i++;
+    else if (!a.startsWith("-")) return true;
+  }
+  return false;
+}
+
+const inGame = (dir) => dir.split("/").includes("netrunner-game");
+
+// The first heavy job a command line runs outside heavy.sh, or null.
+function heavyIn(cmd, cwd, depth = 0) {
+  let dir = cwd;
+  for (const seg of lex(cmd)) {
+    if ((seg[0] === "cd" || seg[0] === "pushd") && seg[1]) {
+      dir = resolve(dir, seg[1]);
+      continue;
+    }
+    const job = heavyJob(seg, dir, depth);
+    if (job) return job;
+  }
+  return null;
+}
+
+let raw = "";
+process.stdin.on("data", (c) => (raw += c));
+process.stdin.on("end", () => {
+  let input;
+  try { input = JSON.parse(raw); } catch { process.exit(0); }
+  if (input.tool_name !== "Bash") process.exit(0);
+  const job = heavyIn(input.tool_input?.command ?? "", input.cwd ?? process.cwd());
+  if (!job) process.exit(0);
+  const reason =
+    `This runs ${job} directly. Run it through the heavy-job lock, so only one heavy job runs on this machine at once: ` +
+    "`bash .claude/scripts/heavy.sh -- <command>` from the meta worktree's root, or `bash ../.claude/scripts/heavy.sh -- <command>` from an inner repo, " +
+    "with run_in_background: true, or `bash .claude/scripts/watch.sh -- bash .claude/scripts/heavy.sh -- <command>`. " +
+    "For a chain, wrap it whole: `heavy.sh -- bash -c '<chain>'`. heavy.sh waits for a running job and says whose it is. " +
+    "One engine test file or folder (`npm test -- tests/<folder>/<file>.test.ts`) does not need it.";
+  process.stdout.write(JSON.stringify({
+    hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason },
+  }));
+  process.exit(0);
+});
