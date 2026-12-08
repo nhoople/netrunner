@@ -3,6 +3,7 @@
 #
 #   bash .claude/skills/sync/status.sh           # the report (step 1 of /sync)
 #   bash .claude/skills/sync/status.sh --final   # the report, then fail unless level (the last step)
+#   bash .claude/skills/sync/status.sh --pins    # only the pins on origin, as game.engine=v... lines
 #
 # Exits 1 when a release tag in one of the four repos is not reachable from
 # that repo's default branch, unless off-branch-tags.txt lists it with why.
@@ -19,15 +20,37 @@
 # Test: node --test .claude/skills/sync/
 set -u
 final=0
+pins_only=0
 case "${1:-}" in
   --final) final=1 ;;
+  --pins) pins_only=1 ;;
   "") ;;
-  *) echo "usage: status.sh [--final]" >&2; exit 2 ;;
+  *) echo "usage: status.sh [--final | --pins]" >&2; exit 2 ;;
 esac
 here="$(cd "$(dirname "$0")" && pwd)"
 # The main checkout's folder, also from a meta worktree (which holds no inner repos).
 common="$(git -C "$here" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
 if [ -n "$common" ]; then root="$(dirname "$common")"; else root="$(cd "$here/../../.." && pwd)"; fi
+
+# A pin as origin's default branch has it after a fetch, not the working tree:
+# a main checkout behind origin once showed an old game pin. Empty if unread.
+origin_pin() {  # <repo folder> <engine|cards|cr>
+  git -C "$root/$1" show "origin/master:data/$2-pin.json" 2>/dev/null | python3 -I -c 'import json, sys
+try: print(json.load(sys.stdin)["tag"])
+except Exception: pass'
+}
+
+# --pins: the engine's and the game's pins on origin, for slice-check.
+if [ "$pins_only" = 1 ]; then
+  for repo in netrunner-engine netrunner-game; do
+    git -C "$root/$repo" fetch -q origin 2>/dev/null || { echo "status.sh --pins: fetching $repo failed, so its pins may be old" >&2; exit 1; }
+  done
+  for pin in game.engine game.cards game.cr engine.cards engine.cr; do
+    repo=netrunner-${pin%%.*}
+    echo "$pin=$(origin_pin "$repo" "${pin#*.}")"
+  done
+  exit 0
+fi
 
 failures=()  # fail every run
 unlevel=()   # fail with --final
@@ -217,7 +240,7 @@ EOF
 echo "   ${smoke#*$'\t'}"
 [ "${smoke%%$'\t'*}" = due ] && unlevel+=("play-check smoke is due (${smoke#*$'\t'}): node .claude/skills/play-check/play-check.mjs --smoke")
 
-echo "== pin table (README.md on origin/main) against the game's pins"
+echo "== pin table (README.md on origin/main) against the game's pins on origin"
 # A plan slice reports its new pins and the coordinator moves the table in the
 # PR that records the slice done (docs/git-hygiene.md, Releases), so the table
 # may lag a release until that PR merges: a warning, never a failure.
@@ -235,9 +258,7 @@ if [ -z "$table" ]; then
 else
   for key in engine cards cr; do
     want="$(sed -n "s/^$key=//p" <<<"$table")"
-    have="$(python3 -I -c 'import json, sys
-try: print(json.load(open(sys.argv[1]))["tag"])
-except Exception: pass' "$root/netrunner-game/data/$key-pin.json")"
+    have="$(origin_pin netrunner-game "$key")"
     echo "   $key: table $want | game pins ${have:-?}"
     [ -n "$have" ] && [ "$want" != "$have" ] && lag="$lag${lag:+; }$key $want in the table, $have in the game"
   done
@@ -312,7 +333,10 @@ python3 -I - "$root" <<'EOF'
 import json, sys, subprocess
 root = sys.argv[1]
 def tag(path):
-    try: return json.load(open(f"{root}/{path}"))["tag"]
+    # On origin's master (fetched above), not the working tree.
+    repo, _, file = path.partition("/")
+    r = subprocess.run(["git", "-C", f"{root}/{repo}", "show", f"origin/master:{file}"], capture_output=True, text=True)
+    try: return json.loads(r.stdout)["tag"]
     except Exception as e: return f"? ({e.__class__.__name__})"
 def latest(repo):
     # The highest v* tag by version, not `git describe` on master: a release

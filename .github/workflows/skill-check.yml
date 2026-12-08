@@ -2,7 +2,8 @@ name: Skill check
 
 # The meta skills against the real repos: lookup queries against the engine's
 # vendor data at the README pin, every repo path the skills and agents name
-# at the pinned tags, and the sync scripts' tests on throwaway git repos.
+# at the pinned tags, and the tests of the sync scripts and the slice scripts
+# (.claude/scripts: slice-check, watch, heavy, slice-setup) on throwaway git repos.
 # Skill breaks after another repo moved files were found by hand five times
 # (meta #390, #411, #418, #420, #447). See .github/scripts/skill-paths.mjs.
 #
@@ -61,7 +62,7 @@ jobs:
           LOOKUP_ENGINE: ${{ github.workspace }}/netrunner-engine
       - name: Check the paths the skills and agents name
         run: node .github/scripts/skill-paths.mjs
-      - name: Test the path check, the PR body rule, and the sync scripts
-        run: node --test .github/scripts/ .claude/skills/sync/
+      - name: Test the path check, the PR body rule, the sync scripts, and the slice scripts
+        run: node --test .github/scripts/ .claude/skills/sync/ .claude/scripts/
         env:
           LOOKUP_ENGINE: ${{ github.workspace }}/netrunner-engine

@@ -38,7 +38,7 @@ Say what the plans say. If a plan looks out of date (a merged PR whose slice sti
 
 The page is an Artifact made from the Data type. Its address is in `notes.md` (local, not in git) under "Plan status page". Its page is [`page.html`](page.html), stored in the artifact as `files/index.html`. Its eight datasets (`plans`, `slices`, `waiting`, `findings`, `path`, `weeks`, `known`, `leftovers`) all read one uploaded file, `plan-status.json`. The roadmap's questions are rows of `waiting` with `plan: "roadmap"`. Refresh it with the engine checkout level with master too, so `known` is current. The file's `knownProblems` (an engine tag naming a done or missing area) is not drawn: when it is not empty, say so in the refresh line.
 
-From the meta checkout on `main`, after it is level with origin:
+From the meta checkout on `main`, after it is level with origin. A coordinator with a question for Nathaniel that waits for its plan PR refreshes from that PR's branch instead, so he sees the question at once ([coordinate skill](../coordinate/SKILL.md), "Questions and findings between plan PRs"):
 
 1. `node .claude/skills/plan-status/plan-status.mjs --out <scratchpad>/plan-status` writes `plan-status.json`.
 2. Upload it: `Artifact` `publish` with the page's `url`, `asset: true` and that `file_path`. Note the new `/_blob/<id>`.
@@ -47,4 +47,4 @@ From the meta checkout on `main`, after it is level with origin:
 5. Delete the old upload (`Artifact` `delete` with the `url` and the old id as `path`) once no dataset names it.
 6. Read `data/users/me/check` (and `runs`, if it exists) with `ArtifactData`. `passed` means the page drew without errors. `checking` that stays put means nobody has it open, which is fine.
 
-Report the refresh in one line. Never put anything in the page that the public meta repo would not hold: it shows the plans as they are on `main`.
+Report the refresh in one line. Never put anything in the page that the public meta repo would not hold: it shows the plans as they are on `main`, or on a pushed plan PR branch.

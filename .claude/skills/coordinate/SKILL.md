@@ -43,11 +43,10 @@ Setup: you start in this session's meta worktree. For each inner repo you
 write, add a worktree of it here on a claude/* branch, so the main
 checkouts stay on their default branch for other sessions. From this
 worktree's root:
-  git -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/<repo>" \
-    worktree add "$PWD/<repo>" -b claude/<name> origin/master
-This folder may be reused from an earlier slice and still hold its inner
-worktrees. Check first: remove one whose branch is merged; stop and say so
-if one holds unmerged work.
+  bash .claude/scripts/slice-setup.sh <name> <repo>...   (repo: engine, game, cards, cr)
+This folder may be reused from an earlier slice. The script removes a
+leftover inner worktree whose branch is merged, and stops, changing
+nothing, on one that holds unmerged work: then stop and say so.
 
 Done: the claude/* PR is merged with CI green. <If engine src/ changes: the
 maintenance release and the game pin, per docs/git-hygiene.md. Report the
@@ -62,16 +61,16 @@ starts with the merged PR numbers, so the coordinator can read the result
 from GitHub even if the message does not arrive.
 
 Merging: bind each PR with the ccd_pr tools and turn on Auto-fix
-(set_monitor auto_fix), and start a background `gh pr checks <n> --watch`,
-since Auto-fix wakes you only on a failure. Squash-merge once its required
+(set_monitor auto_fix), and start `bash .claude/scripts/watch.sh pr <repo> <n>`
+with run_in_background, since Auto-fix wakes you only on a failure. Squash-merge once its required
 checks pass. Do not turn on auto-merge. Engine master refuses a PR that is behind it, so
 rebase on origin/master first, then re-run tests/cr-citations/cr-cited-text.test.ts and
 tests/cr-citations/cr-subrule-coverage.test.ts: their baselines change when other PRs
 land. In the engine, run scripts/update-ability-fire.ts after the last test
 change, right before pushing. A PR that regenerates a baseline needs a
-"Broken on purpose:" line under Proof. Never re-run an old failed pr-body
-run: it reads the PR body as it was when the run started. Edit the body to
-start a fresh run. Auto-fix may not bind an inner-repo PR from a meta
+"Broken on purpose:" line under Proof. The pr-body check reads the PR body
+when it runs: after fixing the body, re-run the failed run or edit the body
+again. Auto-fix may not bind an inner-repo PR from a meta
 worktree; then the background watcher is your only wake-up. Tag a release
 only after `gh api repos/<owner>/<repo>/pulls/<n>` shows the release PR
 merged, on its merge commit. If the slice changes what a seat can see, run
@@ -79,14 +78,21 @@ seat-view-checker on the engine branch before tagging, and again on the
 game pin.
 
 Waiting: end a turn that promises a next step only when something will
-bring you back to it: a run_in_background job (a test suite, `gh run watch
-<id> --exit-status`, `gh pr checks <n> --watch`) or a subagent. Auto-fix
-wakes you on a failure, not on a pass. Nothing else wakes you, so a turn
-that ends with "I'll do X once Y finishes" and nothing running stalls the
-slice. Name the job or subagent in that turn's message, so the coordinator
-can check it is running. A `sleep N; gh pr checks` loop is not a watcher;
-`gh pr checks <n> --watch` itself can exit early, so confirm it is still
-running before ending a turn on it.
+bring you back to it: `bash .claude/scripts/watch.sh` with
+run_in_background (`pr <repo> <n>` for a PR's checks, `run <repo> <id>`
+for one run, `-- <command>` for a long job), or a subagent. watch.sh exits
+only when what it watches has finished, passed or failed, and its last
+line says which, so it always wakes you. Auto-fix wakes you on a failure,
+not on a pass. Nothing else wakes you, so a turn that ends with "I'll do X
+once Y finishes" and nothing running stalls the slice. Name the job or
+subagent in that turn's message, so the coordinator can check it is
+running.
+
+Heavy jobs: run a full test suite, the full fuzz or full games through
+`bash .claude/scripts/heavy.sh -- <command>` (in the background:
+`watch.sh -- bash .claude/scripts/heavy.sh -- npm test`). Only one heavy
+job runs on this machine at once; heavy.sh waits for the others and says
+whose job it waits on.
 
 Proof: <the proof from the plan's "Tests" for this slice: a played match or
 part of one, a before-and-after screenshot or recording, or a test named for
@@ -101,7 +107,9 @@ PR a "Review" line: the level, what it found, and what you fixed or why not.
 
 Found, not fixed: the PR has this section, listing each finding, where it
 went, and why, per the Findings table in docs/how-we-work.md. Only a
-fix-now finding gets a proposed session.
+fix-now finding gets a proposed session. A row that cites CR 10.2.2a (a
+hidden-information leak) says `fix-now`, or gives seat-view-checker's
+verdict `seat-view-checker: no leak`; slice-check fails any other.
 
 Out of scope: <from the plan's "Out of scope", plus anything belonging to
 other slices that this one is likely to drift into>.
@@ -118,7 +126,7 @@ write, or none>. Do not write those repos.
 
 A slice session ends many turns before it is done, and each one sends the coordinator a note. A note that says "waiting on X" or "I'll do Y next" is not proof the session will carry on: it resumes only when a background job or subagent it started finishes, or when someone messages it.
 
-- On each note that promises a next step, check that something will bring the session back. A claimed watcher ("watching CI") is checked, not trusted: read the session's transcript with `list_events` and find the `run_in_background` command or subagent it started, with no result back yet. `get_session`'s `isRunning` can read false while a background job is still running, so don't treat it as proof either way. If nothing will wake it, message it to continue at once.
+- On each note that promises a next step, check that something will bring the session back. A claimed watcher ("watching CI") is checked, not trusted: read the session's transcript with `list_events` and find the `watch.sh` (or other `run_in_background`) command or subagent it started, with no result back yet. `get_session`'s `isRunning` can read false while a background job is still running, so don't treat it as proof either way. If nothing will wake it, message it to continue at once.
 - When a session goes quiet (no note for longer than its step should take), read its transcript with `list_events` and its PRs on GitHub before asking it anything. A slice's final report has failed to arrive before; its PR body still holds the result.
 - On a status question, compare each slice's PRs with the time since its last step (for example, an engine release with no game PR half an hour later). Don't explain a gap with the session's last claim.
 
@@ -126,25 +134,33 @@ A slice session ends many turns before it is done, and each one sends the coordi
 
 Its report is a claim, not proof. Check each thing it claims before accepting it, and before telling Nathaniel the slice is done:
 
-- Each PR it names is in the state it says, and its required checks passed (`gh pr view <n> --json state,statusCheckRollup`). Each CI run it cites concluded as it says (`gh run view <id>`). A watcher it says is running shows in `list_events` as a background command with no result yet.
+- Run `node .claude/scripts/slice-check.mjs <repo>#<n>... [--tag <repo>=<tag>]` on every PR it names, and every tag it released (`--slice <id>` reads them from the plan's row once it is recorded). It reads GitHub, not the local checkouts, and prints PASS or FAIL per item: each PR merged with its required checks passed; its body passing its repo's `pr-body` workflow as the body reads today (Proof, Broken on purpose, Review, Found, not fixed); every "Found, not fixed" row that cites CR 10.2.2a marked fix-now or judged not to leak by seat-view-checker; each release tag on the default branch and containing every PR of its repo (an engine `src/` change with no tag fails); and the game's and the engine's pins on origin containing the tags. Any FAIL goes back to the session.
+- Each CI run it cites concluded as it says (`gh run view <id>`). A watcher it says is running shows in `list_events` as a background command with no result yet.
 - What it found and any ready fix is in a PR body or on a pushed branch, not only in its notes. A fix that exists only locally goes back to the session to push.
-- The PR names the proof the brief asked for.
-- If the brief asked for a code review, the PR has its "Review" line, and nothing it confirmed is left unfixed without a reason.
-- The PR has a "Found, not fixed" section, and each filed finding is where the PR says. Read every row in it that cites CR 10.2.2a: each is a possible leak, fixed now or judged not to leak, never filed as an ordinary finding.
+- The PR's Proof is the proof the brief asked for (slice-check sees only that it is filled).
+- If the brief asked for a code review, the "Review" line says what it found, and nothing it confirmed is left unfixed without a reason.
+- Each filed finding in "Found, not fixed" is where the PR says.
 - An area's last slice cleared its known failures, deleted its `OPEN_AREAS` row in the engine's `tests/known-failures/areas.ts`, and gave every row of the area a verdict.
-- If engine `src/` changed, the release tag is on master, contains every fix the slice names (`git merge-base --is-ancestor <fix> <tag>`), and the game pins it (`bash .claude/skills/sync/status.sh` prints both, and warns while the README pin table lags the game's pins).
 - The plan records it, in one meta PR that also moves the README pin table to the tags the slice reported, when it released: the slice's row says `done` and names its PRs; each filed finding is a row in the plan's Findings table marked `open`, and each it fixed is marked `fixed`; "Where it stands" is rewritten; any question for Nathaniel is a bullet under "Waiting on you" with a recommended answer. `node .claude/skills/plan-status/plan-status.mjs --check` passes.
 - Every open finding has an owner (`docs/how-we-work.md`, Findings), in that same PR. Recording a slice `done` leaves the open rows of its area, or of its last part, with no owner, and a new row may name none: move each to an existing slice that will fix it, with a "(moved from …)" note, or add a new slice and ask for it under "Waiting on you" with a recommended answer. When about 5 open Tooling rows have no slice, propose a tooling slice for the next area boundary, as TL-leftovers was before area 14. The `--check` above fails on a row with no owner.
 
 Then give Nathaniel the proof to accept or reject, and put any fix-now finding to him. A gap in the list above goes back to the same session.
 
+## Questions and findings between plan PRs
+
+A question or finding that comes up while a slice runs does not get a meta PR of its own. It rides with the next plan PR: the one that records a slice or starts the next. It still reaches Nathaniel at once:
+
+1. Write it into the plan on the coordinator's plan branch (a `Waiting on you` bullet with a recommended answer, or a Findings row), and push the branch. Open its PR now if none is open, but do not merge it for this alone.
+2. Send a phone notification (`PushNotification`): the question in one line and the recommended answer.
+3. Refresh the status page from that branch's worktree (`plan-status` skill, "Refresh the page"), so the page shows it before the PR merges.
+
+If the page cannot be refreshed, merge the plan PR now rather than leave the question only in a notification.
+
 ## Lessons
 
 Mistakes that cost a round trip once. A lesson goes here the first time. The second time it happens, it becomes a check (Sustain in `docs/how-we-work.md`) and its line moves from here to the "Became checks" table there: the mistake, the check that stops it, the PR. Lessons a slice needs are in the brief template above.
 
-- A slice's watcher may be a `sleep` loop or a `gh pr checks --watch` that exited. On a "waiting on CI" note, find the live process and its parent before trusting it.
-- `status.sh` reads the local game checkout for pins. When the game is behind, read `data/engine-pin.json` on origin with `gh api`.
-- Archiving a session with live background work is refused. Retry later. Archiving can also leave inner-repo worktrees in the meta worktree folder, which the next slice may reuse.
+- Archiving a session with live background work is refused. Retry later.
 - A slice files new rows under its own area even when that area closes with it. Give each the owner it should have.
 - During a GitHub Actions outage, PR events can be lost. Once Actions recovers, re-trigger a PR with no checks (an empty commit, or close and reopen).
 - `pull_request_target` runs on public repos need a repo Actions policy naming `pr-body.yml` and the allowed actors. A new `pr-body` in the cards or CR data repo needs one too.

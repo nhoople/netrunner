@@ -26,7 +26,8 @@ import { fileURLToPath } from "node:url";
 
 /**
  * The check tools: the workflows and the scripts they run, the session
- * hooks, and the skills' code (not their SKILL.md text). A string ending in
+ * hooks, the coordinator's slice scripts (.claude/scripts), and the skills'
+ * code (not their SKILL.md text). A string ending in
  * `/` covers its folder, another string is one file, and a RegExp matches
  * the path.
  */
@@ -34,6 +35,7 @@ export const CHECK_TOOLS = [
   ".github/workflows/",
   ".github/scripts/",
   ".claude/hooks/",
+  ".claude/scripts/",
   /^\.claude\/skills\/.+\.(?:mjs|js|sh|py)$/,
 ];
 
