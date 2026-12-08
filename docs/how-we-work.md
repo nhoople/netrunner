@@ -117,6 +117,8 @@ A rule written in [`CLAUDE.md`](../CLAUDE.md) works only if the agent reads it a
 
 When a check replaces a rule in `CLAUDE.md`, delete the rule. `CLAUDE.md` should get shorter over time.
 
+A mistake seen once is written down where the next session will read it: a coordinator lesson in the Lessons section of the [coordinate skill](../.claude/skills/coordinate/SKILL.md), which every brief draws on, never only in a session's private notes. When it happens again, it becomes a check and its line is deleted.
+
 A new or changed check must show it can fail. The PR that adds or changes a test, hook, lint, workflow, baseline tool or skill script breaks what it guards on purpose, shows the check failing, and says so in a "Broken on purpose" line under Proof. A check that has never failed may be looking at the wrong thing (decided 2026-12-02). Each repo's PR template asks for the line. The meta `PR body` check and the engine's `pr-body` check fail a PR that changes a check tool without it. They run the base branch's copy of the workflow and the rule, so a PR cannot loosen either by editing it; the list of check tools is in the engine's and the meta repo's `check-broken-on-purpose.mjs`.
 
 ## Monthly health check

@@ -45,6 +45,9 @@ checkouts stay on their default branch for other sessions. From this
 worktree's root:
   git -C "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/<repo>" \
     worktree add "$PWD/<repo>" -b claude/<name> origin/master
+This folder may be reused from an earlier slice and still hold its inner
+worktrees. Check first: remove one whose branch is merged; stop and say so
+if one holds unmerged work.
 
 Done: the claude/* PR is merged with CI green. <If engine src/ changes: the
 maintenance release and the game pin, per docs/git-hygiene.md. Report the
@@ -64,7 +67,16 @@ since Auto-fix wakes you only on a failure. Squash-merge once its required
 checks pass. Do not turn on auto-merge. Engine master refuses a PR that is behind it, so
 rebase on origin/master first, then re-run tests/cr-citations/cr-cited-text.test.ts and
 tests/cr-citations/cr-subrule-coverage.test.ts: their baselines change when other PRs
-land.
+land. In the engine, run scripts/update-ability-fire.ts after the last test
+change, right before pushing. A PR that regenerates a baseline needs a
+"Broken on purpose:" line under Proof. Never re-run an old failed pr-body
+run: it reads the PR body as it was when the run started. Edit the body to
+start a fresh run. Auto-fix may not bind an inner-repo PR from a meta
+worktree; then the background watcher is your only wake-up. Tag a release
+only after `gh api repos/<owner>/<repo>/pulls/<n>` shows the release PR
+merged, on its merge commit. If the slice changes what a seat can see, run
+seat-view-checker on the engine branch before tagging, and again on the
+game pin.
 
 Waiting: end a turn that promises a next step only when something will
 bring you back to it: a run_in_background job (a test suite, `gh run watch
@@ -72,7 +84,9 @@ bring you back to it: a run_in_background job (a test suite, `gh run watch
 wakes you on a failure, not on a pass. Nothing else wakes you, so a turn
 that ends with "I'll do X once Y finishes" and nothing running stalls the
 slice. Name the job or subagent in that turn's message, so the coordinator
-can check it is running.
+can check it is running. A `sleep N; gh pr checks` loop is not a watcher;
+`gh pr checks <n> --watch` itself can exit early, so confirm it is still
+running before ending a turn on it.
 
 Proof: <the proof from the plan's "Tests" for this slice: a played match or
 part of one, a before-and-after screenshot or recording, or a test named for
@@ -116,12 +130,28 @@ Its report is a claim, not proof. Check each thing it claims before accepting it
 - What it found and any ready fix is in a PR body or on a pushed branch, not only in its notes. A fix that exists only locally goes back to the session to push.
 - The PR names the proof the brief asked for.
 - If the brief asked for a code review, the PR has its "Review" line, and nothing it confirmed is left unfixed without a reason.
-- The PR has a "Found, not fixed" section, and each filed finding is where the PR says.
-- If engine `src/` changed, the release tag is on master and the game pins it (`bash .claude/skills/sync/status.sh` prints both, and warns while the README pin table lags the game's pins).
+- The PR has a "Found, not fixed" section, and each filed finding is where the PR says. Read every row in it that cites CR 10.2.2a: each is a possible leak, fixed now or judged not to leak, never filed as an ordinary finding.
+- An area's last slice cleared its known failures, deleted its `OPEN_AREAS` row in the engine's `tests/known-failures/areas.ts`, and gave every row of the area a verdict.
+- If engine `src/` changed, the release tag is on master, contains every fix the slice names (`git merge-base --is-ancestor <fix> <tag>`), and the game pins it (`bash .claude/skills/sync/status.sh` prints both, and warns while the README pin table lags the game's pins).
 - The plan records it, in one meta PR that also moves the README pin table to the tags the slice reported, when it released: the slice's row says `done` and names its PRs; each filed finding is a row in the plan's Findings table marked `open`, and each it fixed is marked `fixed`; "Where it stands" is rewritten; any question for Nathaniel is a bullet under "Waiting on you" with a recommended answer. `node .claude/skills/plan-status/plan-status.mjs --check` passes.
 - Every open finding has an owner (`docs/how-we-work.md`, Findings), in that same PR. Recording a slice `done` leaves the open rows of its area, or of its last part, with no owner, and a new row may name none: move each to an existing slice that will fix it, with a "(moved from …)" note, or add a new slice and ask for it under "Waiting on you" with a recommended answer. When about 5 open Tooling rows have no slice, propose a tooling slice for the next area boundary, as TL-leftovers was before area 14. The `--check` above fails on a row with no owner.
 
 Then give Nathaniel the proof to accept or reject, and put any fix-now finding to him. A gap in the list above goes back to the same session.
+
+## Lessons
+
+Mistakes that cost a round trip once. A lesson goes here the first time. The second time it happens, it becomes a check (Sustain in `docs/how-we-work.md`) and its line here is deleted. Lessons a slice needs are in the brief template above.
+
+- A slice's watcher may be a `sleep` loop or a `gh pr checks --watch` that exited. On a "waiting on CI" note, find the live process and its parent before trusting it.
+- `status.sh` reads the local game checkout for pins. When the game is behind, read `data/engine-pin.json` on origin with `gh api`.
+- Archiving a session with live background work is refused. Retry later. Archiving can also leave inner-repo worktrees in the meta worktree folder, which the next slice may reuse.
+- A slice files new rows under its own area even when that area closes with it. Give each the owner it should have.
+- During a GitHub Actions outage, PR events can be lost. Once Actions recovers, re-trigger a PR with no checks (an empty commit, or close and reopen).
+- `pull_request_target` runs on public repos need a repo Actions policy naming `pr-body.yml` and the allowed actors. A new `pr-body` in the cards or CR data repo needs one too.
+- A Dependabot PR never gets a `pr-body` run on its own. To merge one Nathaniel approved, edit its body so a person's edit starts the run.
+- `plan-status --check | tail -1 && git commit` commits even when the check fails. Check the exit code of the check itself.
+- "Accept recommendation" may mean the Waiting-on-you item rather than the start question. When both are open, ask which.
+- Before a hand-played check, build the game's engine and client: `npm start` serves the last build.
 
 ## Messages to an old session
 
