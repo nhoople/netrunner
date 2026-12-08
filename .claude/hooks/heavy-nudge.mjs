@@ -36,6 +36,8 @@ const HEAVY_FILES = {
 };
 // Vitest flags that take a value as the next word, so that word is not a
 // test file filter.
+// npm flags that take a value as the next word.
+const NPM_VALUE_FLAGS = new Set(["--loglevel", "--workspace", "-w", "--userconfig", "--cache"]);
 const VITEST_VALUE_FLAGS = new Set([
   "-c", "--config", "-r", "--root", "--dir", "-t", "--testNamePattern", "--reporter",
   "--outputFile", "--project", "--shard", "--pool", "--maxWorkers", "--minWorkers", "--environment",
@@ -126,6 +128,7 @@ function heavyJob(words, dir, depth) {
     const args = [];
     for (let i = 0; i < rest.length; i++) {
       if ((rest[i] === "--prefix" || rest[i] === "-C") && rest[i + 1]) d = resolve(d, rest[++i]);
+      else if (NPM_VALUE_FLAGS.has(rest[i])) i++;
       else args.push(rest[i]);
     }
     const sub = args.find((a) => !a.startsWith("-"));
@@ -144,16 +147,18 @@ function heavyJob(words, dir, depth) {
     if (script.startsWith("mutate:")) return "a mutation run";
     if (script !== "test") return null;
     if (inGame(d)) return "the game's full test suite (its npm test runs every test file, even when given one)";
-    const dash = scriptArgs.indexOf("--");
-    return dash >= 0 && namesTests(scriptArgs.slice(dash + 1)) ? null : "the full test suite";
+    // npm passes words after the script name to it, with or without `--`.
+    return namesTests(scriptArgs.filter((a) => a !== "--")) ? null : "the full test suite";
   }
   if (head === "npx" || head === "pnpm" || head === "yarn") return heavyJob(rest.filter((a) => a !== "--yes" && a !== "-y"), dir, depth + 1);
-  if (head === "vitest") return namesTests(rest[0] === "run" ? rest.slice(1) : rest) ? null : "the full test suite";
-  if (head === "stryker") return "a mutation run";
-  if (head === "tsx" || head === "node") {
+  const tool = basename(head);
+  if (tool === "vitest") return namesTests(rest[0] === "run" ? rest.slice(1) : rest) ? null : "the full test suite";
+  if (tool === "stryker") return "a mutation run";
+  if (tool === "tsx" || tool === "node") {
     const file = rest.find((a) => !a.startsWith("-"));
-    if (file && HEAVY_FILES[basename(file)] && /scripts\//.test(file)) return HEAVY_FILES[basename(file)];
-    if (rest.includes("--test") && rest.some((a) => a.includes("**"))) return "the full test suite";
+    if (file && HEAVY_FILES[basename(file)]) return HEAVY_FILES[basename(file)];
+    // The game's npm test script; the meta repo's `node --test` runs are light.
+    if (tool === "tsx" && rest.includes("--test") && rest.some((a) => a.includes("**"))) return "the full test suite";
     return null;
   }
   return null;

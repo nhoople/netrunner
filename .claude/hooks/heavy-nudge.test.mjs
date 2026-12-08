@@ -34,6 +34,8 @@ test("a full suite run directly is refused and pointed at heavy.sh", () => {
     "npx vitest run > /tmp/suite.log",
     "time npm test",
     "timeout 900 npm test",
+    "npm --loglevel warn test",
+    "./node_modules/.bin/vitest run",
   ]) {
     assert.match(run(cmd) ?? "", /runs the full test suite directly.*heavy\.sh -- <command>.*run_in_background/, cmd);
   }
@@ -60,6 +62,7 @@ test("the fuzz, playouts, full games, jnet, browser tests and mutation runs are 
     "npx tsx scripts/visibility-fuzz.ts --seeds 10": /visibility fuzz/,
     "npm run playouts:full -- --seeds 1800": /full-game run/,
     "tsx scripts/full-games.ts": /full-game run/,
+    "cd scripts && npx tsx full-games.ts": /full-game run/,
     "npm run playouts:nightly -- --formats startup_meta": /200-seed playouts/,
     "npm run playouts -- --seeds 2 --write": /seeded playouts/,
     "npm run test:jnet": /jnet suite/,
@@ -78,6 +81,8 @@ test("passes a heavy job that goes through heavy.sh, one engine test file or fol
     "bash ../.claude/scripts/heavy.sh -- bash -c 'npm run lint && npm test'",
     "npm test -- tests/state/rez/rez.test.ts",
     "npm test -- tests/helpers/",
+    "npm test tests/state/rez/rez.test.ts",
+    "npm run test tests/api/",
     "npm test -- tests/state/rez/rez.test.ts 2>&1 | tail -5",
     "npx vitest run tests/effects/kind-coverage.test.ts",
     "npx vitest run --config vitest.config.ts tests/api/",
@@ -85,6 +90,7 @@ test("passes a heavy job that goes through heavy.sh, one engine test file or fol
     "npm run typecheck:tests",
     "npm install",
     "node --test .claude/hooks/",
+    'node --test ".claude/**/*.test.mjs"',
     "npx tsx --test tests/match/match.test.ts",
     "git commit -m 'npm test passes'",
     "echo npm test",

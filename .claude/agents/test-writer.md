@@ -23,7 +23,7 @@ Each Bash call starts fresh, so begin each one with `cd` to the engine worktree 
 - Where the test goes: `tests/README.md`. Put the file in the folder it names for the area under test.
 - How to set up and drive a game, and nothing more:
   - `tests/helpers/setup.ts` (`putCard`, `setZone`, `newRemote`, `playToRunnerAction`, `startRunAt`, `playRunToEnd`, `accessFromHq`), `tests/helpers/events.ts` (`eventsOf`, `pendingFrom`), `tests/helpers/seatView.ts` (`engineIdView`);
-  - `tests/rulings/rulings-helpers.ts` for `must`, `drive`, `settle`, `pick`, `toCorpTurn` and `toRunnerTurn`;
+  - `tests/rulings/rulings-helpers.ts` for `must`, `drive`, `settle`, `pick`, `toCorpTurn` and `toRunnerTurn`. The last two set the turn (`activeSide`, `timingKey`, clicks) themselves before taking a real action; they are the one allowed exception to rule 1 below until a helper that plays the whole turn by legal moves exists. Do not use `fresh`, `put`, `corpTurn` or `runnerTurn` from that file: they write state by hand;
   - `tests/effects/kind-coverage.ts` for `snapshot` and `expectStateDelta`;
   - the public API in `src/index.ts` and `src/api/library.ts` (`createInitialState`, `createGame`, `applyAction`, `legalActions`, `getPublicView`), and the state and action types in `src/state/types/`, for field and action names.
 - Do not read the engine code that carries out the behavior under test (the card's procedure, the action's handler, the legality check). The expected outcome comes from the CR and the printed text, not from what the code does. If you need a field name, read the type, not the procedure. An existing test of the same behavior is a model only for setup; never copy its expected values.
