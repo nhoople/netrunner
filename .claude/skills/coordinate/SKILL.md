@@ -140,7 +140,7 @@ Then give Nathaniel the proof to accept or reject, and put any fix-now finding t
 
 ## Lessons
 
-Mistakes that cost a round trip once. A lesson goes here the first time. The second time it happens, it becomes a check (Sustain in `docs/how-we-work.md`) and its line here is deleted. Lessons a slice needs are in the brief template above.
+Mistakes that cost a round trip once. A lesson goes here the first time. The second time it happens, it becomes a check (Sustain in `docs/how-we-work.md`) and its line moves from here to the "Became checks" table there: the mistake, the check that stops it, the PR. Lessons a slice needs are in the brief template above.
 
 - A slice's watcher may be a `sleep` loop or a `gh pr checks --watch` that exited. On a "waiting on CI" note, find the live process and its parent before trusting it.
 - `status.sh` reads the local game checkout for pins. When the game is behind, read `data/engine-pin.json` on origin with `gh api`.
