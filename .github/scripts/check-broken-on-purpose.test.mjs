@@ -107,6 +107,16 @@ test("the PR body workflow runs the rule from the base branch, so a PR cannot lo
   assert.doesNotMatch(readFileSync(script, "utf8"), /^import .* from "\.{1,2}\//m);
 });
 
+test("the PR body workflow reads today's body from the API, so a re-run after a body fix checks the fixed body", () => {
+  // The event holds the body as it was when the run started; a re-run of an
+  // old failed run checked that old text (TL-slice-check).
+  const workflow = readFileSync(join(meta, ".github/workflows/pr-body.yml"), "utf8");
+  assert.match(workflow, /gh api "repos\/\$GITHUB_REPOSITORY\/pulls\/\$PR" --jq '\.body \/\/ ""' > "\$RUNNER_TEMP\/body-raw\.md"/);
+  assert.match(workflow, /< "\$RUNNER_TEMP\/body-raw\.md"/);
+  assert.match(workflow, /BODY="\$\(cat "\$RUNNER_TEMP\/body-raw\.md"\)" node base\//);
+  assert.doesNotMatch(workflow, /github\.event\.pull_request\.body/);
+});
+
 test("the PR body workflow runs from the base branch's copy of itself and checks out no PR code, so a PR cannot skip it by editing it", () => {
   const workflow = readFileSync(join(meta, ".github/workflows/pr-body.yml"), "utf8");
   // pull_request_target runs the base branch's copy of this file.
@@ -131,7 +141,9 @@ function headingCheck(files, text) {
   const dir = mkdtempSync(join(tmpdir(), "pr-body-headings-"));
   try {
     writeFileSync(join(dir, "changed-files.txt"), `${files.join("\n")}\n`);
-    const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", bash], { encoding: "utf8", env: { ...process.env, BODY: text, RUNNER_TEMP: dir } });
+    // The step before it saves the PR's body, read from the API, here.
+    writeFileSync(join(dir, "body-raw.md"), `${text}\n`);
+    const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", bash], { encoding: "utf8", env: { ...process.env, RUNNER_TEMP: dir } });
     return { code: r.status, out: `${r.stdout}${r.stderr}` };
   } finally {
     rmSync(dir, { recursive: true, force: true });

@@ -136,6 +136,21 @@ test("status.sh --final passes on a level workspace", () =>
     assert.match(r.out, /ran on engine v1\.0\.0, cards v1\.0\.0, cr v26\.03: ended budget/);
   }));
 
+test("status.sh reads the pins from origin, not a main checkout that is behind it", () =>
+  inWorkspace((ws) => {
+    // origin's game pins engine v1.0.1; the local game checkout is a commit behind.
+    const game = join(ws.root, "netrunner-game");
+    commit(game, { "data/engine-pin.json": pinJson("v1.0.1") });
+    git(game, "push", "-q", "origin", "master");
+    git(game, "reset", "-q", "--hard", "HEAD~1");
+    const pins = status(ws, ["--pins"]);
+    assert.equal(pins.code, 0, pins.out);
+    assert.equal(pins.out, "game.engine=v1.0.1\ngame.cards=v1.0.0\ngame.cr=v26.03\nengine.cards=v1.0.0\nengine.cr=v26.03\n");
+    const r = status(ws);
+    assert.match(r.out, /game pins engine v1\.0\.1/);
+    assert.match(r.out, /engine: table v1\.0\.0 \| game pins v1\.0\.1/);
+  }));
+
 test("status.sh warns, without failing, while the README pin table lags a release the game already pins", () =>
   inWorkspace((ws) => {
     let r = status(ws, ["--final"]);
