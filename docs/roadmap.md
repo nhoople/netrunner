@@ -56,6 +56,8 @@ Each waits until version 1 ships and players show a need for it:
 - A second board layout.
 - A project Discord server or channel for players.
 
+Not tied to version 1: when Nathaniel starts his next project, build a starter template repo from the rows of the "Became checks" table (Sustain in [`how-we-work.md`](how-we-work.md)) marked Reusable. Not before, so there is no second copy to keep up to date.
+
 ## Design principles
 
 - **Cards are pure data.** Card text becomes structured payloads (stats, subtypes, abilities as Effect IR). Host code does not special-case individual cards once the IR covers them.
@@ -153,6 +155,7 @@ Phase 8: the queue plus a rating, in Core Sets, Startup, Standard, and Eternal. 
 | 2026-11-27 | The report button ships with play against friends | The first problems turn up in friends' matches |
 | 2026-11-27 | The roadmap is the one overall plan; the detail of finished phases moved to `history.md` | It reads in a minute |
 | 2026-12-02 | Playouts with real decklists: Standard and Startup tournament top-cut lists (about 10 Corp and 10 Runner each, via Always Be Running and NetrunnerDB), stored as card ids and counts with each list's NetrunnerDB link, refreshed when a cards release changes the pool or ban list, run weekly and in each area's playout check, plus NSG's 28 published sample decklists as a third format. Built as slice TL-meta-decks in the [CR audit plan](plans/cr-audit-standardization-program.md), before area 14 | Real decks reach the card combinations players meet first, and lean on runs and breakers (area 14). No licence for NetrunnerDB decklists was found, so the repo keeps only card ids, counts and a link |
+| 2026-12-07 | A starter template repo for later projects is built from the Reusable rows of the "Became checks" table when the next project starts, not now | Nathaniel ("sure", side chat, relayed). Building it before then would mean keeping a second copy in step |
 
 ## Not yet decided
 
