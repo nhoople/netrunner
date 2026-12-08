@@ -92,7 +92,18 @@ Heavy jobs: run a full test suite, the full fuzz or full games through
 `bash .claude/scripts/heavy.sh -- <command>` (in the background:
 `watch.sh -- bash .claude/scripts/heavy.sh -- npm test`). Only one heavy
 job runs on this machine at once; heavy.sh waits for the others and says
-whose job it waits on.
+whose job it waits on. The heavy-nudge hook refuses a heavy job run
+directly.
+
+Tests first: <for a change to engine rules behavior (engine src/): "Once the
+bug is found and before the fix, run the test-writer agent
+(.claude/agents/test-writer.md). Give it only the CR rule numbers, the card's
+printed text and a plain description of what the rules require, never the
+diff or the code at fault. Its test must fail on engine master; the fix makes
+it pass. Show both in the PR, with the commands. /code-review still runs
+after." "none" for docs, plan, or card-data-only slices. The rule goes by
+the change: a card-data slice that also changes engine src/ runs it
+(Nathaniel, 2026-12-08)>.
 
 Proof: <the proof from the plan's "Tests" for this slice: a played match or
 part of one, a before-and-after screenshot or recording, or a test named for
