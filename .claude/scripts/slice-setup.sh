@@ -77,12 +77,12 @@ for repo in "${REPOS[@]}"; do
   git -C "$root/$repo" rev-parse --git-dir >/dev/null 2>&1 || { stops+=("$repo: $path exists, but there is no main $repo checkout at $root/$repo to own it"); continue; }
   git -C "$root/$repo" fetch -q origin 2>/dev/null || { stops+=("$repo: fetching origin failed, so it cannot tell whether $path is merged"); continue; }
   base="$(base_of "$repo")"; base="${base:-master}"
-  entry="$(git -C "$root/$repo" worktree list --porcelain | awk -v p="$(cd "$path" && pwd -P)" '
-    /^worktree / { cur = substr($0, 10); tip = ""; br = "detached" }
-    /^HEAD / { tip = substr($0, 6) }
-    /^branch refs\/heads\// { br = substr($0, 19) }
-    /^$/ { if (cur == p) { print tip "\t" br; exit } }
-    END { if (cur == p) print tip "\t" br }' | head -1)"
+  # A worktree of the main checkout: its own top folder, sharing that checkout's git dir.
+  entry=""
+  if [ "$(git -C "$path" rev-parse --show-toplevel 2>/dev/null)" -ef "$path" ] &&
+    [ "$(git -C "$path" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" -ef "$(git -C "$root/$repo" rev-parse --path-format=absolute --git-common-dir)" ]; then
+    entry="$(git -C "$path" rev-parse HEAD)"$'\t'"$(git -C "$path" symbolic-ref -q --short HEAD || echo detached)"
+  fi
   if [ -z "$entry" ]; then
     if [ -z "$(ls -A "$path")" ]; then rmdir "$path"; echo "removed the empty folder $repo"; continue; fi
     stops+=("$repo: $path is a folder but not a worktree of $root/$repo; look at what it holds before removing it")

@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +35,8 @@ test("runs a second heavy job only after the first ends, and says what it waits 
     const env = { HEAVY_LOCK_DIR: dir, NETRUNNER_HEAVY_JOBS: "1" };
     const log = join(dir, "log");
     const first = run(job(log, "a"), env);
-    await new Promise((r) => setTimeout(r, 300));
+    // Start b only once a holds the slot (heavy.sh writes slot-0.info then).
+    while (!existsSync(join(dir, "slot-0.info"))) await new Promise((r) => setTimeout(r, 20));
     const second = await run(job(log, "b"), env);
     await first;
     const span = spans(log);

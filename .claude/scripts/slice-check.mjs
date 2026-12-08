@@ -54,7 +54,7 @@ const ALIASES = { netrunner: "meta", "netrunner-engine": "engine", "netrunner-ga
 
 /** A fix-now mark, or a seat-view-checker verdict that nothing leaks. */
 export const LEAK_VERDICT = [
-  /(?<!\bnot\s)(?<!\bno\s)\bfix[- ]now\b/i,
+  /(?<!\b(?:not|no|never)\s+(?:\w+\s+){0,2})\bfix[- ]now\b/i,
   /seat-view-checker\b[^|\n]*?\b(?:no leak|nothing leaks|does not leak|doesn't leak|not a leak|leaks nothing)\b/i,
 ];
 
@@ -76,7 +76,7 @@ export function parsePrCell(cell) {
   const prs = [];
   const tags = {};
   let repo = null;
-  for (const m of cell.matchAll(/\b(meta|netrunner-engine|netrunner-game|netrunner-cards-data|netrunner|engine|game|cards|cr)\b|#(\d+)|`(v[\w.-]+)`/gi)) {
+  for (const m of cell.matchAll(/\b(meta|netrunner-engine|netrunner-game|netrunner-cards-data|netrunner|engine|game|cards|cr(?=\s*#))\b|#(\d+)|`(v[\w.-]+)`/gi)) {
     if (m[1]) repo = REPOS[m[1].toLowerCase()] ? m[1].toLowerCase() : ALIASES[m[1].toLowerCase()];
     else if (m[2]) {
       if (!repo) throw new Error(`the PR cell names #${m[2]} before any repo: ${cell}`);
@@ -246,7 +246,7 @@ function contains(repo, b, a) {
 }
 
 function readPr({ repo, number }) {
-  const pr = gh(["pr", "view", String(number), "-R", `${OWNER}/${REPOS[repo].name}`, "--json", "state,mergeCommit,headRefOid,baseRefName,body,statusCheckRollup"]);
+  const pr = gh(["pr", "view", String(number), "-R", `${OWNER}/${REPOS[repo].name}`, "--json", "state,mergeCommit,headRefOid,baseRefName,body,statusCheckRollup,author"]);
   const files = gh(["api", `${repoPath(repo)}/pulls/${number}/files`, "--paginate", "--jq", ".[].filename"], { json: false }).split("\n").filter(Boolean);
   return { ...pr, files };
 }
@@ -265,7 +265,9 @@ export function prStateItem(pr, required) {
   const outcome = (name) => {
     const hits = rollup.filter((c) => (c.name ?? c.context) === name);
     if (!hits.length) return "missing";
-    const c = hits.at(-1);
+    // A check that ran more than once (pr-body after each body edit): the latest run.
+    const when = (c) => c.completedAt || c.startedAt || "";
+    const c = hits.reduce((a, b) => (when(b) >= when(a) ? b : a));
     return (c.conclusion ?? c.state ?? c.status ?? "").toUpperCase();
   };
   const bad = required.map((n) => [n, outcome(n)]).filter(([, o]) => !["SUCCESS", "NEUTRAL", "SKIPPED"].includes(o));
@@ -382,7 +384,8 @@ function main() {
       read.set(name(ref), pr);
       const [stateOk, stateText] = prStateItem(pr, requiredChecks(ref.repo, pr.baseRefName));
       item(stateOk, `${name(ref)} state`, stateText);
-      const [bodyOk, bodyText] = runPrBodyWorkflow(ref, pr);
+      // The workflow's job skips a Bot's PR (Dependabot), so CI never checks its body.
+      const [bodyOk, bodyText] = pr.author?.is_bot ? [true, "a Bot's PR: its repo's pr-body workflow skips it"] : runPrBodyWorkflow(ref, pr);
       item(bodyOk, `${name(ref)} body`, bodyText);
       const leaks = unjudgedLeaks(pr.body);
       item(!leaks.length, `${name(ref)} 10.2.2a rows`, leaks.length

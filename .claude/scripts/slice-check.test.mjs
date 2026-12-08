@@ -47,6 +47,8 @@ test("reads a plan's PR cell as PRs and the tag each repo released", () => {
     tags: { cards: "v1.148.6", engine: "v1.148.36" },
   });
   assert.throws(() => parsePrCell("#12, engine #13"), /before any repo/);
+  // CR before a rule number is a citation, not the CR data repo.
+  assert.deepEqual(parsePrCell("engine #1 (CR 8.1 fix), #2").prs, [{ repo: "engine", number: 1 }, { repo: "engine", number: 2 }]);
   assert.deepEqual(parsePrRef("netrunner-game#400"), { repo: "game", number: 400 });
   assert.throws(() => parsePrRef("400"), /not a PR/);
 });
@@ -64,6 +66,7 @@ test("fails a Found, not fixed row that cites CR 10.2.2a with no fix-now mark or
     "| The spectator sees the card's title | CR 10.2.2a | **Fix-now**, proposed session FX-title |",
     "- Street Peddler (CR 10.2.2a): seat-view-checker: no leak, the count is public",
     "| This is not fix-now: the Runner sees a count | CR 10.2.2a | area 4 |",
+    "| This is not a fix-now, filed (CR 10.2.2a) | area 4 |",
     "| A rule with no leak claim | CR 1.2.1 | area 9 |",
   ].join("\n");
   const leaks = unjudgedLeaks(body({ found: rows }));
@@ -71,6 +74,7 @@ test("fails a Found, not fixed row that cites CR 10.2.2a with no fix-now mark or
     "Muse shows the stack's count to the Corp",
     "- Kabonesa Wu reveals the count",
     "This is not fix-now: the Runner sees a count",
+    "This is not a fix-now, filed",
   ]);
   assert.deepEqual(unjudgedLeaks(body({ found: "none" })), []);
   // A list item's indented second line belongs to the item.
@@ -99,6 +103,12 @@ test("a PR passes only when merged with every required check passed", () => {
   assert.equal(ok, false);
   assert.match(text, /test failure/);
   assert.match(prStateItem(pr("MERGED", "SUCCESS"), ["jnet"])[1], /jnet missing/);
+  // pr-body ran twice: the later run counts, wherever the rollup lists it.
+  const rerun = { state: "MERGED", statusCheckRollup: [
+    { name: "pr-body", conclusion: "SUCCESS", completedAt: "2026-12-07T10:05:00Z" },
+    { name: "pr-body", conclusion: "FAILURE", completedAt: "2026-12-07T10:00:00Z" },
+  ] };
+  assert.equal(prStateItem(rerun, ["pr-body"])[0], true);
 });
 
 // runPrBodyWorkflow on the meta workflow in this checkout, with a fake gh
