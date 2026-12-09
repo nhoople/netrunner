@@ -119,6 +119,8 @@ A rule written in [`CLAUDE.md`](../CLAUDE.md) works only if the agent reads it a
 
 When a check replaces a rule in `CLAUDE.md`, delete the rule. `CLAUDE.md` should get shorter over time.
 
+A slice that adds a new kind of check or a new way to find bugs runs it once over the whole engine before it is done, finished areas included. Each thing it finds in a finished area becomes a findings row with an owner, as for any other finding. A check that only looks at new changes, such as a per-PR check or an agent used before a fix, still gets one such run when a whole-engine form of it exists. The wrong-side invariant, the test-helper guards and the blanked-test rewrite already did this. TL-test-speed's whole-engine mutation baseline does it for mutation testing (Nathaniel, 2026-12-08).
+
 A mistake seen once is written down where the next session will read it: a coordinator lesson in the Lessons section of the [coordinate skill](../.claude/skills/coordinate/SKILL.md), which every brief draws on, never only in a session's private notes. When it happens again, it becomes a check and its line moves to the "Became checks" table below.
 
 #### Became checks

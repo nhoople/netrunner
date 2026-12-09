@@ -10,6 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.40`). Fo
 
 ## Waiting on you
 
+- **Does test-writer need a back-fill over bugs fixed before it existed?** Recommended: no separate back-fill. A test written after its fix may be one that cannot fail, and TL-test-speed's whole-engine mutation baseline finds exactly that: a survivor in a CR-cited branch means no test checks it, and becomes an owned row. Areas still to come use test-writer from the start.
 - **Start TL-test-speed?** Recommended: yes. It is the last tooling slice before area 15. It measures the slow checks first, then moves mutation testing, the full visibility fuzz and the 1,800-game run onto GitHub's machines. Its whole-engine mutation baseline turns the low scores TL-test-quality measured into owned findings. It writes the engine, the game, and `slice-check` in meta.
 
 ## Why
@@ -695,6 +696,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-08 | TL-run-checks cuts no engine release: its report-only `src/debug/invariants.ts` check ships in the next engine release, as engine #1166 did | Nathaniel: the engine never runs the check, and the game needs no pin bump |
 | 2026-12-08 | Tests use real cards by default: a test that names a real card uses it exactly as printed. A made-up test card is allowed only when no printed card exercises the rule, on a list that can only shrink, each with a one-line reason, and a check fails on any card not on the list. The remaining made-up cards go to the areas whose rules they test | Nathaniel, in a side chat while TL-test-quality ran: a test that rewrites a real card tests a card that does not exist |
 | 2026-12-08 | TL-test-quality may change engine `src/` with no behavior change: `export` dropped from functions only the old blanked tests used, and those nothing calls deleted (18 named, 7 deleted in the end). It ships in the next engine release | Nathaniel, asked by TL-test-quality when the unused-code check failed after the rewrite |
+| 2026-12-08 | A slice that adds a new kind of check or bug-finding method runs it once over the whole engine before it is done, finished areas included; what it finds in a finished area becomes an owned findings row. Written into Sustain in `docs/how-we-work.md` and the coordinate skill's report-back list | Nathaniel, in a side chat: methods that only look forward (the test-writer agent, per-PR mutation testing) would otherwise never reach finished areas |
 
 ## Not yet decided
 
