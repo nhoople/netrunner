@@ -10,6 +10,10 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.40`). Fo
 
 ## Waiting on you
 
+- **Idea 2, a "known tricky cards" list per area?** Recommended: yes. TL-rulings writes it as it goes, per area, from the cards with the most rulings and FAQ entries; each area from 15 on tests that list first, as one of its first steps in the coordinate brief.
+- **Idea 3, negative tests (the engine refuses illegal moves)?** Recommended: yes, in two places. The `gap-finder` agent (TL-gap-agent) lists moves the engine should refuse as one of its situation kinds. TL-rulings adds a refusal fuzz: from each state of the seeded games, it tries plays the rules forbid (unaffordable, wrong phase, an ability used twice) and checks the engine refuses them; each one it accepts is a findings row for its area. End of the Line and Long-Term Investment were this kind.
+- **Idea 4, the long runs on every cards release?** Recommended: yes, in TL-rulings once its ruling tests exist: a cards release starts the engine's full-game run and the ruling tests in CI against the new catalog, and a failure blocks the engine pin moving to it.
+- **Idea 5, tag each finding with the method that caught it?** Recommended: yes, in TL-convergence-chart, which already changes the findings check and the page: a Method column (fuzz, mutation, test-writer, sweep, cr-checker, gap-finder, rulings and the rest), back-filled from each row's Source where it is clear, and a chart of findings and real bugs per method.
 - **Does test-writer need a back-fill over bugs fixed before it existed?** Recommended: no separate back-fill. A test written after its fix may be one that cannot fail, and TL-test-speed's whole-engine mutation baseline finds exactly that: a survivor in a CR-cited branch means no test checks it, and becomes an owned row. Areas still to come use test-writer from the start.
 - **Start TL-test-speed?** Recommended: yes. It is the last tooling slice before area 15. It measures the slow checks first, then moves mutation testing, the full visibility fuzz and the 1,800-game run onto GitHub's machines. Its whole-engine mutation baseline turns the low scores TL-test-quality measured into owned findings. It writes the engine, the game, and `slice-check` in meta.
 
@@ -555,6 +559,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 10 | Card flags and declarations | to do | | engine (+ cards, game) | last | See the [Areas](#areas) table. |
 | TL-jinteki-diff | Whole-engine jinteki comparison | to do | | engine (scripts, tests; no release) | after area 10, before cut C (Nathaniel, 2026-12-08) | The same situations run in this engine and the jinteki clone in `../upstream`, over every card; each disagreement is a candidate judged against the CR (jinteki is not the authority), and each one the engine gets wrong becomes a findings row for cut C or the area that owns it. Proof: the candidate list with a verdict on each |
 | Cut C | Paired cut C | to do | | cards + engine + game + meta | after area 10 | Card JSON for areas 15, 12, 13, 11 and 10. Also converts the log-reading test files that no area owns (TL-events' baseline). |
+| HP-play | Hand-played check | to do | | game + meta | after cut C, once the automated methods are done (Nathaniel, 2026-12-08) | Hand-played sessions with known decks, and a quick way for a player to report "this seemed wrong" as a findings row. Scope settled with Nathaniel when it starts |
 
 ### Finish
 
@@ -706,6 +711,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-08 | A new slice, TL-convergence-chart, adds findings filed against fixed per week, split by finished and open areas, to the status page. Area 15 starts with a test-writer and game-builder dry run on one of its findings | Nathaniel, from a side chat |
 | 2026-12-08 | Standing rule: the coordinator may approve deleting dead code that has no caller and changes no behavior, without asking Nathaniel. Releases, scope and rules stay his | Nathaniel, from a side chat after TL-test-quality's tidy-up |
 | 2026-12-08 | Seven bug-finding methods, as recommended: a test per official ruling (new slice TL-rulings, before area 15); a card coverage report and a failing-game shrinker (in TL-test-speed); jinteki comparison in each area's evidence step, and a whole-engine pass before cut C (new slice TL-jinteki-diff); a `gap-finder` agent (new slice TL-gap-agent, used by each area from 15 on); root-cause grouping as each area's first step; and a check that a fixed findings row names its test (in TL-convergence-chart) | Nathaniel, from a side chat: "Use recommendations for these seven bug-finding methods" |
+| 2026-12-08 | Automate as much as possible before any human play. Hand-played sessions with known decks, and a quick way to report "this seemed wrong" as a finding, wait until the automated program is done (slice HP-play, after cut C) | Nathaniel, from a side chat |
 
 ## Not yet decided
 
