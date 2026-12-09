@@ -78,7 +78,7 @@ The Sonnet row is for speed, not cost: that work is mechanical and finishes soon
 - A cloud session uses its cloud environment's settings, not this table.
 - A subagent does not follow its session's effort. Its model and effort come from its definition in `.claude/agents/`, so set both there when they matter. `cr-checker`, `seat-view-checker` and `test-writer` pin Opus at high.
 
-**Usage budget** (Nathaniel, 2026-12-08). Start a big slice early in the plan's week, and near the weekly limit start only plan or cleanup work. Heavy runs (mutation, the full fuzz, the 1,800-game run) go to CI rather than this machine: one local mutation run took about 7 hours and pushed the weekly limit to 97%.
+**Usage budget** (Nathaniel, 2026-12-08). Start a big slice early in the plan's week, and near the weekly limit start only plan or cleanup work. Heavy runs (mutation, the full fuzz, the 1,800-game run) go to CI rather than this machine: one local mutation run took about 7 hours. Measured afterwards, that slice was about 6.5% of the week; most of the week went to slices re-reading long conversations, which TL-token-use addresses.
 
 #### Findings
 
