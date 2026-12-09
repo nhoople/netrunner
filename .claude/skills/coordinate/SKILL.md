@@ -122,6 +122,12 @@ fix-now finding gets a proposed session. A row that cites CR 10.2.2a (a
 hidden-information leak) says `fix-now`, or gives seat-view-checker's
 verdict `seat-view-checker: no leak`; slice-check fails any other.
 
+Area first steps (CR audit areas, from area 15 on; Nathaniel, 2026-12-08):
+group the area's open findings by shared cause, and fix each cause once with
+a guard rather than card by card. Run the gap-finder agent on the area's CR
+sections and the jinteki comparison on its cards; judge each disagreement
+against the CR. File what they find before building. <"none" for other slices.>
+
 Out of scope: <from the plan's "Out of scope", plus anything belonging to
 other slices that this one is likely to drift into>.
 
