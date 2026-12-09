@@ -123,6 +123,7 @@ hidden-information leak) says `fix-now`, or gives seat-view-checker's
 verdict `seat-view-checker: no leak`; slice-check fails any other.
 
 Area first steps (CR audit areas, from area 15 on; Nathaniel, 2026-12-08):
+test the area's "known tricky cards" list (from TL-rulings) first. Then
 group the area's open findings by shared cause, and fix each cause once with
 a guard rather than card by card. Run the gap-finder agent on the area's CR
 sections and the jinteki comparison on its cards; judge each disagreement
