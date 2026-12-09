@@ -78,6 +78,8 @@ The Sonnet row is for speed, not cost: that work is mechanical and finishes soon
 - A cloud session uses its cloud environment's settings, not this table.
 - A subagent does not follow its session's effort. Its model and effort come from its definition in `.claude/agents/`, so set both there when they matter. `cr-checker`, `seat-view-checker` and `test-writer` pin Opus at high.
 
+**Usage budget** (Nathaniel, 2026-12-08). Start a big slice early in the plan's week, and near the weekly limit start only plan or cleanup work. Heavy runs (mutation, the full fuzz, the 1,800-game run) go to CI rather than this machine: one local mutation run took about 7 hours and pushed the weekly limit to 97%.
+
 #### Findings
 
 A finding is anything a session notices that its slice did not set out to change: a bug, a gap against the CR, a stale doc, a check that should exist. The slice's PR does not fix it, so each PR still does only what its slice promised. Each finding goes to exactly one of these:
