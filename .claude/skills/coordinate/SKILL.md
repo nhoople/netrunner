@@ -142,9 +142,15 @@ verdict `seat-view-checker: no leak`; slice-check fails any other.
 Area first steps (CR audit areas, from area 15 on; Nathaniel, 2026-12-08):
 test the area's "known tricky cards" list (from TL-rulings) first. Then
 group the area's open findings by shared cause, and fix each cause once with
-a guard rather than card by card. Run the gap-finder agent on the area's CR
-sections and the jinteki comparison on its cards; judge each disagreement
-against the CR. File what they find before building. <"none" for other slices.>
+a guard rather than card by card. Run the gap-finder agent
+(.claude/agents/gap-finder.md) once per CR section of the area, with the
+area's card titles and the engine worktree, and the jinteki comparison on its
+cards; judge each disagreement against the CR. Give each situation
+gap-finder reports to the test-writer agent (its rules, cards, moves and
+required outcome, never the code); a test that fails is a skipped test and a
+findings row of the area. Say in the PR how many of its situations were real
+gaps and how many it listed as already tried. File what they find before
+building. <"none" for other slices.>
 
 Out of scope: <from the plan's "Out of scope", plus anything belonging to
 other slices that this one is likely to drift into>.
