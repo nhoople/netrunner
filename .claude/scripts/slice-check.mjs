@@ -140,10 +140,21 @@ export function findingRows(text) {
   return rows.map((r) => (typeof r === "string" ? r : r.text));
 }
 
+/**
+ * A sentence that says there is no such finding, such as "No finding is a
+ * hidden-information leak (CR 10.2.2a)." or "- No hidden-information leak
+ * (CR 10.2.2a) was found.": its subject, right after "No" or "None", is a
+ * finding, a row or a leak. A paragraph or list item is read sentence by
+ * sentence; a table row is always a finding, and so is a sentence that goes
+ * on past a colon, a semicolon or ", but" to name something.
+ */
+export const NO_FINDING = /^(?:[-*+]\s+|\d+[.)]\s+)?(?:no|none(?:\s+of\s+(?:the|these|them))?)\s+(?:[\w-]+\s+)?(?:findings?|rows?|leaks?)(?![\w-])/i;
+
 /** The "Found, not fixed" rows that cite CR 10.2.2a with no fix-now mark or no-leak verdict. */
 export function unjudgedLeaks(body) {
   return findingRows(section(body, "Found, not fixed"))
-    .filter((row) => /\b10\.2\.2a\b/.test(row))
+    .filter((row) => (row.startsWith("|") ? [row] : row.split(/(?<=[.!?])\s+(?=[A-Z])/))
+      .some((part) => /\b10\.2\.2a\b/.test(part) && (row.startsWith("|") || !NO_FINDING.test(part) || /[:;]|,\s*but\b/.test(part))))
     .filter((row) => !LEAK_VERDICT.some((re) => re.test(row)));
 }
 

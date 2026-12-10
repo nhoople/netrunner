@@ -81,6 +81,27 @@ test("fails a Found, not fixed row that cites CR 10.2.2a with no fix-now mark or
   assert.deepEqual(unjudgedLeaks(body({ found: "- A leak (CR 10.2.2a)\n  seat-view-checker: nothing leaks" })), []);
 });
 
+test("reads a sentence that says no finding cites CR 10.2.2a as no row, and still fails a real one", () => {
+  // The sentences that failed engine #1205, #1206 and #1207.
+  const none = [
+    "No finding is a hidden-information leak (CR 10.2.2a).",
+    "Each is a skipped test tagged with its area. No hidden-information leak (CR 10.2.2a) was found.",
+    "- No hidden-information leak (CR 10.2.2a) was found.",
+    "No finding cites CR 10.2.2a.",
+    "None of the findings cites 10.2.2a.",
+  ];
+  for (const sentence of none) assert.deepEqual(unjudgedLeaks(body({ found: sentence })), [], sentence);
+  const real = [
+    "| No finding row: Muse shows the count | CR 10.2.2a | area 6 |",
+    "- Muse shows the stack's count to the Corp (CR 10.2.2a): filed under area 6",
+    "No check hides Muse's count from the Corp (CR 10.2.2a): filed under area 6",
+    "- No leak-proofing on Kabonesa Wu's reveal (CR 10.2.2a): area 6",
+    "No finding is fix-now, but Muse shows the count to the Corp (CR 10.2.2a), filed under area 6.",
+    "No leak in the hand; Muse shows the stack's count to the Corp (CR 10.2.2a).",
+  ];
+  for (const row of real) assert.equal(unjudgedLeaks(body({ found: `${none[0]}\n\n${row}` })).length, 1, row);
+});
+
 test("reads the steps of the meta pr-body workflow", () => {
   const steps = workflowSteps(metaWorkflow);
   assert.equal(steps[0].uses, "actions/checkout@v7");
