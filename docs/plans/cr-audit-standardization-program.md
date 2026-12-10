@@ -6,12 +6,11 @@
 
 **Status:** active. Updated 2026-12-10.
 
-Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.41`, which also carries the TL-run-checks and TL-test-quality engine changes). Five tooling slices are done: TL-slice-check, TL-run-checks, TL-test-writer, TL-test-quality and TL-token-use (meta #636). TL-token-use measured the baseline (median slice 436 calls, 14.0M weighted tokens, average context 221k), set sessions to summarize near 200,000 tokens, and added `usage.mjs` and `plan-status --read`. A fresh app session still has to show the summary setting takes effect. TL-token-use's proof is measured on the next two slices, TL-test-speed beside TL-gap-agent; then TL-backfill-sample, TL-rulings and area 15.
+Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.41`, which also carries the TL-run-checks and TL-test-quality engine changes). Five tooling slices are done: TL-slice-check, TL-run-checks, TL-test-writer, TL-test-quality and TL-token-use (meta #636). TL-token-use measured the baseline (median slice 436 calls, 14.0M weighted tokens, average context 221k), set sessions to summarize near 200,000 tokens, and added `usage.mjs` and `plan-status --read`. A fresh app session summarized at 161k–179k tokens, against about 368k before (meta #636). TL-token-use's proof is measured on the next two slices, TL-test-speed beside TL-gap-agent; then TL-backfill-sample, TL-rulings and area 15.
 
 ## Waiting on you
 
-- **Start the "TL-token-use: summary threshold test" card?** A fresh session reads files until it summarizes, and `usage.mjs` prints the size, to show the app takes the 200,000-token setting (meta #636 showed Claude Code reads it; the app could still override it). Recommended: yes, before TL-test-speed and TL-gap-agent start, so their trial runs with the setting proven.
-- **Trim what loads into every call?** Connectors cannot be switched per slice: the switch is account-wide (meta #636). Recommended: turn off the `design` and `ui-design-review` plugins in the workspace settings (none of their servers is signed in; their skills are listed in every call), and leave the GitHub and Claude Docs connectors on, since only their tool names load and turning them off changes your other chats.
+Nothing.
 
 ## Why
 
@@ -717,6 +716,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-08 | TL-token-use also has the coordinator read only the plan and findings sections it needs, measured like the other changes | Nathaniel, "Yes, add it". This week's five coordinator sessions each started at about 100,000 tokens, mostly the plan read whole; restarting the coordinator more often than daily would save only about 3–4% of the week |
 | 2026-12-08 | TL-token-use's proof also judges each trial slice on cost per call and average context, and records the weekly-limit percentage before and after it | Nathaniel, "sure". Two slices of very different sizes could show a gain or loss that is only size, and tokens are a proxy for the limit, whose accounting is not published |
 | 2026-12-08 | TL-token-use: at each natural breakpoint a slice writes where it stands into its PR description, and the slice tests once whether a coordinator message can make a slice summarize at a breakpoint (used if it works, dropped if not) | Nathaniel, "use both recommendations". A summary taken at an arbitrary moment can drop work in flight; state on disk does not depend on it. A session cannot run `/compact` on itself, so summarizing at a breakpoint needs the coordinator if it is possible at all |
+| 2026-12-10 | The design and ui-design-review plugins stay on | Nathaniel, "Leave them on". They are claude.ai account plugins the app loads, so a workspace setting cannot turn them off, and the account switch would change his other chats too. Their skill list is about 1,100 tokens a call (estimated), about 0.5% of an average slice call's context |
 
 ## Not yet decided
 
