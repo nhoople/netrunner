@@ -11,10 +11,11 @@ A slice session starts with only `CLAUDE.md` and your brief. No persona, memory,
 
 ## Before starting a slice
 
-1. Read the plan. The slice must be listed under "Slices", and every slice the plan's order puts before it must be merged.
+1. Read only the parts of the plan you need, not the whole file: every later call re-reads what you read. `node .claude/skills/plan-status/plan-status.mjs --read <plan> --section "Where it stands" --slice <id>` prints the plan's paragraph and the slice's row with its table header; `--findings <area or slice id>` prints that area's findings rows; with no option it lists the sections and their sizes. The CR audit plan is about 54,000 tokens whole and its findings file about 68,000; its "Where it stands" and one slice row are under 1,000. The slice must be listed under "Slices", and every slice the plan's order puts before it must be merged.
 2. If the plan lacks something the brief needs (a "Shared pieces" section for engine work, a "Done", the slice's proof), fix the plan first. That is stage 2, and Nathaniel approves it.
 3. Check which slice sessions are still running (`list_sessions` with `linked: true`) and which repos they write. Two sessions never write the same repo at once. Wait, or pick a slice that writes a different repo.
 4. When the session starts, set the slice's Status to `running` in the plan and rewrite "Where it stands". The coordinator edits the plan; slice sessions do not.
+5. Note the weekly-limit percentage (`get_usage`, `plan`, "Weekly · all models") when the slice starts, for its row.
 
 ## Starting the session
 
@@ -58,7 +59,23 @@ Results: what the slice found and any fix that is ready but not merged live
 in a PR body or a pushed claude/* branch, never only in local notes or the
 shared notes folder, which are lost with the computer. Your final message
 starts with the merged PR numbers, so the coordinator can read the result
-from GitHub even if the message does not arrive.
+from GitHub even if the message does not arrive, and ends with this
+session's usage line: the output of
+`node .claude/scripts/usage.mjs --session self`.
+
+Where it stands: at each natural breakpoint (a PR merged, a bug found, a
+step done), write a few lines on where the slice stands into its PR
+description, under "Where it stands": what is done, what is next, and the
+decisions made. Open the PR as a draft at the first breakpoint if there is
+none yet. A long conversation is summarized automatically, and the summary
+keeps less than the PR does; the coordinator also reads it there.
+
+Lookups: every call re-reads the whole conversation, so make fewer calls.
+Batch independent lookups (reads, searches, gh queries) into one step, as
+parallel tool calls in one message. Use one script (the lookup skill, one
+grep or node pipeline over all the files) in place of many separate greps.
+Read the parts of a long file you need (plan-status --read for a plan),
+not the whole file.
 
 Merging: bind each PR with the ccd_pr tools and turn on Auto-fix
 (set_monitor auto_fix), and start `bash .claude/scripts/watch.sh pr <repo> <n>`
@@ -152,6 +169,7 @@ A slice session ends many turns before it is done, and each one sends the coordi
 
 Its report is a claim, not proof. Check each thing it claims before accepting it, and before telling Nathaniel the slice is done:
 
+- Its report ends with its usage line (`node .claude/scripts/usage.mjs --session self`). If it is missing, run `node .claude/scripts/usage.mjs --session <the slice's title or transcript id>` yourself. Record the line in the slice's row with the weekly-limit percentage at its start and now (`get_usage`).
 - Run `node .claude/scripts/slice-check.mjs <repo>#<n>... [--tag <repo>=<tag>]` on every PR it names, and every tag it released (`--slice <id>` reads them from the plan's row once it is recorded). It reads GitHub, not the local checkouts, and prints PASS or FAIL per item: each PR merged with its required checks passed; its body passing its repo's `pr-body` workflow as the body reads today (Proof, Broken on purpose, Review, Found, not fixed); every "Found, not fixed" row that cites CR 10.2.2a marked fix-now or judged not to leak by seat-view-checker; each release tag on the default branch and containing every PR of its repo (an engine `src/` change with no tag fails); and the game's and the engine's pins on origin containing the tags. Any FAIL goes back to the session.
 - Each CI run it cites concluded as it says (`gh run view <id>`). A watcher it says is running shows in `list_events` as a background command with no result yet.
 - What it found and any ready fix is in a PR body or on a pushed branch, not only in its notes. A fix that exists only locally goes back to the session to push.
@@ -160,7 +178,7 @@ Its report is a claim, not proof. Check each thing it claims before accepting it
 - Each filed finding in "Found, not fixed" is where the PR says.
 - A slice that added a new kind of check or bug-finding method ran it once over the whole engine, finished areas included, and filed what it found there as owned findings rows (`docs/how-we-work.md`, Sustain).
 - An area's last slice cleared its known failures, deleted its `OPEN_AREAS` row in the engine's `tests/known-failures/areas.ts`, and gave every row of the area a verdict.
-- The plan records it, in one meta PR that also moves the README pin table to the tags the slice reported, when it released: the slice's row says `done` and names its PRs; each filed finding is a row in the plan's Findings table marked `open`, and each it fixed is marked `fixed`; "Where it stands" is rewritten; any question for Nathaniel is a bullet under "Waiting on you" with a recommended answer. `node .claude/skills/plan-status/plan-status.mjs --check` passes.
+- The plan records it, in one meta PR that also moves the README pin table to the tags the slice reported, when it released: the slice's row says `done`, names its PRs and carries its usage line and the weekly-limit percentages; each filed finding is a row in the plan's Findings table marked `open`, and each it fixed is marked `fixed`; "Where it stands" is rewritten; any question for Nathaniel is a bullet under "Waiting on you" with a recommended answer. `node .claude/skills/plan-status/plan-status.mjs --check` passes.
 - Every open finding has an owner (`docs/how-we-work.md`, Findings), in that same PR. Recording a slice `done` leaves the open rows of its area, or of its last part, with no owner, and a new row may name none: move each to an existing slice that will fix it, with a "(moved from …)" note, or add a new slice and ask for it under "Waiting on you" with a recommended answer. When about 5 open Tooling rows have no slice, propose a tooling slice for the next area boundary, as TL-leftovers was before area 14. The `--check` above fails on a row with no owner.
 
 Then give Nathaniel the proof to accept or reject, and put any fix-now finding to him. A gap in the list above goes back to the same session.
@@ -187,6 +205,7 @@ Mistakes that cost a round trip once. A lesson goes here the first time. The sec
 - `plan-status --check | tail -1 && git commit` commits even when the check fails. Check the exit code of the check itself.
 - "Accept recommendation" may mean the Waiting-on-you item rather than the start question. When both are open, ask which.
 - Before a hand-played check, build the game's engine and client: `npm start` serves the last build.
+- Do not turn connectors off for one slice: `set_session_connector_enabled` is saved for the whole account, so it also changes the coordinator, other slices and Nathaniel's own chats, and it reaches only claude.ai connectors (GitHub, Claude Docs), not the app's own tools, the built-in browser, artifacts or plugins (TL-token-use, 2026-12-10).
 
 ## Messages to an old session
 
