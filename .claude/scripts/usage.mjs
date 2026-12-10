@@ -25,6 +25,8 @@
 //   input: input 1, 5-minute cache write 1.25, 1-hour cache write 2, cache
 //   read 0.1, output 5. A proxy for cost, not the plan's own limit accounting,
 //   which is not published: record the weekly-limit percentage beside it.
+// - Per call is the session's weighted tokens, its subagents' included, over
+//   all its calls, its subagents' included.
 // - A slice is a session whose working folder is under .claude/worktrees/.
 // - Summaries are the automatic or /compact summaries (compact_boundary
 //   records), with the context size each one fired at.
@@ -90,7 +92,8 @@ export function collect(root, { since = null, until = null } = {}) {
       if (!line || !/"(assistant|custom-title|compact_boundary)"/.test(line)) continue;
       const r = parse(line);
       if (r?.type === 'custom-title') {
-        if (r.sessionId && r.customTitle && !isSub) titles.set(r.sessionId, r.customTitle);
+        // A side chat copies its parent's title records: take a title only from the session's own file.
+        if (r.sessionId && r.customTitle && !isSub && basename(file, '.jsonl') === r.sessionId) titles.set(r.sessionId, r.customTitle);
         continue;
       }
       if (r?.type === 'system' && r.subtype === 'compact_boundary') {
@@ -122,6 +125,10 @@ export function collect(root, { since = null, until = null } = {}) {
       };
       const weighted = Object.keys(WEIGHTS).reduce((sum, k) => sum + t[k] * WEIGHTS[k], 0);
       const s = get(owner || r.sessionId);
+      if (!s.cwd && r.cwd) {
+        s.cwd = r.cwd;
+        s.slice = /[\\/]\.claude[\\/]worktrees[\\/]/.test(r.cwd);
+      }
       for (const k of Object.keys(t)) s.tokens[k] += t[k];
       s.weighted += weighted;
       if (isSub) {
@@ -131,10 +138,6 @@ export function collect(root, { since = null, until = null } = {}) {
       }
       s.calls++;
       s.contexts.push({ at: r.timestamp, context: t.input + t.write5m + t.write1h + t.read });
-      if (!s.cwd && r.cwd) {
-        s.cwd = r.cwd;
-        s.slice = /[\\/]\.claude[\\/]worktrees[\\/]/.test(r.cwd);
-      }
       if (!s.first || r.timestamp < s.first) s.first = r.timestamp;
       if (!s.last || r.timestamp > s.last) s.last = r.timestamp;
     }
@@ -148,7 +151,7 @@ export function collect(root, { since = null, until = null } = {}) {
     const ctx = s.contexts.map((c) => c.context);
     s.avgContext = ctx.length ? ctx.reduce((a, b) => a + b, 0) / ctx.length : 0;
     s.startContext = ctx[0] || 0;
-    s.peakContext = ctx.length ? Math.max(...ctx) : 0;
+    s.peakContext = ctx.reduce((a, b) => Math.max(a, b), 0);
     s.perCall = s.calls + s.sub.calls ? s.weighted / (s.calls + s.sub.calls) : 0;
     s.summaries.sort((a, b) => (a.at < b.at ? -1 : 1));
     delete s.contexts;
@@ -211,7 +214,7 @@ export function usageLine(s) {
 export function report(sessions, { top = 0, since, until } = {}) {
   const t = totals(sessions);
   const out = [];
-  out.push(`Window: ${since || 'start'} to ${until || 'now'}. Weights: input 1, cache write 1.25 (5 min) or 2 (1 h), cache read 0.1, output 5.`);
+  out.push(`Window: ${since || 'start'} to ${until || 'now'}. Weights: input 1, cache write 1.25 (5 min) or 2 (1 h), cache read 0.1, output 5. Per call counts subagent calls and tokens in.`);
   out.push(`${t.sessions} sessions, ${t.calls.toLocaleString('en-US')} calls plus ${t.subagentCalls.toLocaleString('en-US')} subagent calls, ${M(t.weighted)} weighted tokens, ${t.summaries} summaries.`);
   out.push(`Weighted share by token kind: ${Object.entries(t.weightedShare).map(([x, v]) => `${x} ${pct(v)}`).join(', ')}.`);
   out.push(`Slices (sessions in .claude/worktrees/): ${t.slices.count}, ${pct(t.slices.share)} of weighted tokens with their subagents, ${pct(t.slices.ownShare)} without; all subagents ${pct(t.subagentShare)}.`);
