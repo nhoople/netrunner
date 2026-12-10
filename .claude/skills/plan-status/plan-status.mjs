@@ -11,6 +11,9 @@
 //        (plans, slices, waiting, findings, path, weeks, known, leftovers) for the status page
 //   node .claude/skills/plan-status/plan-status.mjs --report   the known failures by area,
 //        the open findings in finished areas and the findings by week, as text
+//   node .claude/skills/plan-status/plan-status.mjs --read PLAN [--section NAME] [--slice ID] [--findings AREA]
+//        prints only those parts of one plan (each may repeat), so a coordinator
+//        need not read the whole plan and findings file; with none, lists its sections
 //   --plans DIR reads another folder, and the roadmap.md beside it
 //   --engine DIR reads the engine's known failures from DIR (default: the
 //        netrunner-engine checkout inside the meta checkout)
@@ -449,6 +452,76 @@ export function readKnownFailures(engineDir, plans = []) {
   return { source, plan: plan?.slug || null, total: table.total, rows, problems };
 }
 
+// Parts of one plan, so a coordinator reads only what it needs rather than the
+// whole plan and findings file. Each request is { section }, { slice } or
+// { findings }; the result is the parts as markdown, in the order asked.
+// - section: one "## " section, by its heading.
+// - slice: the row of a slice table whose id is this, with its table's header
+//   and its "### " group.
+// - findings: the findings rows (the plan's "## Findings" and its
+//   findings.md) whose Area cell names this area, cut or slice id, with each
+//   table's header. Area "5" includes its parts 5a–5d.
+// With no request, it lists the plan's sections and their sizes.
+// Throws when a request matches nothing, naming what there is.
+export function readParts(file, requests = []) {
+  const text = readFileSync(file, 'utf8');
+  const slug = basename(file, '.md');
+  const secs = sections(text);
+  if (!requests.length) {
+    const sideFile = join(dirname(file), slug, 'findings.md');
+    const out = [`${relative(root, file) || file}: ${text.length.toLocaleString('en-US')} characters. Sections:`];
+    for (const [name, lines] of secs) out.push(`- ${name} (${lines.join('\n').length.toLocaleString('en-US')})`);
+    if (existsSync(sideFile)) out.push(`- findings.md (${readFileSync(sideFile, 'utf8').length.toLocaleString('en-US')})`);
+    return out.join('\n');
+  }
+  const out = [];
+  const tableText = (lines, t, rows) => [lines[t.line], lines[t.line + 1], ...rows.map((r) => lines[r.line])].join('\n');
+  for (const req of requests) {
+    if (req.section !== undefined) {
+      const want = req.section.toLowerCase();
+      const name = [...secs.keys()].find((n) => n.toLowerCase() === want);
+      if (!name) throw new Error(`No section "${req.section}" in ${slug}. Its sections: ${[...secs.keys()].join('; ')}.`);
+      out.push(`## ${name}\n\n${secs.get(name).join('\n').trim()}`);
+    } else if (req.slice !== undefined) {
+      const want = req.slice.toLowerCase();
+      const lines = secs.get('Slices') || [];
+      const hits = [];
+      for (const t of tables(lines, 'Slices').filter((x) => col(x.header, ['status']) >= 0)) {
+        const rows = t.rows.filter((r) => plain(r.cells[0] || '').toLowerCase() === want);
+        if (rows.length) hits.push(`### ${t.group}\n\n${tableText(lines, t, rows)}`);
+      }
+      if (!hits.length) throw new Error(`No slice "${req.slice}" in the Slices tables of ${slug}.`);
+      out.push(...hits);
+    } else if (req.findings !== undefined) {
+      const want = findingGroup(req.findings).toLowerCase();
+      const wantArea = areaId(req.findings);
+      const matches = (cell) => {
+        const g = findingGroup(cell);
+        if (g.toLowerCase() === want) return true;
+        const a = areaId(g);
+        return wantArea !== null && a !== null && (a === wantArea || partOf(a) === wantArea);
+      };
+      const sources = [];
+      if (secs.has('Findings')) sources.push({ name: '## Findings', lines: secs.get('Findings') });
+      const sideFile = join(dirname(file), slug, 'findings.md');
+      if (existsSync(sideFile)) sources.push({ name: `${slug}/findings.md`, lines: readFileSync(sideFile, 'utf8').split('\n') });
+      let count = 0;
+      for (const { name, lines } of sources) {
+        for (const t of tables(lines, 'Findings')) {
+          const ai = col(t.header, ['area']);
+          if (ai < 0) continue;
+          const rows = t.rows.filter((r) => matches(r.cells[ai] || ''));
+          if (!rows.length) continue;
+          count += rows.length;
+          out.push(`${name}, ${t.group}:\n\n${tableText(lines, t, rows)}`);
+        }
+      }
+      if (!count) throw new Error(`No findings rows under "${req.findings}" in ${slug}.`);
+    }
+  }
+  return out.join('\n\n');
+}
+
 export function readPlans(dir) {
   return readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
@@ -534,6 +607,34 @@ function main() {
   const engineDir = ei >= 0 ? resolve(args[ei + 1]) : join(root, 'netrunner-engine');
   const pi = args.indexOf('--plans');
   const dir = pi >= 0 ? resolve(args[pi + 1]) : join(root, 'docs/plans');
+
+  const ri = args.indexOf('--read');
+  if (ri >= 0) {
+    const name = args[ri + 1];
+    if (!name || name.startsWith('--')) {
+      console.error('--read needs a plan: its slug (cr-audit-standardization-program) or its file. Usage is at the top of plan-status.mjs.');
+      process.exit(2);
+    }
+    const file = existsSync(name) && name.endsWith('.md') ? resolve(name) : join(dir, `${name.replace(/\.md$/, '')}.md`);
+    const requests = [];
+    for (let i = 0; i < args.length; i++) {
+      const kind = { '--section': 'section', '--slice': 'slice', '--findings': 'findings' }[args[i]];
+      if (!kind) continue;
+      if (args[i + 1] === undefined || args[i + 1].startsWith('--')) {
+        console.error(`${args[i]} needs a value. Usage is at the top of plan-status.mjs.`);
+        process.exit(2);
+      }
+      requests.push({ [kind]: args[++i] });
+    }
+    try {
+      console.log(readParts(file, requests));
+    } catch (e) {
+      console.error(e.message);
+      process.exit(2);
+    }
+    return;
+  }
+
   const plans = readPlans(dir);
   const roadmapFile = join(dir, '..', 'roadmap.md');
   const roadmap = readRoadmap(roadmapFile, plans);

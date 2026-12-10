@@ -19,6 +19,14 @@ Run it after editing the roadmap or any plan in `docs/plans/`. The meta repo's `
 
 Besides the format, it fails on an open finding with no owner: a row whose Area cell is not an area or cut with a slice to do, next or running, or the id of such a slice (the rule is in `docs/how-we-work.md`, Findings). A findings table with no Area column belongs to its plan, which owns its rows while it has a slice still to run. It also fails on table rows a line of text has cut off from their header, which it would otherwise skip without a word.
 
+## Read part of a plan
+
+```bash
+node .claude/skills/plan-status/plan-status.mjs --read cr-audit-standardization-program --section "Where it stands" --slice TL-token-use --findings 15
+```
+
+Prints only those parts, in the order asked, each option repeatable: a `## ` section by its heading, a slice's row with its table's header and `### ` group, and the findings rows (the plan's `## Findings` and its `findings.md`) whose Area cell names that area, cut or slice id (area `5` includes 5a–5d; a row moved on counts under its new area). With no option it lists the sections and their sizes. A coordinator reads a plan this way rather than whole: the CR audit plan is about 54,000 tokens and its findings file about 68,000, and every later call re-reads what was read.
+
 ## Where things stand, in chat
 
 1. Run `node .claude/skills/plan-status/plan-status.mjs` from the workspace root. It prints `{ roadmap, plans, knownFailures, findingsByWeek }`: the roadmap's status, paragraph, questions and path to version 1, then each plan's status, its "Where it stands" paragraph, its slices with their status and PRs, what is waiting on Nathaniel, the findings counts and `findings.doneAreaOpen` (open findings left in an area whose slice is done), the engine's known failures by area, and open against fixed findings at the end of each week. `--report` prints the last three as text.

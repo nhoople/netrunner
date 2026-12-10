@@ -2,10 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { readPlan, readPlans, readRoadmap, areaId, findingGroup, findingsByWeek, readKnownFailures, report, weekOf } from './plan-status.mjs';
+import { readPlan, readPlans, readRoadmap, readParts, areaId, findingGroup, findingsByWeek, readKnownFailures, report, weekOf } from './plan-status.mjs';
 
 const GOOD = `# A plan
 
@@ -388,4 +389,51 @@ test('a findings row cut off from its table by a line of text fails', () => {
   assert.match(p.problems.join('\n'), /line 6 of a-plan\/findings\.md is a table row outside a table/);
   // It is not counted, so its missing owner is not reported either.
   assert.equal(p.findings.open, 1);
+});
+
+// --read: a coordinator reads one section, slice row or area's findings, not the whole plan.
+function partsPlan() {
+  const dir = mkdtempSync(join(tmpdir(), 'plan-status-'));
+  const file = join(dir, 'a-plan.md');
+  writeFileSync(file, GOOD.replace('| S2 | **Second** | next | | Two |', '| S2 | **Second** | next | | Two |\n| 5a | **Area 5a** | to do | | Three |'));
+  mkdirSync(join(dir, 'a-plan'));
+  writeFileSync(
+    join(dir, 'a-plan', 'findings.md'),
+    '# Findings\n\n| Area | Finding | Status |\n|---|---|---|\n| 5a Installs | X | open |\n| 6 Runner | Y | open |\n| 7 Rez (moved from area 5) | Z | open |\n| Tooling | W | fixed |\n',
+  );
+  return file;
+}
+
+test('--read prints one section, one slice row with its header, and one area\'s findings', () => {
+  const file = partsPlan();
+  const where = readParts(file, [{ section: 'where it stands' }]);
+  assert.match(where, /^## Where it stands\n\n\*\*Status:\*\* active/);
+  assert.doesNotMatch(where, /Waiting on you/);
+
+  const slice = readParts(file, [{ slice: 'S2' }]);
+  assert.equal(slice, '### Slices\n\n| ID | Slice | Status | PR | What it does |\n|---|---|---|---|---|\n| S2 | **Second** | next | | Two |');
+
+  // Area 5 takes in its part 5a; a row moved from area 5 belongs to area 7 now.
+  const five = readParts(file, [{ findings: '5' }]);
+  assert.match(five, /\| 5a Installs \| X \| open \|/);
+  assert.doesNotMatch(five, /\| (6 Runner|7 Rez)/);
+  assert.match(readParts(file, [{ findings: 'area 7' }]), /7 Rez \(moved from area 5\)/);
+  assert.match(readParts(file, [{ findings: 'tooling' }]), /\| Tooling \| W \| fixed \|/);
+  // The plan's own "## Findings" table is read too.
+  assert.match(readParts(file, [{ findings: 'S2' }]), /## Findings, Findings:[\s\S]*\| S2 \| A bug \| open \|/);
+});
+
+test('--read with nothing asked lists the sections and their sizes; a miss names what there is', () => {
+  const file = partsPlan();
+  assert.match(readParts(file), /Sections:\n- Where it stands \(\d+\)[\s\S]*- findings\.md \(\d+\)/);
+  assert.throws(() => readParts(file, [{ section: 'Nope' }]), /No section "Nope" in a-plan\. Its sections: Where it stands; Waiting on you/);
+  assert.throws(() => readParts(file, [{ slice: 'S9' }]), /No slice "S9"/);
+  assert.throws(() => readParts(file, [{ findings: '12' }]), /No findings rows under "12"/);
+});
+
+test('--read on the command line prints the parts in the order asked', () => {
+  const file = partsPlan();
+  const script = join(dirname(fileURLToPath(import.meta.url)), 'plan-status.mjs');
+  const out = execFileSync('node', [script, '--read', file, '--slice', 'S1', '--section', 'Done'], { encoding: 'utf8' });
+  assert.match(out, /\| S1 \| \*\*First\*\*[\s\S]*## Done\n\nIt works\./);
 });

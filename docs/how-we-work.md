@@ -80,6 +80,8 @@ The Sonnet row is for speed, not cost: that work is mechanical and finishes soon
 
 **Usage budget** (Nathaniel, 2026-12-08). Start a big slice early in the plan's week, and near the weekly limit start only plan or cleanup work. Heavy runs (mutation, the full fuzz, the 1,800-game run) go to CI rather than this machine: one local mutation run took about 7 hours. Measured afterwards, that slice was about 6.5% of the week; most of the week went to slices re-reading long conversations, which TL-token-use addresses.
 
+**Token use** (TL-token-use, 2026-12-10). Every call re-reads the whole conversation, so a long session costs more per call: in the week to 2026-12-10, cache reads were 73% of the weighted tokens, and a median slice made 436 calls at about 221,000 tokens of context each. So the workspace setting `autoCompactWindow` in `.claude/settings.json` has a session summarize its conversation near 200,000 tokens rather than about 368,000; a slice writes where it stands into its PR at each breakpoint, so the summary loses less; a slice batches its lookups; and a coordinator reads only the parts of a plan it needs (`plan-status --read`). [`usage.mjs`](../.claude/scripts/usage.mjs) prints calls, weighted tokens, cost per call and average context per session from the local transcripts, and each slice's final report ends with its own line from it.
+
 #### Findings
 
 A finding is anything a session notices that its slice did not set out to change: a bug, a gap against the CR, a stale doc, a check that should exist. The slice's PR does not fix it, so each PR still does only what its slice promised. Each finding goes to exactly one of these:
