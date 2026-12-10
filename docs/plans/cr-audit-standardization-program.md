@@ -6,11 +6,10 @@
 
 **Status:** active. Updated 2026-12-10.
 
-Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.41`, which also carries the TL-run-checks and TL-test-quality engine changes). Five tooling slices are done: TL-slice-check, TL-run-checks, TL-test-writer, TL-test-quality and TL-token-use (meta #636). TL-token-use measured the baseline (median slice 436 calls, 14.0M weighted tokens, average context 221k), set sessions to summarize near 200,000 tokens, and added `usage.mjs` and `plan-status --read`. A fresh app session still has to show the summary setting takes effect. TL-token-use's proof is measured on the next two slices, TL-test-speed beside TL-gap-agent; then TL-backfill-sample, TL-rulings and area 15.
+Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.41`, which also carries the TL-run-checks and TL-test-quality engine changes). Five tooling slices are done: TL-slice-check, TL-run-checks, TL-test-writer, TL-test-quality and TL-token-use (meta #636). TL-token-use measured the baseline (median slice 436 calls, 14.0M weighted tokens, average context 221k), set sessions to summarize near 200,000 tokens, and added `usage.mjs` and `plan-status --read`. A fresh app session summarized at 161k–179k tokens, against about 368k before (meta #636). TL-token-use's proof is measured on the next two slices, TL-test-speed beside TL-gap-agent; then TL-backfill-sample, TL-rulings and area 15.
 
 ## Waiting on you
 
-- **Start the "TL-token-use: summary threshold test" card?** A fresh session reads files until it summarizes, and `usage.mjs` prints the size, to show the app takes the 200,000-token setting (meta #636 showed Claude Code reads it; the app could still override it). Recommended: yes, before TL-test-speed and TL-gap-agent start, so their trial runs with the setting proven.
 - **Trim what loads into every call?** Connectors cannot be switched per slice: the switch is account-wide (meta #636). Recommended: turn off the `design` and `ui-design-review` plugins in the workspace settings (none of their servers is signed in; their skills are listed in every call), and leave the GitHub and Claude Docs connectors on, since only their tool names load and turning them off changes your other chats.
 
 ## Why
