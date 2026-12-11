@@ -737,6 +737,8 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-11 | The R&D look leak TL-backfill-4 found is fixed in its own slice, FX-look-leak, right after TL-backfill-4 and before TL-backfill-5 | Nathaniel, "Use recommendation". Fix-now: a hidden-information leak in play |
 | 2026-12-11 | FX-look-leak adds 43 `NO_ZONE` invariant baseline entries for its R&D look tests, tagged area 13, which owns the cause (looked-at cards leave R&D's list while still marked as in R&D) | Nathaniel, "Use recommendation". Same cause as the accepted Accelerated Beta Test (2026-11-21) and Architect (2026-11-22) entries; the leak fix ships now and area 13 fixes the cause once |
 | 2026-12-11 | The two leaks TL-backfill-5 found (remote ambush access, The Foundry's search offer) are fixed in one slice, FX-access-leak, before TL-backfill-6 | Nathaniel, "Use recommendation". Fix-now: hidden-information leaks in play |
+| 2026-12-11 | FX-access-leak also fixes the snapshot frame-count tell in its game PR: the host stops sending a client a snapshot identical to its last one, since a spectator counted 7 snapshots for a declined Snare! against 6 for a plain card (CR 10.2.2b) | Nathaniel, "Use recommendation for 1". Same leak the slice was started for |
+| 2026-12-11 | Whether to add a tooling slice for the whole-engine mutation baseline (run 48602091576 lost 19 of 60 chunks to the 6-hour job limit and 3 to early failures) waits until the run finishes and its results are read | Nathaniel, "wait to see what we get back before deciding" |
 
 ## Not yet decided
 
