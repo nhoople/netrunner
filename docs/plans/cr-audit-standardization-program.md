@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.42`). Na
 
 ## Waiting on you
 
-- **Fix the frame-count tell in FX-access-leak too?** The game host sends every client a new snapshot after every move, including the Corp's hidden decline of an ambush, so a spectator who counts snapshots may still tell an ambush from a plain card after this slice's fix (CR 10.2.2b). Found by seat-view-checker reading the code; a test is confirming it. The likely fix is small: skip sending a client a snapshot identical to its last one. Recommended: if the test confirms it, fix it in FX-access-leak's game PR.
+- **Fix the frame-count tell in FX-access-leak too?** The game host sends every client a new snapshot after every move, including the Corp's hidden decline of an ambush, so a spectator who counts snapshots may still tell an ambush from a plain card after this slice's fix (CR 10.2.2b). A game test confirms it: over a real connection a spectator gets 7 snapshots for a declined Snare! and 6 for a plain PAD Campaign. The likely fix is small: skip sending a client a snapshot identical to its last one. Recommended: fix it in FX-access-leak's game PR.
 - **Add a tooling slice for the whole-engine mutation baseline?** Run 48602091576 lost 19 of its 60 chunks to GitHub's 6-hour job limit, and 3 more failed fast with no report, so it covers about half the engine. Recommended: yes, after FX-access-leak: smaller chunks, re-run only the lost ones, and find why 3 failed; file the survivors of the chunks that finished meanwhile.
 
 ## Why
