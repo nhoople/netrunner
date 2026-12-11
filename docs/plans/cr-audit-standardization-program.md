@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.41`). Na
 
 ## Waiting on you
 
-- **Let FX-look-leak add about 30 known-failure entries for the new R&D look tests?** The leak fix works: one rule in the seat filter hides a look choice's option count from the other seat (Psychokinesis, Poétrï, Architect, Architect Deployment Test). But every test that runs a look trips a known engine check: the looked-at cards leave R&D's list while still marked as in R&D. That is the same cause as the accepted Accelerated Beta Test (2026-11-21) and Architect (2026-11-22) entries, and area 13 owns it. A new entry needs your dated decision. Recommended: yes, tagged area 13, so the leak fix ships now and area 13 fixes the cause once.
+Nothing.
 
 ## Why
 
@@ -734,6 +734,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-10 | TL-test-speed's leftovers become two slices: TL-test-speed-2 (the `playable` cache, a Stryker cache, fixture replay, baseline chunk sizes) after area 15, and TL-coverage (decks that reach untested cards in done areas, a shrinker that swaps choices, the fuzz's ability-fire hook) after TL-rulings and before area 15 | Nathaniel, "Use recommendation". Only three of the seven rows are about speed; the coverage rows find bugs in done areas, next to TL-rulings' work |
 | 2026-12-10 | Full test-writer back-fill of the done areas' fixed findings (about 265 left after the sample), in six parts by area, lowest mutation score first, one session at a time before TL-rulings. TL-survivors is dropped; its findings row goes to TL-backfill-6 | Nathaniel, "Do the full back-fill", against the recommendation (the sample's hit rate was 1 in 21 for about 2% of the weekly limit, so roughly a quarter of a week for about 14 bugs) |
 | 2026-12-11 | The R&D look leak TL-backfill-4 found is fixed in its own slice, FX-look-leak, right after TL-backfill-4 and before TL-backfill-5 | Nathaniel, "Use recommendation". Fix-now: a hidden-information leak in play |
+| 2026-12-11 | FX-look-leak adds 43 `NO_ZONE` invariant baseline entries for its R&D look tests, tagged area 13, which owns the cause (looked-at cards leave R&D's list while still marked as in R&D) | Nathaniel, "Use recommendation". Same cause as the accepted Accelerated Beta Test (2026-11-21) and Architect (2026-11-22) entries; the leak fix ships now and area 13 fixes the cause once |
 
 ## Not yet decided
 
