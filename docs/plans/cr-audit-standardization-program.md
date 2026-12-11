@@ -10,8 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.42`). Na
 
 ## Waiting on you
 
-- **Fix the frame-count tell in FX-access-leak too?** The game host sends every client a new snapshot after every move, including the Corp's hidden decline of an ambush, so a spectator who counts snapshots may still tell an ambush from a plain card after this slice's fix (CR 10.2.2b). A game test confirms it: over a real connection a spectator gets 7 snapshots for a declined Snare! and 6 for a plain PAD Campaign. The likely fix is small: skip sending a client a snapshot identical to its last one. Recommended: fix it in FX-access-leak's game PR.
-- **Add a tooling slice for the whole-engine mutation baseline?** Run 48602091576 lost 19 of its 60 chunks to GitHub's 6-hour job limit, and 3 more failed fast with no report, so it covers about half the engine. Recommended: yes, after FX-access-leak: smaller chunks, re-run only the lost ones, and find why 3 failed; file the survivors of the chunks that finished meanwhile.
+Nothing.
 
 ## Why
 
@@ -738,6 +737,8 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-11 | The R&D look leak TL-backfill-4 found is fixed in its own slice, FX-look-leak, right after TL-backfill-4 and before TL-backfill-5 | Nathaniel, "Use recommendation". Fix-now: a hidden-information leak in play |
 | 2026-12-11 | FX-look-leak adds 43 `NO_ZONE` invariant baseline entries for its R&D look tests, tagged area 13, which owns the cause (looked-at cards leave R&D's list while still marked as in R&D) | Nathaniel, "Use recommendation". Same cause as the accepted Accelerated Beta Test (2026-11-21) and Architect (2026-11-22) entries; the leak fix ships now and area 13 fixes the cause once |
 | 2026-12-11 | The two leaks TL-backfill-5 found (remote ambush access, The Foundry's search offer) are fixed in one slice, FX-access-leak, before TL-backfill-6 | Nathaniel, "Use recommendation". Fix-now: hidden-information leaks in play |
+| 2026-12-11 | FX-access-leak also fixes the snapshot frame-count tell in its game PR: the host stops sending a client a snapshot identical to its last one, since a spectator counted 7 snapshots for a declined Snare! against 6 for a plain card (CR 10.2.2b) | Nathaniel, "Use recommendation for 1". Same leak the slice was started for |
+| 2026-12-11 | Whether to add a tooling slice for the whole-engine mutation baseline (run 48602091576 lost 19 of 60 chunks to the 6-hour job limit and 3 to early failures) waits until the run finishes and its results are read | Nathaniel, "wait to see what we get back before deciding" |
 
 ## Not yet decided
 
