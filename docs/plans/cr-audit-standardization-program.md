@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.41`). Na
 
 ## Waiting on you
 
-Nothing.
+- **Let FX-look-leak add about 30 known-failure entries for the new R&D look tests?** The leak fix works: one rule in the seat filter hides a look choice's option count from the other seat (Psychokinesis, Poétrï, Architect, Architect Deployment Test). But every test that runs a look trips a known engine check: the looked-at cards leave R&D's list while still marked as in R&D. That is the same cause as the accepted Accelerated Beta Test (2026-11-21) and Architect (2026-11-22) entries, and area 13 owns it. A new entry needs your dated decision. Recommended: yes, tagged area 13, so the leak fix ships now and area 13 fixes the cause once.
 
 ## Why
 
