@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.41`). Na
 
 ## Waiting on you
 
-Nothing.
+- **Fix-now: the Runner can see what kind of cards the Corp looks at in R&D.** TL-backfill-4's test (confirmed by seat-view-checker) shows that while the Corp looks at R&D's top 5 with Psychokinesis, the Runner's view lets it count the agendas, assets and upgrades among them; Poétrï and Epiphany Analytica leak the same way (CR 10.2.2a). The fix changes the engine, which TL-backfill-4 is writing tests in now. Recommended: a fix slice for these looks, started as soon as TL-backfill-4 merges and before TL-backfill-5, with cr-checker and seat-view-checker, an engine release and the game pin.
 
 ## Why
 
