@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.43`). Na
 
 ## Waiting on you
 
-Nothing.
+- **Two more hidden-information leaks of the same kind, found by FX-swap-reveal's seat-view-checker, both older than its branch.** (1) Mitra Aman opens the Corp's "may swap" choice only when HQ or Archives holds ice it could swap, so the Runner learns whether it does (CR 10.2.2a, 10.2.2b). (2) The devas (Aghora, Sadyojata, Vamadeva) swap at once when the grip holds one deva and open a choice when it holds two or more, so the Corp learns which (CR 10.2.2a). Both are in the same file as Toshiyuki Sakai's fix and take the same fix: always open the choice. Recommended: fix both in FX-swap-reveal, before it opens its engine PR.
 
 ## Why
 
