@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.42`). Na
 
 ## Waiting on you
 
-Nothing.
+- **Two more hidden-information slips, older than FX-access-leak, found by its seat-view-checker run.** (1) Toshiyuki Sakai opens the Corp's swap choice only when HQ holds an agenda or asset, so the Runner learns whether one is there (CR 10.2.2a, 10.2.2b). (2) RNG Key's "reveal" only writes a log line, so the Corp and spectators never see the card the Runner reveals (CR 1.21.3, 10.2.3b). Both are small engine fixes with a test. Recommended: fix both in one small engine slice, FX-swap-reveal, right after FX-access-leak and before TL-backfill-6, so FX-access-leak ships as it is.
 
 ## Why
 
