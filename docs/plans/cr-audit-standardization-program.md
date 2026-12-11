@@ -10,7 +10,8 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.44`). Na
 
 ## Waiting on you
 
-Nothing.
+- **The whole-engine mutation baseline finished, half-covered.** Run 48602091576 reported on 30 of 60 chunks: 54,982 mutants, 55.1% killed, 15,717 survivors and 8,975 lines no test reaches. 27 chunks hit GitHub's 6-hour job limit, and 3 (31, 39, 57) stopped at once because a guard test that reads the engine's source ("every access goes through the access procedure") fails on Stryker's rewritten source. Recommended: a tooling slice, TL-mutation-baseline, after TL-backfill-6: smaller chunks so none reaches 6 hours, keep source-reading guard tests out of Stryker's run, re-run the 30 missing chunks, and file the results as one row per file under its owning area (worst scores first), not one row per survivor.
+- **Start TL-backfill-6**, the last back-fill part (run flow, setup and end, areas 10–13 and the cut rows). Recommended: yes, now; the engine is free.
 
 ## Why
 
