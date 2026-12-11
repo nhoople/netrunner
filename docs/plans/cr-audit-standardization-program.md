@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.44`). Na
 
 ## Waiting on you
 
-Nothing.
+- **Two hidden-information leaks found by TL-backfill-6, confirmed by seat-view-checker, passed on by the game to the Runner and spectators.** (1) Trick of Light and Hearts and Minds offer a different number of destinations depending on whether a facedown card is an agenda, so the Runner learns which it is (CR 10.2.2a). (2) While the Corp arranges R&D's top cards with Shiro (probably Anansi and Cataloguer too), the first card placed gets an id in the Runner's view, so the Runner learns which card went first (CR 8.3.3, 8.3.3a). Both fixes are small and follow code already in the engine. Recommended: one fix slice, FX-move-arrange, right after TL-backfill-6 merges and before TL-mutation-baseline.
 
 ## Why
 
