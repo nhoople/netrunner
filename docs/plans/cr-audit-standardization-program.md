@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.41`). Na
 
 ## Waiting on you
 
-Nothing.
+- **Fix-now: spectators can see an accessed ambush card in a remote.** TL-backfill-5's test (confirmed by seat-view-checker) shows that when the Runner accesses a facedown Ganked! or Snare! in a remote server, the Corp's choice labels name the card, and the spectator view and the game log show them (CR 7.1.2, 1.21.2, 10.2.2a). It is in the released engine today; FX-look-leak does not cover it. The fix is small: one more case in the seat filter's hidden-choice rule. Recommended: a fix slice, FX-access-leak, started now and holding like TL-backfill-5, pushing after FX-look-leak's release, with its own engine release and game pin. A second possible leak (The Foundry's search offer) is still being checked; if confirmed, it joins this slice.
 
 ## Why
 
