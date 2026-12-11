@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.44`). Th
 
 ## Waiting on you
 
-Nothing.
+- **The Trick of Light leak has the same cause in about 16 other Corp advancement choices**, found by FX-move-arrange's seat-view-checker and older than its branch: Reconstruction Contract, Herald, Firmware Updates, Space Camp, Builder, PAD Factory, Puppet Master, Audacity, Red Planet Couriers, Early Premiere, Hollywood Renovation, Success and a few more. Each checks whether a facedown card can be advanced, opens no choice when none can, and shows how many can, so the Runner learns what the facedown cards are (CR 10.2.2a, 10.2.2b). Recommended: one fix slice, FX-advance-targets, right after FX-move-arrange: one shared "installed cards you can advance" helper that hides the count and always opens the choice, used by all of them, with rules-only tests.
 
 ## Why
 
