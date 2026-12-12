@@ -6,7 +6,7 @@
 
 **Status:** active. Updated 2026-12-10.
 
-Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.46`). The full test-writer back-fill of the done areas' fixed findings is done, in six parts: about 260 rows, 33 of them catching an engine bug, filed to their owners. The hidden-information leaks it and the fix slices turned up are fixed (FX-look-leak, FX-access-leak, FX-swap-reveal, FX-move-arrange, FX-advance-targets). The first whole-engine mutation baseline reported on half its chunks; TL-mutation-baseline is finishing and filing it (weekly limit 37% at its start).
+Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.46`). The full test-writer back-fill of the done areas' fixed findings is done, in six parts: about 260 rows, 33 of them catching an engine bug, filed to their owners. The hidden-information leaks it and the fix slices turned up are fixed (FX-look-leak, FX-access-leak, FX-swap-reveal, FX-move-arrange, FX-advance-targets). The first whole-engine mutation baseline reported on half its chunks; TL-mutation-baseline is finishing and filing it (weekly limit 37% at its start). Its run is slow (unpriced timeouts; chunk 8 hit 6 hours); Nathaniel chose to let it finish, then fix and re-run the failed chunks (2026-12-12).
 
 ## Waiting on you
 
