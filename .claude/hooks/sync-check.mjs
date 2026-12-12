@@ -8,6 +8,12 @@
 // the report separates this checkout's problems from branches a running
 // session may own.
 //
+// An archived session's meta worktree folder stays under .claude/worktrees/:
+// the app keeps it ready and reuses it for a new session, or removes it
+// itself. Such a folder is detached, clean, on main, and holds no inner repo
+// worktree. It is not a sync problem and no one should delete it, so the
+// report calls it a reuse folder and stays silent when that is all it finds.
+//
 // Test: node --test .claude/hooks/
 
 import { spawn, spawnSync } from "node:child_process";
@@ -26,7 +32,7 @@ const FETCH_TIMEOUT_MS = 8000;
 
 function git(cwd, args) {
   const r = spawnSync("git", ["-C", cwd, ...args], { encoding: "utf8" });
-  return { ok: r.status === 0, out: (r.stdout || "").trim() };
+  return { ok: r.status === 0, out: (r.stdout || "").trimEnd() };
 }
 
 function fetch(cwd) {
@@ -48,7 +54,8 @@ export function parseWorktrees(porcelain) {
   const out = [];
   let cur = null;
   for (const line of porcelain.split("\n")) {
-    if (line.startsWith("worktree ")) { cur = { path: line.slice(9), branch: null }; out.push(cur); }
+    if (line.startsWith("worktree ")) { cur = { path: line.slice(9), branch: null, head: null }; out.push(cur); }
+    else if (cur && line.startsWith("HEAD ")) cur.head = line.slice(5);
     else if (cur && line.startsWith("branch refs/heads/")) cur.branch = line.slice(18);
   }
   return out;
@@ -63,7 +70,15 @@ export function readRepo(root, repo, fetched) {
   const [ahead, behind] = git(path, ["rev-list", "--left-right", "--count", `${repo.base}...origin/${repo.base}`])
     .out.split(/\s+/).map(Number);
   const worktrees = parseWorktrees(git(path, ["worktree", "list", "--porcelain"]).out)
-    .filter((w) => resolve(w.path) !== path);
+    .filter((w) => resolve(w.path) !== path)
+    .map((w) => {
+      if (w.branch) return w;
+      // A detached worktree: is it clean, and is its commit already on the base?
+      const status = git(w.path, ["status", "--porcelain"]);
+      const clean = status.ok && status.out === "";
+      const onBase = !!w.head && git(path, ["merge-base", "--is-ancestor", w.head, `origin/${repo.base}`]).ok;
+      return { ...w, clean, onBase };
+    });
   const branches = git(path, ["for-each-ref", "--format=%(refname:short)\t%(upstream:track)", "refs/heads/"]).out
     .split("\n").filter(Boolean)
     .map((l) => l.split("\t"))
@@ -81,7 +96,10 @@ export function readRepo(root, repo, fetched) {
 export function summarize(repos, { root, projectDir }) {
   const rel = (p) => relative(root, p) || ".";
   const mine = (p) => projectDir && resolve(p) === resolve(projectDir);
-  const fix = [], inUse = [], leftover = [], unmerged = [], notes = [];
+  const fix = [], inUse = [], leftover = [], unmerged = [], notes = [], ready = [];
+  // Every worktree of an inner repo: a meta folder holding one is in use.
+  const inner = repos.filter((r) => !r.missing && r.dir !== ".").flatMap((r) => r.worktrees || []).map((w) => resolve(w.path));
+  const holdsInner = (p) => inner.some((q) => q.startsWith(resolve(p) + "/"));
 
   for (const r of repos) {
     if (r.missing) { fix.push(`${r.name}: checkout missing at ${rel(r.path)}`); continue; }
@@ -101,7 +119,17 @@ export function summarize(repos, { root, projectDir }) {
       else unmerged.push(label);
     }
     for (const w of r.worktrees.filter((w) => !w.branch)) {
-      inUse.push(`${r.name} detached worktree ${rel(w.path)}${mine(w.path) ? " (this session)" : ""}`);
+      if (r.dir === "." && w.clean && w.onBase && !mine(w.path) && !holdsInner(w.path)) {
+        ready.push(rel(w.path));
+        continue;
+      }
+      const why = [
+        mine(w.path) && "this session",
+        w.clean === false && "uncommitted changes",
+        w.onBase === false && `commit not on ${r.base}`,
+        r.dir === "." && holdsInner(w.path) && "holds an inner repo worktree",
+      ].filter(Boolean);
+      inUse.push(`${r.name} detached worktree ${rel(w.path)}${why.length ? ` (${why.join(", ")})` : ""}`);
     }
   }
 
@@ -113,6 +141,7 @@ export function summarize(repos, { root, projectDir }) {
   section("Leftover branches with no worktree (/sync can delete them):", leftover);
   section("Branches with unmerged work and no worktree (find whose they are before deleting):", unmerged);
   section("Branches and worktrees in use, likely by a slice session (leave them; check mcp__ccd_session_mgmt__list_sessions before touching):", inUse);
+  section("The app's reuse folders (clean, on main, no slice inside; the app reuses or removes them itself, so /sync leaves them and no one deletes them):", ready);
   section("Notes:", notes);
   lines.push("Never sync, delete or rebase another session's branch or worktree. Tell Nathaniel what this found in one or two lines before starting his request.");
 

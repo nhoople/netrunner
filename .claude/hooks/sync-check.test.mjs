@@ -54,6 +54,38 @@ test("only branches in use is reported without a banner", () => {
   assert.match(r.context, /in use/);
 });
 
+test("the app's clean reuse folders on main are not called in use", () => {
+  // An archived session's meta folder stays for the app to reuse. The check
+  // called it "in use", so a sync removed two of them (2026-12-11).
+  const kept = { path: "/w/.claude/worktrees/kept", branch: null, head: "a", clean: true, onBase: true };
+  assert.equal(summarize([clean({ worktrees: [kept] })], { root }), null, "only reuse folders: silent");
+
+  const r = summarize([
+    clean({
+      worktrees: [
+        kept,
+        { path: "/w/.claude/worktrees/dirty", branch: null, head: "b", clean: false, onBase: true },
+        { path: "/w/.claude/worktrees/ahead", branch: null, head: "c", clean: true, onBase: false },
+        { path: "/w/.claude/worktrees/slice", branch: null, head: "d", clean: true, onBase: true },
+        { path: "/w/.claude/worktrees/mine", branch: null, head: "e", clean: true, onBase: true },
+      ],
+    }),
+    clean({
+      dir: "netrunner-engine", name: "netrunner-engine", base: "master", branch: "master", path: "/w/netrunner-engine",
+      worktrees: [{ path: "/w/.claude/worktrees/slice/netrunner-engine", branch: "claude/s2" }],
+      branches: [{ name: "claude/s2", gone: false, merged: false, worktree: "/w/.claude/worktrees/slice/netrunner-engine" }],
+    }),
+  ], { root, projectDir: "/w/.claude/worktrees/mine" });
+  const [inUse, ready] = r.context.split("The app's reuse folders");
+  assert.match(ready, /- \.claude\/worktrees\/kept\n/);
+  assert.doesNotMatch(inUse, /worktrees\/kept\b/);
+  assert.match(inUse, /detached worktree \.claude\/worktrees\/dirty \(uncommitted changes\)/);
+  assert.match(inUse, /detached worktree \.claude\/worktrees\/ahead \(commit not on main\)/);
+  assert.match(inUse, /detached worktree \.claude\/worktrees\/slice \(holds an inner repo worktree\)/);
+  assert.match(inUse, /detached worktree \.claude\/worktrees\/mine \(this session\)/);
+  assert.equal(r.needsSync, false);
+});
+
 test("a missing checkout or failed fetch is reported", () => {
   const r = summarize([clean({ fetched: false }), { name: "netrunner-game", path: "/w/netrunner-game", missing: true }], { root });
   assert.match(r.context, /netrunner-game: checkout missing at netrunner-game/);
@@ -62,7 +94,7 @@ test("a missing checkout or failed fetch is reported", () => {
 
 test("parses git worktree list --porcelain", () => {
   const wts = parseWorktrees("worktree /w\nHEAD abc\nbranch refs/heads/main\n\nworktree /w/t\nHEAD def\ndetached\n");
-  assert.deepEqual(wts, [{ path: "/w", branch: "main" }, { path: "/w/t", branch: null }]);
+  assert.deepEqual(wts, [{ path: "/w", branch: "main", head: "abc" }, { path: "/w/t", branch: null, head: "def" }]);
 });
 
 test("reads a real checkout: off branch, gone, merged, unmerged, and worktree branches", () => {
@@ -85,13 +117,17 @@ test("reads a real checkout: off branch, gone, merged, unmerged, and worktree br
   g(work, "switch", "-qc", "claude/wip", "main"); commit("three");
   // in a worktree.
   g(work, "worktree", "add", "-q", "-b", "claude/s1", join(tmp, "wt"), "main");
+  // detached worktrees: one on main and clean, one with a change.
+  g(work, "worktree", "add", "-q", "--detach", join(tmp, "kept"), "main");
+  g(work, "worktree", "add", "-q", "--detach", join(tmp, "dirty"), "main");
+  writeFileSync(join(tmp, "dirty", "f"), "changed");
   // the main checkout is left on a fresh branch with a change.
   g(work, "switch", "-qc", "claude/here", "main");
   writeFileSync(join(work, "f"), "dirty");
 
   const r = readRepo(tmp, { dir: "work", name: "work", base: "main" }, true);
   assert.equal(r.branch, "claude/here");
-  assert.equal(r.dirty.length, 1);
+  assert.deepEqual(r.dirty, [" M f"], "the status line keeps its leading space, so the file name is whole");
   assert.equal(r.ahead, 0);
   const byName = Object.fromEntries(r.branches.map((b) => [b.name, b]));
   assert.equal(byName["claude/here"], undefined, "the checked-out branch is reported once, as off-branch");
@@ -99,6 +135,9 @@ test("reads a real checkout: off branch, gone, merged, unmerged, and worktree br
   assert.equal(byName["claude/wip"].merged, false);
   assert.equal(byName["claude/wip"].worktree, null);
   assert.match(byName["claude/s1"].worktree, /wt$/);
+  const detached = Object.fromEntries(r.worktrees.filter((w) => !w.branch).map((w) => [w.path.split("/").pop(), w]));
+  assert.deepEqual([detached.kept.clean, detached.kept.onBase], [true, true]);
+  assert.deepEqual([detached.dirty.clean, detached.dirty.onBase], [false, true]);
 });
 
 test("run as the SessionStart hook, it prints its report for the session", () => {
