@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.46`). Th
 
 ## Waiting on you
 
-Nothing.
+- **TL-mutation-baseline: the full run is slower than planned (asked 2026-12-12).** Run 48935712626 has 26 of 199 chunks done. Chunks average 181 minutes against the planned 135, and chunk 8 hit GitHub's 6-hour limit, because the cost table did not price mutants that time out. At this pace the run ends about Monday 07:00 UTC, past the brief's one-weekend stop rule, and is missing at least chunk 8. Choose: let it run, then fix the pricing and the 30-second timeout and re-run only the failed chunks; or cancel now, fix, and start a fresh full run (losing about 13 hours of results). The engine repo is public, so the CI minutes are free. Recommended: let it run, then fix. Blocks: re-running the failed chunks and recording TL-mutation-baseline.
 
 ## Why
 
