@@ -6,11 +6,11 @@
 
 **Status:** active. Updated 2026-12-10.
 
-Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.46`). The full test-writer back-fill of the done areas' fixed findings is done, in six parts: about 260 rows, 33 of them catching an engine bug, filed to their owners. The hidden-information leaks it and the fix slices turned up are fixed (FX-look-leak, FX-access-leak, FX-swap-reveal, FX-move-arrange, FX-advance-targets). The first whole-engine mutation baseline reported on half its chunks; TL-mutation-baseline is finishing and filing it (weekly limit 37% at its start).
+Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.46`). The full test-writer back-fill of the done areas' fixed findings is done, in six parts: about 260 rows, 33 of them catching an engine bug, filed to their owners. The hidden-information leaks it and the fix slices turned up are fixed (FX-look-leak, FX-access-leak, FX-swap-reveal, FX-move-arrange, FX-advance-targets). The first whole-engine mutation baseline reported on half its chunks; TL-mutation-baseline is finishing and filing it (weekly limit 37% at its start). Its run is slow (unpriced timeouts; chunk 8 hit 6 hours); Nathaniel chose to let it finish, then fix and re-run the failed chunks (2026-12-12).
 
 ## Waiting on you
 
-- **TL-mutation-baseline: the full run is slower than planned (asked 2026-12-12).** Run 48935712626 has 26 of 199 chunks done. Chunks average 181 minutes against the planned 135, and chunk 8 hit GitHub's 6-hour limit, because the cost table did not price mutants that time out. At this pace the run ends about Monday 07:00 UTC, past the brief's one-weekend stop rule, and is missing at least chunk 8. Choose: let it run, then fix the pricing and the 30-second timeout and re-run only the failed chunks; or cancel now, fix, and start a fresh full run (losing about 13 hours of results). The engine repo is public, so the CI minutes are free. Recommended: let it run, then fix. Blocks: re-running the failed chunks and recording TL-mutation-baseline.
+Nothing.
 
 ## Why
 
