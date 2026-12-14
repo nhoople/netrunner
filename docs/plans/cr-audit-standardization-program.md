@@ -10,7 +10,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.46`). Th
 
 ## Waiting on you
 
-Nothing.
+- **The nightly rotation's nights run about 11 hours, not 6 to 10.** The first full run measured the engine at about 36,700 test-minutes, not 28,900, so each of the 7 nights holds about 5,240 minutes: at 8 jobs at once that is about 11 hours, from 7:17 PM to about 6 AM Central. 10 jobs at once would bring it to about 9 hours, but leaves pull requests only 10 of the account's 20 runners. Recommended: keep 8 jobs and accept about 11-hour nights, since they run overnight and finish long before the next; skipping static mutants, the other open question, would shorten them. Blocks: merging the rotation PR.
 
 ## Why
 
