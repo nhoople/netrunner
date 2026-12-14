@@ -4,13 +4,13 @@
 
 ## Where it stands
 
-**Status:** active. Updated 2026-12-10.
+**Status:** active. Updated 2026-12-14.
 
-Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.46`). The full test-writer back-fill of the done areas' fixed findings is done, in six parts: about 260 rows, 33 of them catching an engine bug, filed to their owners. The hidden-information leaks it and the fix slices turned up are fixed (FX-look-leak, FX-access-leak, FX-swap-reveal, FX-move-arrange, FX-advance-targets). The first whole-engine mutation baseline reported on half its chunks; TL-mutation-baseline is finishing and filing it (weekly limit 37% at its start). Its run is slow (unpriced timeouts; chunk 8 hit 6 hours); Nathaniel chose to let it finish, then fix and re-run the failed chunks (2026-12-12).
+Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B (engine `v1.148.46`). The full test-writer back-fill of the done areas' fixed findings is done, in six parts: about 260 rows, 33 of them catching an engine bug, filed to their owners. The hidden-information leaks it and the fix slices turned up are fixed (FX-look-leak, FX-access-leak, FX-swap-reveal, FX-move-arrange, FX-advance-targets). The first whole-engine mutation baseline reported on half its chunks; TL-mutation-baseline is finishing and filing it (weekly limit 37% at its start). Its run is slow (unpriced timeouts; chunk 8 hit 6 hours); Nathaniel chose to let it finish, then fix and re-run the failed chunks (2026-12-12), and to keep the nightly rotation at 8 jobs with about 11-hour nights (2026-12-14).
 
 ## Waiting on you
 
-- **The nightly rotation's nights run about 11 hours, not 6 to 10.** The first full run measured the engine at about 36,700 test-minutes, not 28,900, so each of the 7 nights holds about 5,240 minutes: at 8 jobs at once that is about 11 hours, from 7:17 PM to about 6 AM Central. 10 jobs at once would bring it to about 9 hours, but leaves pull requests only 10 of the account's 20 runners. Recommended: keep 8 jobs and accept about 11-hour nights, since they run overnight and finish long before the next; skipping static mutants, the other open question, would shorten them. Blocks: merging the rotation PR.
+Nothing.
 
 ## Why
 
@@ -751,6 +751,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-11 | TL-backfill-6's two leaks (Trick of Light and Hearts and Minds' destination count; Shiro's arrange order) are fixed in one slice, FX-move-arrange, started now, before TL-mutation-baseline | Nathaniel, "Use recommendations". Fix-now: hidden-information leaks in play |
 | 2026-12-11 | The 16 or so Corp advancement choices with Trick of Light's leak are fixed in one slice, FX-advance-targets, after FX-move-arrange and before TL-mutation-baseline, through one shared helper rather than path by path | Nathaniel, "Use recommendation". Fix-now: hidden-information leaks in play |
 | 2026-12-12 | The whole-engine mutation baseline moves from a quarter of the engine each Saturday to a nightly rotation by area, at most 8 jobs at once so pull-request checks keep runners: every file each week, sized from the full run's timings. TL-mutation-baseline does it after the full run reports | Nathaniel, "Yes, add the nightly rotation", after asking why the run takes so long (a full run is about 28,900 machine-minutes) |
+| 2026-12-14 | The nightly rotation keeps at most 8 jobs at once and its nights run about 11 hours (7:17 PM to about 6 AM Central), over the 6 to 10 hours first approved: the full run measured the engine at about 36,700 test-minutes, and the 5-second mutant timeout did not bring nights under 10 hours. 10 jobs (about 8.7 hours) would leave pull requests only 10 of the account's 20 runners | Nathaniel, "Use recommendation" (meta #678) |
 
 ## Not yet decided
 
