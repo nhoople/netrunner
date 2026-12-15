@@ -8,9 +8,12 @@
 //   node .claude/skills/plan-status/plan-status.mjs           JSON on stdout
 //   node .claude/skills/plan-status/plan-status.mjs --check   fail on format problems
 //   node .claude/skills/plan-status/plan-status.mjs --out DIR write DIR/plan-status.json
-//        (plans, slices, waiting, findings, path, weeks, known, leftovers) for the status page
+//        (plans, slices, waiting, findings, path, weeks, methods, known, leftovers) for the status page
 //   node .claude/skills/plan-status/plan-status.mjs --report   the known failures by area,
-//        the open findings in finished areas and the findings by week, as text
+//        the open findings in finished areas, the findings by week and by method, as text
+//   node .claude/skills/plan-status/plan-status.mjs --fill-method
+//        adds a Method column after Source to each findings table that has none, and
+//        fills each empty Method cell from its row's Source; prints what it set
 //   node .claude/skills/plan-status/plan-status.mjs --read PLAN [--section NAME] [--slice ID] [--findings AREA]
 //        prints only those parts of one plan (each may repeat), so a coordinator
 //        need not read the whole plan and findings file; with none, lists its sections
@@ -63,20 +66,25 @@ function splitRow(line) {
 
 // Sections by "## " heading; each holds its lines, with "### " groups kept inline.
 // Headings inside code fences are text. A name used twice is listed in out.duplicates.
+// out.starts gives the line index (from 0) where each section's body begins.
 function sections(text) {
   const out = new Map();
   out.duplicates = [];
+  out.starts = new Map();
   let name = null;
   let fenced = false;
-  for (const line of text.split('\n')) {
+  text.split('\n').forEach((line, n) => {
     if (FENCE.test(line)) fenced = !fenced;
     const h = !fenced && /^## (.+?)\s*$/.exec(line);
     if (h) {
       name = h[1];
       if (out.has(name)) out.duplicates.push(name);
-      else out.set(name, []);
+      else {
+        out.set(name, []);
+        out.starts.set(name, n + 1);
+      }
     } else if (name) out.get(name).push(line);
-  }
+  });
   return out;
 }
 
@@ -139,6 +147,70 @@ export function partOf(id) {
   return m ? m[1] : null;
 }
 
+// How a finding was found: the Method column of every findings table
+// (docs/how-we-work.md, Findings). "unknown" is for rows filled in from a
+// Source that does not say.
+export const METHODS = [
+  'fuzz', 'mutation', 'test-writer', 'sweep', 'cr-checker', 'seat-view-checker', 'code-review', 'gap-finder',
+  'rulings', 'jinteki', 'second reader', 'playouts', 'invariants', 'check', 'test audit', 'by hand', 'unknown',
+];
+
+// The Method a Source cell names, for filling the column in: the method named
+// first wins ("RF-2, cr-checker" is cr-checker; "jnet, invariants" is jinteki).
+// "unknown" when the Source names only a slice or a PR.
+const METHOD_WORDS = [
+  [/cr-checker/i, 'cr-checker'],
+  [/seat-view-checker/i, 'seat-view-checker'],
+  [/\/code-review|\bcode review/i, 'code-review'],
+  [/stryker|mutation/i, 'mutation'],
+  [/fuzz/i, 'fuzz'],
+  [/test-writer|\bTL-backfill/i, 'test-writer'],
+  [/gap-finder/i, 'gap-finder'],
+  [/second reader|\bP1-o2?\b/i, 'second reader'],
+  [/\bjnet\b|jinteki|\bP1-l\b/i, 'jinteki'],
+  [/ruling|\bP1-m\b/i, 'rulings'],
+  [/\bsweep\b|\bPF-S\d|\bS[123][a-m]\b/i, 'sweep'],
+  [/\bplayouts\b|TL-full-games|TL-meta-decks|\bbots\b|\bP1-c\b/i, 'playouts'],
+  [/invariant|TL-run-checks|\bP1-a\b/i, 'invariants'],
+  [/kind liveness|kind and phrase|phrase check|citation|IR names guard|label|TL-coverage|coverage report|timing walk|TL-check-audit|play-check|\bP1-[bdghijknpqrstu]2?\b/i, 'check'],
+  [/test-quality|test quality/i, 'test audit'],
+  [/hand check|by hand|verification table|game check|coordinator check/i, 'by hand'],
+];
+export function methodFromSource(source) {
+  const text = plain(source || '');
+  let best = null;
+  for (const [re, method] of METHOD_WORDS) {
+    const m = re.exec(text);
+    if (m && (!best || m.index < best.at)) best = { at: m.index, method };
+  }
+  return best ? best.method : 'unknown';
+}
+
+// A finding as it was first written, for following one row through the
+// history: its struck-out text when fixed ("~~A bug~~ Fixed in …"), lower
+// case, letters and digits only, cut short so a later edit at its end does not
+// make it a new row.
+export function findingKey(cell) {
+  const raw = (cell || '').trim();
+  const struck = /^~~(.+?)~~/.exec(raw);
+  return plain(struck ? struck[1] : raw).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 48);
+}
+
+// The area a finding is about: the first "(moved from …)" or "(from …)" note
+// in its Area cell, or the area it is under.
+export function findingOrigin(cell) {
+  const m = /\((?:moved )?from (?:area )?([^()]+(?:\([^)]*\))?[^()]*)\)/i.exec(plain(cell || ''));
+  return m ? m[1].trim() : findingGroup(cell || '');
+}
+
+// A fixed finding names the PR that fixed it or its test (Nathaniel,
+// 2026-12-08), in its Finding cell: "Fixed in engine #1146", or a test file.
+const NAMES_PR_OR_TEST = /#\d+|\.test\.[cm]?[jt]sx?\b|\btests?\/[\w.-]/;
+// Fixed rows that named neither when the check came in (TL-convergence-chart,
+// 2026-12-14), by the start of their finding. Grandfathered; add none.
+export const FIXED_BEFORE_CHECK = ['Breach prints "2[credit]: +4 strength", its card data says +3'];
+const grandfathered = (key) => FIXED_BEFORE_CHECK.some((g) => key.startsWith(findingKey(g)));
+
 // Findings tables in blocks of lines ({ name, lines }): counts by status and
 // group, and each row. A table with no Area column belongs to its plan as a
 // whole (planOwned).
@@ -163,18 +235,42 @@ function readFindings(sources, problems) {
       }
       const fi = col(t.header, ['finding']);
       const ai = col(t.header, ['area']);
+      const mi = col(t.header, ['method']);
       const planOwned = ai < 0;
+      if (mi < 0) problems.push(`a findings table (line ${t.line + 1} of ${name}) has no Method column: add one after Source, as docs/how-we-work.md (Findings) says`);
       for (const r of t.rows) {
+        const label = plain(r.cells[fi >= 0 ? fi : 0] || '').slice(0, 60);
+        if (r.cells.length !== t.header.length) {
+          problems.push(`finding "${label}" (line ${r.line + 1} of ${name}) has ${r.cells.length} cells, and its table's header ${t.header.length}: a cell is missing, or a "|" in the text is not written "\\|"`);
+          continue;
+        }
         const s = plain(r.cells[si] || '').toLowerCase();
         if (!FINDING_STATUSES.includes(s)) {
           problems.push(`finding "${plain(r.cells[0]).slice(0, 40)}" has status "${s}", not one of: ${FINDING_STATUSES.join(', ')}`);
           continue;
         }
+        const method = mi >= 0 ? plain(r.cells[mi] || '').toLowerCase() : '';
+        if (mi >= 0 && !METHODS.includes(method)) {
+          problems.push(`finding "${label}" ${method ? `has method "${method}", not` : 'has no Method; give'} one of: ${METHODS.join(', ')}`);
+        }
+        const key = findingKey(r.cells[fi >= 0 ? fi : 0]);
+        if (s === 'fixed' && !NAMES_PR_OR_TEST.test(r.cells[fi >= 0 ? fi : 0] || '') && !grandfathered(key)) {
+          problems.push(`finding "${label}" is fixed but names no PR and no test: add "Fixed in <repo> #<PR>" (a PR whose Proof names the test) or the test file, as docs/how-we-work.md (Findings) says`);
+        }
         findings[s]++;
         const g = findingGroup(r.cells[planOwned ? 0 : ai] || '');
         findings.byGroup[g] ??= { open: 0, fixed: 0, dropped: 0 };
         findings.byGroup[g][s]++;
-        rows.push({ group: g, area: areaId(g), status: s, finding: fi >= 0 ? plain(r.cells[fi] || '') : '', planOwned });
+        rows.push({
+          group: g,
+          area: areaId(g),
+          origin: planOwned ? g : findingOrigin(r.cells[ai]),
+          status: s,
+          method,
+          key,
+          finding: fi >= 0 ? plain(r.cells[fi] || '') : '',
+          planOwned,
+        });
       }
     }
   }
@@ -255,8 +351,27 @@ function checkNotYetDecided(secs, problems) {
 }
 
 export function readPlan(file) {
-  const text = readFileSync(file, 'utf8');
   const slug = basename(file, '.md');
+  const side = join(dirname(file), slug, 'findings.md');
+  return readPlanText(readFileSync(file, 'utf8'), slug, existsSync(side) ? readFileSync(side, 'utf8') : null);
+}
+
+// The areas and cuts a plan has finished: each whose slice is done, and an
+// area or cut split into parts (5a, 5b; Cut A1, Cut A2) when every part is.
+function finishedAreas(slices) {
+  const done = new Set(slices.filter((s) => s.status === 'done').map((s) => areaId(s.id)).filter(Boolean));
+  for (const id of [...done]) {
+    const whole = partOf(id);
+    if (!whole) continue;
+    const parts = slices.map((s) => areaId(s.id)).filter((a) => partOf(a) === whole);
+    if (parts.every((a) => done.has(a))) done.add(whole);
+  }
+  return done;
+}
+
+// One plan from its text and its findings.md text (null when it has none), so
+// a past version from git reads the same way as the working tree.
+export function readPlanText(text, slug, sideText = null) {
   const problems = [];
   const title = plain((/^# (.+)$/m.exec(text) || [, slug])[1]);
   const secs = sections(text);
@@ -310,21 +425,12 @@ export function readPlan(file) {
   // Findings: a "## Findings" section, or docs/plans/<slug>/findings.md.
   const sources = [];
   if (secs.has('Findings')) sources.push({ name: '"## Findings"', lines: secs.get('Findings') });
-  const side = join(dirname(file), slug, 'findings.md');
-  if (existsSync(side)) sources.push({ name: `${slug}/findings.md`, lines: readFileSync(side, 'utf8').split('\n') });
+  if (sideText !== null) sources.push({ name: `${slug}/findings.md`, lines: sideText.split('\n') });
   const { findings, rows } = readFindings(sources, problems);
 
   // Open findings left in an area whose slice is done. Each moves on to the
   // next area that touches its code, or to the next paired cut's cleanup.
-  const done = new Set(slices.filter((s) => s.status === 'done').map((s) => areaId(s.id)).filter(Boolean));
-  // An area or cut split into parts (5a, 5b; Cut A1, Cut A2) is finished
-  // when every part is.
-  for (const id of [...done]) {
-    const whole = partOf(id);
-    if (!whole) continue;
-    const parts = slices.map((s) => areaId(s.id)).filter((a) => partOf(a) === whole);
-    if (parts.every((a) => done.has(a))) done.add(whole);
-  }
+  const done = finishedAreas(slices);
   findings.doneAreaOpen = rows
     .filter((r) => r.status === 'open' && r.area && done.has(r.area))
     .map(({ area, group, finding }) => ({ area, group, finding }));
@@ -348,7 +454,7 @@ export function readPlan(file) {
     );
   }
 
-  return { slug, file: `docs/plans/${slug}.md`, title, status, updated, summary, waiting, slices, findings, problems };
+  return { slug, file: `docs/plans/${slug}.md`, title, status, updated, summary, waiting, slices, findings, rows, finished: done, problems };
 }
 
 // The Monday (UTC) of the week a date falls in, as YYYY-MM-DD.
@@ -367,6 +473,15 @@ function git(cwd, args) {
 // that touched either, read with the same parser. The current week is the
 // working tree. Empty when there is no git history (a shallow CI checkout
 // has one commit, so it shows one week).
+//
+// Each week also counts the findings filed and fixed since the week before,
+// split by whether the area the finding is about (its "(moved from …)" note,
+// or its group) was already finished when the week began, in the plan as it
+// stood at the end of the week before: filedFinished, filedOpen,
+// fixedFinished, fixedOpen. A finding about no area (Tooling, a TL- slice)
+// counts as open. A row is followed by findingKey, so one whose first words
+// were rewritten counts as filed again. The first week has no week before it:
+// its flows are null.
 export function findingsByWeek(file) {
   const slug = basename(file, '.md');
   const dir = dirname(resolve(file));
@@ -383,17 +498,12 @@ export function findingsByWeek(file) {
     const week = weekOf(date);
     if (!lastOfWeek.has(week)) lastOfWeek.set(week, sha); // git log is newest first
   }
-  const countAt = (read) => {
-    const sources = [];
+  const readAt = (read) => {
     const planText = read(paths[0]);
-    if (planText) {
-      const f = sections(planText).get('Findings');
-      if (f) sources.push({ name: '"## Findings"', lines: f });
-    }
     const side = read(paths[1]);
-    if (side) sources.push({ name: 'findings.md', lines: side.split('\n') });
-    const { findings } = readFindings(sources, []);
-    return { open: findings.open, fixed: findings.fixed, dropped: findings.dropped };
+    if (!planText && !side) return { rows: [], finished: new Set() };
+    const p = readPlanText(planText || '', slug, side || null);
+    return { rows: p.rows, finished: p.finished };
   };
   const show = (sha) => (path) => {
     try {
@@ -402,10 +512,67 @@ export function findingsByWeek(file) {
       return '';
     }
   };
-  const weeks = [...lastOfWeek].map(([week, sha]) => ({ plan: slug, week, ...countAt(show(sha)) }));
-  const now = { plan: slug, week: weekOf(new Date()), ...countAt((path) => (existsSync(join(top, path)) ? readFileSync(join(top, path), 'utf8') : '')) };
-  const rest = weeks.filter((w) => w.week !== now.week);
-  return [...rest, now].filter((w) => w.open + w.fixed + w.dropped > 0).sort((a, b) => a.week.localeCompare(b.week));
+  const now = weekOf(new Date());
+  const states = [...lastOfWeek]
+    .filter(([week]) => week !== now)
+    .map(([week, sha]) => ({ week, ...readAt(show(sha)) }));
+  states.push({ week: now, ...readAt((path) => (existsSync(join(top, path)) ? readFileSync(join(top, path), 'utf8') : '')) });
+  states.sort((a, b) => a.week.localeCompare(b.week));
+  const out = [];
+  let prev = null;
+  for (const st of states) {
+    const count = (s) => st.rows.filter((r) => r.status === s).length;
+    const w = { plan: slug, week: st.week, open: count('open'), fixed: count('fixed'), dropped: count('dropped') };
+    if (w.open + w.fixed + w.dropped === 0) continue;
+    Object.assign(w, prev ? findingFlows(prev.rows, st.rows, prev.finished) : { filedFinished: null, filedOpen: null, fixedFinished: null, fixedOpen: null });
+    out.push(w);
+    prev = st;
+  }
+  return out;
+}
+
+// The findings filed and fixed between two readings of the same tables, split
+// by whether each one's area is in finished (see findingsByWeek).
+export function findingFlows(before, after, finished) {
+  const tally = (rows) => {
+    const m = new Map();
+    for (const r of rows) m.set(r.key, (m.get(r.key) || 0) + 1);
+    return m;
+  };
+  const was = tally(before);
+  const wasFixed = tally(before.filter((r) => r.status === 'fixed'));
+  const flows = { filedFinished: 0, filedOpen: 0, fixedFinished: 0, fixedOpen: 0 };
+  const side = (r) => {
+    const a = areaId(r.origin);
+    return a !== null && (finished.has(a) || finished.has(partOf(a))) ? 'Finished' : 'Open';
+  };
+  for (const r of after) {
+    if (was.get(r.key) > 0) was.set(r.key, was.get(r.key) - 1);
+    else flows[`filed${side(r)}`]++;
+    if (r.status !== 'fixed') continue;
+    if (wasFixed.get(r.key) > 0) wasFixed.set(r.key, wasFixed.get(r.key) - 1);
+    else flows[`fixed${side(r)}`]++;
+  }
+  return flows;
+}
+
+// Findings by the method that found them (the Method column), each plan's
+// open, fixed and dropped. Open and fixed are the real bugs; dropped ones were
+// not. A row from a table with no Method column counts as "unknown".
+export function findingsByMethod(plans) {
+  // A method not on the list (the Plan check fails it) sorts last.
+  const rank = (m) => (METHODS.includes(m) ? METHODS.indexOf(m) : METHODS.length);
+  const out = [];
+  for (const p of plans) {
+    const by = new Map();
+    for (const r of p.rows) {
+      const m = r.method || 'unknown';
+      if (!by.has(m)) by.set(m, { plan: p.slug, method: m, open: 0, fixed: 0, dropped: 0 });
+      by.get(m)[r.status]++;
+    }
+    out.push(...[...by.values()].sort((a, b) => rank(a.method) - rank(b.method)));
+  }
+  return out;
 }
 
 // The engine's known failures by area (tests/generated/known-failures-by-area.json,
@@ -522,6 +689,54 @@ export function readParts(file, requests = []) {
   return out.join('\n\n');
 }
 
+// Fills the Method column of the findings tables in one file's text: the
+// plan's "## Findings" section when inSection, else every table (a
+// findings.md). A table with no Method column gets one after Source (before
+// Status when there is no Source); each empty Method cell gets
+// methodFromSource of its row's Source. Other cells keep their text and
+// spacing. Returns the new text and the methods set, in order.
+export function fillMethod(text, inSection) {
+  const lines = text.split('\n');
+  let base = 0;
+  let block = lines;
+  if (inSection) {
+    const secs = sections(text);
+    // Two "## Findings" sections share one list of lines: --check reports it.
+    if (!secs.has('Findings') || secs.duplicates.includes('Findings')) return { text, set: [] };
+    base = secs.starts.get('Findings');
+    block = secs.get('Findings');
+  }
+  const set = [];
+  // Cells of a raw row, split on "|" not written "\|", spacing kept; [0] is the
+  // text before the first "|".
+  const raw = (line) => line.split(/(?<!\\)\|/);
+  for (const t of tables(block, 'Findings')) {
+    if (col(t.header, ['status']) < 0) continue;
+    let mi = col(t.header, ['method']);
+    const si = col(t.header, ['source']);
+    if (mi < 0) {
+      mi = si >= 0 ? si + 1 : col(t.header, ['status']);
+      const add = (at, cell) => {
+        const c = raw(lines[base + at]);
+        c.splice(mi + 1, 0, cell);
+        lines[base + at] = c.join('|');
+      };
+      add(t.line, ' Method ');
+      add(t.line + 1, '---');
+      for (const r of t.rows) add(r.line, ' ');
+    }
+    for (const r of t.rows) {
+      const c = raw(lines[base + r.line]);
+      if (c[mi + 1] === undefined || c[mi + 1].trim()) continue;
+      const m = methodFromSource(si >= 0 ? splitRow(lines[base + r.line])[si] : '');
+      c[mi + 1] = ` ${m} `;
+      lines[base + r.line] = c.join('|');
+      set.push(m);
+    }
+  }
+  return { text: lines.join('\n'), set };
+}
+
 export function readPlans(dir) {
   return readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
@@ -635,6 +850,24 @@ function main() {
     return;
   }
 
+  if (args.includes('--fill-method')) {
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.md')).sort()) {
+      const file = join(dir, f);
+      const slug = basename(f, '.md');
+      const side = join(dir, slug, 'findings.md');
+      for (const [path, inSection] of [[file, true], [side, false]]) {
+        if (!existsSync(path)) continue;
+        const { text, set } = fillMethod(readFileSync(path, 'utf8'), inSection);
+        if (!set.length) continue;
+        writeFileSync(path, text);
+        const tally = {};
+        for (const m of set) tally[m] = (tally[m] || 0) + 1;
+        console.log(`${relative(root, path)}: set ${set.length} Method cells: ${Object.entries(tally).map(([m, n]) => `${n} ${m}`).join(', ')}`);
+      }
+    }
+    return;
+  }
+
   const plans = readPlans(dir);
   const roadmapFile = join(dir, '..', 'roadmap.md');
   const roadmap = readRoadmap(roadmapFile, plans);
@@ -659,9 +892,10 @@ function main() {
   const known = readKnownFailures(engineDir, plans);
   const weeks = plans.flatMap((p) => (p.findings.open + p.findings.fixed + p.findings.dropped ? findingsByWeek(join(dir, `${p.slug}.md`)) : []));
   const leftovers = plans.flatMap((p) => p.findings.doneAreaOpen.map((r) => ({ plan: p.slug, ...r })));
+  const methods = findingsByMethod(plans);
 
   if (args.includes('--report')) {
-    console.log(report({ known, weeks, leftovers }));
+    console.log(report({ known, weeks, leftovers, methods }));
     return;
   }
 
@@ -698,6 +932,7 @@ function main() {
       ),
       path: roadmap.path,
       weeks,
+      methods,
       known: known ? known.rows : [],
       leftovers,
       knownProblems: known ? known.problems.map((problem) => ({ problem })) : [],
@@ -710,12 +945,13 @@ function main() {
   }
 
   const { problems: _, ...road } = roadmap;
-  console.log(JSON.stringify({ roadmap: road, plans: plans.map(({ problems, ...p }) => p), knownFailures: known, findingsByWeek: weeks }, null, 1));
+  console.log(JSON.stringify({ roadmap: road, plans: plans.map(({ problems, rows, finished, ...p }) => p), knownFailures: known, findingsByWeek: weeks, findingsByMethod: methods }, null, 1));
 }
 
 // The --report text: known failures by area, leftovers in finished areas,
-// and open against fixed findings by week, as a bar chart.
-export function report({ known, weeks, leftovers }) {
+// open against fixed findings by week as a bar chart, the findings filed and
+// fixed each week, and the findings by method.
+export function report({ known, weeks, leftovers, methods = [] }) {
   const out = [];
   if (known) {
     const lists = Object.keys(known.total);
@@ -739,6 +975,13 @@ export function report({ known, weeks, leftovers }) {
   for (const w of weeks) {
     out.push(`${w.plan.slice(0, 24).padEnd(24)} ${w.week}  ${'#'.repeat(Math.round(w.open * scale))}${'+'.repeat(Math.round(w.fixed * scale))}  ${w.open} open, ${w.fixed} fixed`);
   }
+  out.push('', 'Filed and fixed each week (in finished areas / in open areas and the rest)');
+  for (const w of weeks) {
+    const flow = w.filedFinished === null ? 'history starts' : `filed ${w.filedFinished} / ${w.filedOpen}, fixed ${w.fixedFinished} / ${w.fixedOpen}`;
+    out.push(`${w.plan.slice(0, 24).padEnd(24)} ${w.week}  ${flow}`);
+  }
+  out.push('', 'Findings by method (open, fixed, dropped)');
+  for (const m of methods) out.push(`${m.plan.slice(0, 24).padEnd(24)} ${m.method.padEnd(18)} ${m.open} open, ${m.fixed} fixed, ${m.dropped} dropped`);
   return out.join('\n');
 }
 

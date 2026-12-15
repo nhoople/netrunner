@@ -42,6 +42,7 @@ export const NOT_REPO_PATHS = new Map([
   ["datasets/waiting", "plan-status: the status page's data store, not a file"],
   ["datasets/path", "plan-status: the status page's data store, not a file"],
   ["datasets/weeks", "plan-status: the status page's data store, not a file"],
+  ["datasets/methods", "plan-status: the status page's data store, not a file"],
   ["datasets/known", "plan-status: the status page's data store, not a file"],
   ["datasets/leftovers", "plan-status: the status page's data store, not a file"],
   ["data/users/me/check", "plan-status: the status page's data store, not a file"],
