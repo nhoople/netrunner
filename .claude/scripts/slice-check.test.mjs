@@ -81,6 +81,18 @@ test("fails a Found, not fixed row that cites CR 10.2.2a with no fix-now mark or
   assert.deepEqual(unjudgedLeaks(body({ found: "- A leak (CR 10.2.2a)\n  seat-view-checker: nothing leaks" })), []);
 });
 
+test("reads a table's header as no finding, even when it names CR 10.2.2a", () => {
+  // The header that failed engine #1240.
+  const table = [
+    "| Finding | CR | Leak (10.2.2a)? | Owner |",
+    "|---|---|---|---|",
+    "| Let Them Dream's R&D count reads one high | 8.7.2 | seat-view-checker: no leak | area 13 |",
+    "| Muse shows the stack's count to the Corp | 10.2.2a | yes | area 6 |",
+  ].join("\n");
+  const leaks = unjudgedLeaks(body({ found: table }));
+  assert.deepEqual(leaks, ["| Muse shows the stack's count to the Corp | 10.2.2a | yes | area 6 |"]);
+});
+
 test("reads a sentence that says no finding cites CR 10.2.2a as no row, and still fails a real one", () => {
   // The sentences that failed engine #1205, #1206 and #1207.
   const none = [

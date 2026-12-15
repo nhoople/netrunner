@@ -121,10 +121,15 @@ export function section(body, heading) {
 export function findingRows(text) {
   const rows = [];
   let cur = null;
+  let lastTableRow = null;
   for (const line of (text ?? "").split("\n")) {
     if (/^\s*\|/.test(line)) {
       cur = null;
-      if (!/^\s*\|\s*:?-{3}/.test(line)) rows.push(line.trim());
+      // A separator row makes the row above it the table's header, not a finding.
+      if (/^\s*\|\s*:?-{3}/.test(line)) {
+        if (typeof rows.at(-1) === "string" && rows.at(-1) === lastTableRow) rows.pop();
+      } else rows.push((lastTableRow = line.trim()));
+      continue;
     } else if (/^\s*(?:[-*+]|\d+[.)])\s+/.test(line) && !/^\s{2,}/.test(line)) {
       cur = { text: line.trim() };
       rows.push(cur);
