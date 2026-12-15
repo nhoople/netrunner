@@ -17,7 +17,13 @@ node .claude/skills/plan-status/plan-status.mjs --check
 
 Run it after editing the roadmap or any plan in `docs/plans/`. The meta repo's `Plan check` workflow runs it, and its tests (`plan-status.test.mjs`), on every PR.
 
-Besides the format, it fails on an open finding with no owner: a row whose Area cell is not an area or cut with a slice to do, next or running, or the id of such a slice (the rule is in `docs/how-we-work.md`, Findings). A findings table with no Area column belongs to its plan, which owns its rows while it has a slice still to run. It also fails on table rows a line of text has cut off from their header, which it would otherwise skip without a word.
+Besides the format, it fails on an open finding with no owner: a row whose Area cell is not an area or cut with a slice to do, next or running, or the id of such a slice (the rule is in `docs/how-we-work.md`, Findings). A findings table with no Area column belongs to its plan, which owns its rows while it has a slice still to run. It also fails on table rows a line of text has cut off from their header, which it would otherwise skip without a word, and on a findings row with more or fewer cells than its header. Every findings table has a Method column, and every row a Method from `METHODS` in the script (`unknown` allowed); a `fixed` row names its PR (`#N`) or its test file in its Finding cell, except the rows on `FIXED_BEFORE_CHECK`, fixed before that check came in (TL-convergence-chart, 2026-12-14).
+
+```
+node .claude/skills/plan-status/plan-status.mjs --fill-method
+```
+
+Adds a Method column after Source to each findings table that has none, and fills each empty Method cell from its row's Source (`methodFromSource`: the method the Source names first, else `unknown`). It changes no other cell. Run it after a findings PR that left Method cells empty, and check the rows it set.
 
 ## Read part of a plan
 
@@ -29,28 +35,29 @@ Prints only those parts, in the order asked, each option repeatable: a `## ` sec
 
 ## Where things stand, in chat
 
-1. Run `node .claude/skills/plan-status/plan-status.mjs` from the workspace root. It prints `{ roadmap, plans, knownFailures, findingsByWeek }`: the roadmap's status, paragraph, questions and path to version 1, then each plan's status, its "Where it stands" paragraph, its slices with their status and PRs, what is waiting on Nathaniel, the findings counts and `findings.doneAreaOpen` (open findings left in an area whose slice is done), the engine's known failures by area, and open against fixed findings at the end of each week. `--report` prints the last three as text.
+1. Run `node .claude/skills/plan-status/plan-status.mjs` from the workspace root. It prints `{ roadmap, plans, knownFailures, findingsByWeek, findingsByMethod }`: the roadmap's status, paragraph, questions and path to version 1, then each plan's status, its "Where it stands" paragraph, its slices with their status and PRs, what is waiting on Nathaniel, the findings counts and `findings.doneAreaOpen` (open findings left in an area whose slice is done), the engine's known failures by area, open against fixed findings at the end of each week with the findings filed and fixed during it, and the findings by method. `--report` prints the last four as text.
 2. Draw it with `show_widget`: the path to version 1 first, one box per step with the current one marked, then a card per plan (active first, then paused, not started, done) with its status and paragraph, then a row of pills per slice group in plan order. Pills are colored by status: done teal, running amber, next outlined, to do gray. Put anything waiting on him at the top, each with its recommended answer.
 3. Under it, a few lines of prose: what is next, and what needs his answer.
 
-When asked about the CR audit's progress, also draw the known failures by area (one bar per area, in run order, split by list) and the findings by week (open against fixed, one bar per week), and name any open finding left in a finished area.
+When asked about the CR audit's progress, also draw the known failures by area (one bar per area, in run order, split by list) the findings by week (open against fixed, one bar per week), the findings filed and fixed each week in finished and in open areas, and the findings by method, and name any open finding left in a finished area.
 
 ### Where the numbers come from
 
 - **Known failures** are read from `tests/generated/known-failures-by-area.json` in the `netrunner-engine` checkout inside the workspace (`--engine DIR` for another), which the engine's known-failures check keeps current. That checkout is on master, which `/sync` keeps level with GitHub. It is not the engine tag the README pin table names: the lists change on master with each area's PR, and a release comes later. A tag naming an area whose slice is done, or no slice under "Areas, in run order", is listed under `knownFailures.problems`: the engine's open areas (`tests/known-failures/areas.ts`) have fallen behind the plan.
-- **Findings by week** come from the git history of each plan and its `findings.md`: the last commit of each week (Monday to Sunday, UTC), read with the same parser, and the working tree for this week. Before 2026-11-22 (meta #366) findings had no Status column, so the history starts that week.
+- **Findings by week** come from the git history of each plan and its `findings.md`: the last commit of each week (Monday to Sunday, UTC), read with the same parser, and the working tree for this week. Before 2026-11-22 (meta #366) findings had no Status column, so the history starts that week. Each week after the first also has `filedFinished`, `filedOpen`, `fixedFinished` and `fixedOpen`: the findings filed and fixed since the week before (a row followed by `findingKey`, the start of its text), split by whether the area it is about (its first "(moved from …)" note, else its group) was finished when the week began. A finding about no area counts as open. The first week's are null.
+- **Findings by method** count each plan's open, fixed and dropped rows by their Method cell. Open and fixed are real bugs.
 
 Say what the plans say. If a plan looks out of date (a merged PR whose slice still says `running`), say so and offer to fix the plan instead of drawing over it.
 
 ## Refresh the page
 
-The page is an Artifact made from the Data type. Its address is in `notes.md` (local, not in git) under "Plan status page". Its page is [`page.html`](page.html), stored in the artifact as `files/index.html`. Its eight datasets (`plans`, `slices`, `waiting`, `findings`, `path`, `weeks`, `known`, `leftovers`) all read one uploaded file, `plan-status.json`. The roadmap's questions are rows of `waiting` with `plan: "roadmap"`. Refresh it with the engine checkout level with master too, so `known` is current. The file's `knownProblems` (an engine tag naming a done or missing area) is not drawn: when it is not empty, say so in the refresh line.
+The page is an Artifact made from the Data type. Its address is in `notes.md` (local, not in git) under "Plan status page". Its page is [`page.html`](page.html), stored in the artifact as `files/index.html`. Its nine datasets (`plans`, `slices`, `waiting`, `findings`, `path`, `weeks`, `methods`, `known`, `leftovers`) all read one uploaded file, `plan-status.json`. The roadmap's questions are rows of `waiting` with `plan: "roadmap"`. Refresh it with the engine checkout level with master too, so `known` is current. The file's `knownProblems` (an engine tag naming a done or missing area) is not drawn: when it is not empty, say so in the refresh line.
 
 From the meta checkout on `main`, after it is level with origin. A coordinator with a question for Nathaniel that waits for its plan PR refreshes from that PR's branch instead, so he sees the question at once ([coordinate skill](../coordinate/SKILL.md), "Questions and findings between plan PRs"):
 
 1. `node .claude/skills/plan-status/plan-status.mjs --out <scratchpad>/plan-status` writes `plan-status.json`.
 2. Upload it: `Artifact` `publish` with the page's `url`, `asset: true` and that `file_path`. Note the new `/_blob/<id>`.
-3. `ArtifactData` `get` each of `datasets/plans`, `datasets/slices`, `datasets/waiting`, `datasets/findings`, `datasets/path`, `datasets/weeks`, `datasets/known`, `datasets/leftovers` for its `version` and old `source.url`. Then one `batch` of `update`s, each pinned with `if_version`: `{"source": {"url": "/_blob/<new id>"}, "updated": {"at": "<now, ISO>", "by": "Claude, plan-status script"}}`. A dataset the page names that does not exist yet (`weeks`, `known` and `leftovers` were added on 2026-12-02) is a `set` of the same shape in that batch.
+3. `ArtifactData` `get` each of `datasets/plans`, `datasets/slices`, `datasets/waiting`, `datasets/findings`, `datasets/path`, `datasets/weeks`, `datasets/methods`, `datasets/known`, `datasets/leftovers` for its `version` and old `source.url`. Then one `batch` of `update`s, each pinned with `if_version`: `{"source": {"url": "/_blob/<new id>"}, "updated": {"at": "<now, ISO>", "by": "Claude, plan-status script"}}`. A dataset the page names that does not exist yet (`weeks`, `known` and `leftovers` were added on 2026-12-02, `methods` on 2026-12-14) is a `set` of the same shape in that batch.
 4. If `page.html` changed since the last refresh, also `set` `files/index.html` to `{"text": <page.html>}` in that batch, pinned to its version.
 5. Delete the old upload (`Artifact` `delete` with the `url` and the old id as `path`) once no dataset names it.
 6. Read `data/users/me/check` (and `runs`, if it exists) with `ArtifactData`. `passed` means the page drew without errors. `checking` that stays put means nobody has it open, which is fine.

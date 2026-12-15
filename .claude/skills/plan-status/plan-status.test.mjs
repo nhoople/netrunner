@@ -6,7 +6,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { readPlan, readPlans, readRoadmap, readParts, areaId, findingGroup, findingsByWeek, readKnownFailures, report, weekOf } from './plan-status.mjs';
+import {
+  readPlan, readPlans, readRoadmap, readParts, areaId, findingGroup, findingsByWeek, findingFlows, findingsByMethod, findingOrigin,
+  methodFromSource, fillMethod, readKnownFailures, report, weekOf, FIXED_BEFORE_CHECK,
+} from './plan-status.mjs';
 
 const GOOD = `# A plan
 
@@ -31,10 +34,10 @@ S1 is done. S2 is next.
 
 ## Findings
 
-| Area | Finding | Status |
-|---|---|---|
-| S2 | A bug | open |
-| 1 | ~~Another~~ | fixed |
+| Area | Finding | Method | Status |
+|---|---|---|---|
+| S2 | A bug | fuzz | open |
+| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |
 
 ## Not yet decided
 
@@ -91,7 +94,7 @@ test('a question waiting on Nathaniel needs a recommended answer', () => {
 });
 
 test('a findings row needs a status', () => {
-  assert.match(problems(GOOD.replace('| S2 | A bug | open |', '| S2 | A bug | maybe |')), /status "maybe"/);
+  assert.match(problems(GOOD.replace('| S2 | A bug | fuzz | open |', '| S2 | A bug | fuzz | maybe |')), /status "maybe"/);
 });
 
 test('the required sections are there, in order', () => {
@@ -101,7 +104,7 @@ test('the required sections are there, in order', () => {
 
 test('a plan with no slices yet must say it has not started', () => {
   // With no slices, nothing owns an open finding, so the plan holds none here.
-  const noSlices = GOOD.replace(/## Slices[\s\S]*?## Findings/, '## Findings').replace('| S2 | A bug | open |\n', '');
+  const noSlices = GOOD.replace(/## Slices[\s\S]*?## Findings/, '## Findings').replace('| S2 | A bug | fuzz | open |\n', '');
   assert.match(problems(noSlices), /not started/);
   assert.equal(problems(noSlices.replace('**Status:** active.', '**Status:** not started.')), '');
 });
@@ -110,7 +113,7 @@ test('findings can live in docs/plans/<plan>/findings.md', () => {
   const dir = mkdtempSync(join(tmpdir(), 'plan-status-'));
   writeFileSync(join(dir, 'a-plan.md'), GOOD.replace(/## Findings[\s\S]*?## Not yet decided/, '## Not yet decided'));
   mkdirSync(join(dir, 'a-plan'));
-  writeFileSync(join(dir, 'a-plan', 'findings.md'), '| Area | Finding | Status |\n|---|---|---|\n| S2 | X | open |\n| 2 | Y | dropped |\n');
+  writeFileSync(join(dir, 'a-plan', 'findings.md'), '| Area | Finding | Method | Status |\n|---|---|---|---|\n| S2 | X | fuzz | open |\n| 2 | Y | fuzz | dropped |\n');
   const [p] = readPlans(dir);
   assert.deepEqual([p.findings.open, p.findings.dropped], [1, 1]);
 });
@@ -159,7 +162,7 @@ Nothing.
 ## Decisions
 
 | Date | Decision | Reason |
-|---|---|---|
+|---|---|---|---|
 | 2026-11-27 | Public | Built for it |
 
 ## Not yet decided
@@ -239,14 +242,14 @@ Nothing.
 
 ## Findings
 
-| Area | Finding | Status |
-|---|---|---|
-| 1 Hosting | Left behind | open |
-| 1 Hosting | ~~Fixed one~~ | fixed |
-| 14 Run flow (moved from area 1) | Moved on | open |
-| Cut B (cleanup) | For the cut | open |
-| Cut A (card JSON) | Left in cut A | open |
-| Tooling | No area | open |
+| Area | Finding | Method | Status |
+|---|---|---|---|
+| 1 Hosting | Left behind | fuzz | open |
+| 1 Hosting | ~~Fixed one~~ Fixed in #2 | fuzz | fixed |
+| 14 Run flow (moved from area 1) | Moved on | fuzz | open |
+| Cut B (cleanup) | For the cut | fuzz | open |
+| Cut A (card JSON) | Left in cut A | fuzz | open |
+| Tooling | No area | fuzz | open |
 
 ## Done
 
@@ -310,9 +313,9 @@ test('findings by week read the last commit of each week from git, and the worki
     g(date, 'commit', '-q', '-m', date);
   };
   commit('2026-11-03T10:00:00Z', GOOD); // 1 open, 1 fixed
-  commit('2026-11-05T10:00:00Z', GOOD.replace('| S2 | A bug | open |', '| S2 | A bug | open |\n| 1 | B bug | open |')); // later that week: 2 open
-  commit('2026-11-11T10:00:00Z', GOOD.replace('| S2 | A bug | open |', '| S2 | ~~A bug~~ | fixed |')); // next week: 0 open, 2 fixed
-  writeFileSync(file, GOOD.replace('| S2 | A bug | open |', '| S2 | A bug | open |\n| 1 | C | open |\n| 1 | D | open |'));
+  commit('2026-11-05T10:00:00Z', GOOD.replace('| S2 | A bug | fuzz | open |', '| S2 | A bug | fuzz | open |\n| 1 | B bug | fuzz | open |')); // later that week: 2 open
+  commit('2026-11-11T10:00:00Z', GOOD.replace('| S2 | A bug | fuzz | open |', '| S2 | ~~A bug~~ Fixed in #3 | fuzz | fixed |')); // next week: 0 open, 2 fixed
+  writeFileSync(file, GOOD.replace('| S2 | A bug | fuzz | open |', '| S2 | A bug | fuzz | open |\n| 1 | C | fuzz | open |\n| 1 | D | fuzz | open |'));
   const weeks = findingsByWeek(file);
   assert.deepEqual(weeks.map((w) => [w.week, w.open, w.fixed]), [
     ['2026-11-02', 2, 1],
@@ -338,14 +341,14 @@ test('a tag for an area run as slices counts against its first slice not done', 
 // TL-finding-owners: every open finding names what will fix it (docs/how-we-work.md, Findings).
 
 test('the plan check fails on a planted open finding with no owner, and passes once it names one', () => {
-  const planted = (area, status = 'open') => GOOD.replace('| 1 | ~~Another~~ | fixed |', `| 1 | ~~Another~~ | fixed |\n| ${area} | Planted | ${status} |`);
+  const planted = (area, status = 'open') => GOOD.replace('| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |', `| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |\n| ${area} | Planted${status === 'fixed' ? ' (#4)' : ''} | fuzz | ${status} |`);
   assert.equal(problems(GOOD), '');
   assert.match(problems(planted('Tooling')), /open finding "Planted" under "Tooling" has no owner/);
   // Its slice, named as its group, is still to run (S2 is next).
   assert.equal(problems(planted('S2')), '');
   assert.equal(problems(planted('S2 (moved from Tooling)')), '');
   // The Area column is read wherever it sits.
-  assert.equal(problems(GOOD.replace('| Area | Finding | Status |', '| Finding | Area | Status |').replace('| S2 | A bug | open |', '| A bug | S2 | open |')), '');
+  assert.equal(problems(GOOD.replace('| Area | Finding | Method | Status |', '| Finding | Area | Method | Status |').replace('| S2 | A bug | fuzz | open |', '| A bug | S2 | fuzz | open |').replace('| 1 | ~~Another~~ Fixed in #1 |', '| ~~Another~~ Fixed in #1 | 1 |')), '');
   // A slice that is done owns nothing, nor does a group that names no slice.
   assert.match(problems(planted('S1')), /"Planted" under "S1" has no owner/);
   assert.match(problems(planted('RF (fidelity)')), /"Planted" under "RF \(fidelity\)" has no owner/);
@@ -355,7 +358,7 @@ test('the plan check fails on a planted open finding with no owner, and passes o
 });
 
 test('an open finding passes only under an area or cut with a slice still to run, counting areas cut into parts', () => {
-  const owned = (area) => plan(AREAS_PLAN.replace(/\| Area \| Finding \| Status \|\n\|---\|---\|---\|\n[\s\S]*?\n\n/, `| Area | Finding | Status |\n|---|---|---|\n| ${area} | Row | open |\n\n`)).problems.join('\n');
+  const owned = (area) => plan(AREAS_PLAN.replace(/\| Area \| Finding \| Method \| Status \|\n\|---\|---\|---\|---\|\n[\s\S]*?\n\n/, `| Area | Finding | Method | Status |\n|---|---|---|---|\n| ${area} | Row | fuzz | open |\n\n`)).problems.join('\n');
   for (const area of ['14 Run flow', '14 Run flow (moved from area 1)', '5 Corp install', '5b Corp install, part 2', '5c', 'Cut B', 'Cut B (cleanup)', 'Cut B (card JSON) (moved from area 1)']) {
     assert.equal(owned(area), '', area);
   }
@@ -375,7 +378,7 @@ test('the check names each unowned row and where it may go', () => {
 });
 
 test('a plan-owned finding fails, naming the plan, once that plan has no slice left to run', () => {
-  const noArea = GOOD.replace('| Area | Finding | Status |\n|---|---|---|\n| S2 | A bug | open |\n| 1 | ~~Another~~ | fixed |', '| Finding | Status |\n|---|---|\n| A bug | open |');
+  const noArea = GOOD.replace('| Area | Finding | Method | Status |\n|---|---|---|---|\n| S2 | A bug | fuzz | open |\n| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |', '| Finding | Method | Status |\n|---|---|---|\n| A bug | fuzz | open |');
   assert.equal(problems(noArea), '');
   assert.match(problems(noArea.replace('| S2 | **Second** | next |', '| S2 | **Second** | done | game #2 |')), /"A bug" has no owner: plan a-plan has no slice to do, next or running left/);
 });
@@ -384,7 +387,7 @@ test('a findings row cut off from its table by a line of text fails', () => {
   const dir = mkdtempSync(join(tmpdir(), 'plan-status-'));
   writeFileSync(join(dir, 'a-plan.md'), GOOD.replace(/## Findings[\s\S]*?## Not yet decided/, '## Not yet decided'));
   mkdirSync(join(dir, 'a-plan'));
-  writeFileSync(join(dir, 'a-plan', 'findings.md'), '| Area | Finding | Status |\n|---|---|---|\n| S2 | X | open |\n\nA note about the rows.\n| Tooling | Y | open |\n');
+  writeFileSync(join(dir, 'a-plan', 'findings.md'), '| Area | Finding | Method | Status |\n|---|---|---|---|\n| S2 | X | fuzz | open |\n\nA note about the rows.\n| Tooling | Y | fuzz | open |\n');
   const [p] = readPlans(dir);
   assert.match(p.problems.join('\n'), /line 6 of a-plan\/findings\.md is a table row outside a table/);
   // It is not counted, so its missing owner is not reported either.
@@ -399,7 +402,7 @@ function partsPlan() {
   mkdirSync(join(dir, 'a-plan'));
   writeFileSync(
     join(dir, 'a-plan', 'findings.md'),
-    '# Findings\n\n| Area | Finding | Status |\n|---|---|---|\n| 5a Installs | X | open |\n| 6 Runner | Y | open |\n| 7 Rez (moved from area 5) | Z | open |\n| Tooling | W | fixed |\n',
+    '# Findings\n\n| Area | Finding | Method | Status |\n|---|---|---|---|\n| 5a Installs | X | fuzz | open |\n| 6 Runner | Y | fuzz | open |\n| 7 Rez (moved from area 5) | Z | fuzz | open |\n| Tooling | W, in tests/w.test.ts | fuzz | fixed |\n',
   );
   return file;
 }
@@ -415,12 +418,12 @@ test('--read prints one section, one slice row with its header, and one area\'s 
 
   // Area 5 takes in its part 5a; a row moved from area 5 belongs to area 7 now.
   const five = readParts(file, [{ findings: '5' }]);
-  assert.match(five, /\| 5a Installs \| X \| open \|/);
+  assert.match(five, /\| 5a Installs \| X \| fuzz \| open \|/);
   assert.doesNotMatch(five, /\| (6 Runner|7 Rez)/);
   assert.match(readParts(file, [{ findings: 'area 7' }]), /7 Rez \(moved from area 5\)/);
-  assert.match(readParts(file, [{ findings: 'tooling' }]), /\| Tooling \| W \| fixed \|/);
+  assert.match(readParts(file, [{ findings: 'tooling' }]), /\| Tooling \| W, in tests\/w\.test\.ts \| fuzz \| fixed \|/);
   // The plan's own "## Findings" table is read too.
-  assert.match(readParts(file, [{ findings: 'S2' }]), /## Findings, Findings:[\s\S]*\| S2 \| A bug \| open \|/);
+  assert.match(readParts(file, [{ findings: 'S2' }]), /## Findings, Findings:[\s\S]*\| S2 \| A bug \| fuzz \| open \|/);
 });
 
 test('--read with nothing asked lists the sections and their sizes; a miss names what there is', () => {
@@ -436,4 +439,123 @@ test('--read on the command line prints the parts in the order asked', () => {
   const script = join(dirname(fileURLToPath(import.meta.url)), 'plan-status.mjs');
   const out = execFileSync('node', [script, '--read', file, '--slice', 'S1', '--section', 'Done'], { encoding: 'utf8' });
   assert.match(out, /\| S1 \| \*\*First\*\*[\s\S]*## Done\n\nIt works\./);
+});
+
+// TL-convergence-chart: findings filed and fixed each week, by finished and open areas.
+function gitPlan() {
+  const dir = mkdtempSync(join(tmpdir(), 'plan-git-'));
+  const g = (date, ...args) => execFileSync('git', ['-C', dir, ...args], { env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+  g('2026-11-02T10:00:00Z', 'init', '-q');
+  const file = join(dir, 'a-plan.md');
+  const commit = (date, text) => {
+    writeFileSync(file, text);
+    g(date, 'add', '.');
+    g(date, 'commit', '-q', '-m', date);
+  };
+  return { file, commit };
+}
+
+test('each week counts the findings filed and fixed since the week before, split by finished and open areas', () => {
+  const { file, commit } = gitPlan();
+  // Area 1 is done in AREAS_PLAN; 14 and cut B are still to run.
+  commit('2026-11-03T10:00:00Z', AREAS_PLAN);
+  const next = AREAS_PLAN
+    // Filed about finished area 1 (its "(moved from …)" note), and about open area 14.
+    .replace('| Tooling | No area | fuzz | open |', '| Tooling | No area | fuzz | open |\n| 14 Run flow (moved from area 1) | New about 1 | fuzz | open |\n| 14 Run flow | New about 14 | fuzz | open |')
+    // Fixed: one about finished area 1, one about open cut B.
+    .replace('| 14 Run flow (moved from area 1) | Moved on | fuzz | open |', '| 14 Run flow (moved from area 1) | ~~Moved on~~ Fixed in #5 | fuzz | fixed |')
+    .replace('| Cut B (cleanup) | For the cut | fuzz | open |', '| Cut B (cleanup) | ~~For the cut~~ Fixed in #6 | fuzz | fixed |');
+  commit('2026-11-10T10:00:00Z', next);
+  // This week: one more filed about area 14, which finishes this week; it was open when the week began.
+  writeFileSync(file, next.replace('| 14 | Run flow | to do | |', '| 14 | Run flow | done | engine #9 |').replace('| Tooling | No area | fuzz | open |', '| Tooling | No area | fuzz | open |\n| 14 Run flow | Later | fuzz | open |'));
+  const weeks = findingsByWeek(file);
+  assert.deepEqual(weeks.map((w) => [w.week, w.filedFinished, w.filedOpen, w.fixedFinished, w.fixedOpen]), [
+    ['2026-11-02', null, null, null, null],
+    ['2026-11-09', 1, 1, 1, 1],
+    [weekOf(new Date()), 0, 1, 0, 0],
+  ]);
+  assert.match(report({ known: null, weeks, leftovers: [] }), /2026-11-02 +history starts/);
+  assert.match(report({ known: null, weeks, leftovers: [] }), /2026-11-09 +filed 1 \/ 1, fixed 1 \/ 1/);
+});
+
+test('a finding keeps its key when it is struck through and fixed, and counts once', () => {
+  const row = (key, status, origin = '14') => ({ key, status, origin });
+  const finished = new Set(['1']);
+  // Same rows, one now fixed; a duplicate key filed again counts as filed.
+  assert.deepEqual(findingFlows([row('a', 'open'), row('b', 'open', '1')], [row('a', 'open'), row('b', 'fixed', '1'), row('b', 'open', '1')], finished),
+    { filedFinished: 1, filedOpen: 0, fixedFinished: 1, fixedOpen: 0 });
+  // A part of a finished area counts as finished; a group that names no area counts as open.
+  assert.deepEqual(findingFlows([], [row('c', 'open', '5a'), row('d', 'open', 'Tooling')], new Set(['5'])),
+    { filedFinished: 1, filedOpen: 1, fixedFinished: 0, fixedOpen: 0 });
+  assert.equal(findingOrigin('14 Run flow (moved from area 1) (moved from area 3)'), '1');
+  assert.equal(findingOrigin('Cut B (card JSON) (moved from area 5c)'), '5c');
+  assert.equal(findingOrigin('TL-x (from Cut A (card JSON))'), 'Cut A (card JSON)');
+  assert.equal(findingOrigin('14 Run flow'), '14 Run flow');
+});
+
+test('findings are counted by method: open and fixed are real bugs, dropped are not', () => {
+  const p = plan(GOOD.replace('| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |', '| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |\n| S2 | Third | cr-checker | open |\n| S2 | Fourth | cr-checker | dropped |\n| S2 | Fifth | unknown | open |'));
+  assert.deepEqual(findingsByMethod([p]), [
+    { plan: 'a-plan', method: 'fuzz', open: 1, fixed: 1, dropped: 0 },
+    { plan: 'a-plan', method: 'cr-checker', open: 1, fixed: 0, dropped: 1 },
+    { plan: 'a-plan', method: 'unknown', open: 1, fixed: 0, dropped: 0 },
+  ]);
+  assert.match(report({ known: null, weeks: [], leftovers: [], methods: findingsByMethod([p]) }), /cr-checker +1 open, 0 fixed, 1 dropped/);
+  // A method not on the list sorts last.
+  const odd = plan(GOOD.replace('| S2 | A bug | fuzz | open |', '| S2 | A bug | fuzzing | open |'));
+  assert.deepEqual(findingsByMethod([odd]).map((m) => m.method), ['fuzz', 'fuzzing']);
+});
+
+test('a fixed finding must name its PR or its test, unless it was fixed before the check came in', () => {
+  const fixed = (finding) => problems(GOOD.replace('| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |', `| 1 | ${finding} | fuzz | fixed |`));
+  assert.match(fixed('~~Another~~ Fixed.'), /finding "Another Fixed\." is fixed but names no PR and no test/);
+  assert.equal(fixed('~~Another~~ Fixed in engine #1146.'), '');
+  assert.equal(fixed('~~Another~~ Covered by `tests/rules/another.test.ts`.'), '');
+  // Grandfathered: fixed with neither named before the check came in.
+  assert.equal(fixed(`~~${FIXED_BEFORE_CHECK[0]}~~ Fixed in the card data.`), '');
+  // Open and dropped rows need neither.
+  assert.equal(problems(GOOD.replace('| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |', '| S2 | Another | fuzz | dropped |')), '');
+});
+
+test('every findings row needs a Method from the list; a table with no Method column fails', () => {
+  const method = (m) => problems(GOOD.replace('| S2 | A bug | fuzz | open |', `| S2 | A bug | ${m} | open |`));
+  assert.match(method(''), /finding "A bug" has no Method; give one of: fuzz, mutation/);
+  assert.match(method('guesswork'), /finding "A bug" has method "guesswork", not one of/);
+  assert.equal(method('by hand'), '');
+  assert.equal(method('unknown'), '');
+  const noColumn = GOOD.replace('| Area | Finding | Method | Status |\n|---|---|---|---|\n| S2 | A bug | fuzz | open |\n| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |', '| Area | Finding | Status |\n|---|---|---|\n| S2 | A bug | open |\n| 1 | ~~Another~~ Fixed in #1 | fixed |');
+  assert.match(problems(noColumn), /a findings table \(line 2 of "## Findings"\) has no Method column/);
+  // A row with a cell too few or too many fails, rather than being read off by one.
+  assert.match(problems(GOOD.replace('| S2 | A bug | fuzz | open |', '| S2 | A bug | open |')), /finding "A bug" \(line 4 of "## Findings"\) has 3 cells, and its table's header 4/);
+});
+
+test('the Method is filled in from the Source where it names one', () => {
+  assert.equal(methodFromSource('cr-checker on engine #1146'), 'cr-checker');
+  assert.equal(methodFromSource('RF-2, cr-checker'), 'cr-checker');
+  assert.equal(methodFromSource('jnet, invariants'), 'jinteki');
+  assert.equal(methodFromSource('sweep S1b'), 'sweep');
+  assert.equal(methodFromSource('PF-S3e'), 'sweep');
+  assert.equal(methodFromSource('TL-test-quality'), 'test audit');
+  assert.equal(methodFromSource('Stryker run, TL-mutation-baseline'), 'mutation');
+  assert.equal(methodFromSource('hand check while fixing area 9'), 'by hand');
+  assert.equal(methodFromSource('8c (engine #1177)'), 'unknown');
+  assert.equal(methodFromSource(''), 'unknown');
+});
+
+test('--fill-method adds the column after Source and fills only empty cells, leaving other cells as written', () => {
+  const side = '# Findings\n\n| Area | Finding | Source | Status |\n|---|---|---|---|\n| 1 | A \\| B | cr-checker | open |\n| 2 | `x`  | 8c (engine #1) | fixed |\n';
+  const one = fillMethod(side, false);
+  assert.deepEqual(one.set, ['cr-checker', 'unknown']);
+  assert.equal(one.text, '# Findings\n\n| Area | Finding | Source | Method | Status |\n|---|---|---|---|---|\n| 1 | A \\| B | cr-checker | cr-checker | open |\n| 2 | `x`  | 8c (engine #1) | unknown | fixed |\n');
+  // Run again, it sets nothing; a cell left empty is filled.
+  assert.deepEqual(fillMethod(one.text, false).set, []);
+  assert.deepEqual(fillMethod(one.text.replace('| cr-checker | cr-checker |', '| cr-checker |  |'), false).set, ['cr-checker']);
+  // In a plan, only the "## Findings" section is touched.
+  const inPlan = GOOD.replace('| Area | Finding | Method | Status |\n|---|---|---|---|\n| S2 | A bug | fuzz | open |\n| 1 | ~~Another~~ Fixed in #1 | fuzz | fixed |', '| Finding | Source | Status |\n|---|---|---|\n| A bug | sweep S2 | open |');
+  const filled = fillMethod(inPlan, true);
+  assert.deepEqual(filled.set, ['sweep']);
+  assert.match(filled.text, /\| Finding \| Source \| Method \| Status \|\n\|---\|---\|---\|---\|\n\| A bug \| sweep S2 \| sweep \| open \|/);
+  assert.match(filled.text, /\| ID \| Slice \| Status \| PR \| What it does \|\n\|---\|---\|---\|---\|---\|/);
+  // Two "## Findings" sections: left alone (the check reports the duplicate).
+  assert.deepEqual(fillMethod(inPlan + '\n## Findings\n\n| Finding | Source | Status |\n|---|---|---|\n| B | fuzz | open |\n', true), { text: inPlan + '\n## Findings\n\n| Finding | Source | Status |\n|---|---|---|\n| B | fuzz | open |\n', set: [] });
 });

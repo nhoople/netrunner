@@ -7,6 +7,7 @@
   .ps-takeaway b, .ps-num { font-variant-numeric: tabular-nums; color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
   .ps-section { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
   .ps-section h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .ps-sub { font-size: var(--cds-font-size-body, inherit); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-md) 0 0; }
   .ps-note { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 70ch; }
 
   .ps-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--cds-gap-sm); counter-reset: none; }
@@ -113,6 +114,17 @@
     <p class="ps-note">Open and fixed findings at the end of each week, from the git history of each plan's findings. A growing open bar means the slices file faster than the areas fix.</p>
     <ul class="ps-legend"><li><span class="ps-swatch" data-swatch="0"></span>open</li><li><span class="ps-swatch" style="background:var(--color-ok)"></span>fixed</li></ul>
     <div class="ps-rows" data-draw="weeks" data-source="weeks"></div>
+    <h3 class="ps-sub">Filed and fixed each week</h3>
+    <p class="ps-note">Findings filed and fixed during each week, split by whether the area they are about was already finished when the week began. The audit is converging when few findings are filed in finished areas.</p>
+    <ul class="ps-legend"><li><span class="ps-swatch" data-swatch="1"></span>in finished areas</li><li><span class="ps-swatch" data-swatch="0"></span>in open areas and the rest</li></ul>
+    <div class="ps-rows" data-draw="flows" data-source="weeks"></div>
+  </section>
+
+  <section id="methods" class="ps-section">
+    <h2>Findings by method</h2>
+    <p class="ps-note">How each finding was found, from the Method column of the findings tables. Open and fixed findings are real bugs; dropped ones were not. "unknown" is for rows filed before the column, whose source names only a slice or a PR.</p>
+    <ul class="ps-legend"><li><span class="ps-swatch" style="background:var(--color-ok)"></span>fixed</li><li><span class="ps-swatch" data-swatch="0"></span>open</li><li><span class="ps-swatch" style="background:var(--color-fg-muted)"></span>dropped</li></ul>
+    <div class="ps-rows" data-draw="methods" data-source="methods"></div>
   </section>
 
   <section id="known" class="ps-section">
@@ -133,7 +145,7 @@
 
 <script>
   // Every dataset is one key of the same plan-status.json.
-  for (const key of ['plans', 'slices', 'waiting', 'findings', 'path', 'weeks', 'known', 'leftovers']) {
+  for (const key of ['plans', 'slices', 'waiting', 'findings', 'path', 'weeks', 'methods', 'known', 'leftovers']) {
     dash.loader(key, {
       description: 'Takes the "' + key + '" list out of plan-status.json.',
       fn: ({ answer }) => {
@@ -334,6 +346,57 @@
           h('b', { class: 'ps-num', 'data-source': 'weeks', 'data-field': 'open', 'data-row': i }, String(r.open)), ' open, ',
           h('span', { 'data-source': 'weeks', 'data-field': 'fixed', 'data-row': i }, String(r.fixed)), ' fixed')),
     ]));
+  });
+
+  dash.draw('flows', (el) => {
+    const d = dash.data('weeks');
+    if (d.status !== 'ok') { el.replaceChildren(d.status === 'error' ? h('p', { class: 'ps-none' }, 'The weeks did not load.') : '—'); return; }
+    const rows = d.data.map((r, i) => ({ ...r, i })).filter((r) => r.filedFinished !== null && r.filedFinished !== undefined);
+    if (!rows.length) { el.replaceChildren(h('p', { class: 'ps-none' }, 'Not enough history yet: this needs two weeks of findings.')); return; }
+    const plans = new Set(rows.map((r) => r.plan));
+    const max = Math.max(...rows.flatMap((r) => [r.filedFinished + r.filedOpen, r.fixedFinished + r.fixedOpen]), 1);
+    const line = (r, what) => {
+      const fin = r[what + 'Finished'];
+      const open = r[what + 'Open'];
+      return [
+        h('span', { class: 'ps-label', title: r.plan }, (plans.size > 1 ? r.plan + ', ' : '') + 'week of ' + r.week + ': ' + what),
+        h('span', { class: 'ps-track' },
+          bars([[fin, dash.colors[1]], [open, dash.colors[0]]], fin + open, max, fin + ' ' + what + ' in finished areas, ' + open + ' elsewhere'),
+          h('span', { class: 'ps-count' },
+            h('b', { class: 'ps-num', 'data-source': 'weeks', 'data-field': what + 'Finished', 'data-row': r.i }, String(fin)), ' in finished areas, ',
+            h('span', { 'data-source': 'weeks', 'data-field': what + 'Open', 'data-row': r.i }, String(open)), ' elsewhere')),
+      ];
+    };
+    el.replaceChildren(...rows.flatMap((r) => [...line(r, 'filed'), ...line(r, 'fixed')]));
+  });
+
+  dash.draw('methods', (el) => {
+    const d = dash.data('methods');
+    if (d.status !== 'ok') { el.replaceChildren(d.status === 'error' ? h('p', { class: 'ps-none' }, 'The methods did not load.') : '—'); return; }
+    if (!d.data.length) { el.replaceChildren(h('p', { class: 'ps-none' }, 'No plan has filed findings.')); return; }
+    // Summed over the plans, most real bugs first; "unknown" last.
+    const by = new Map();
+    for (const r of d.data) {
+      const m = by.get(r.method) || { method: r.method, open: 0, fixed: 0, dropped: 0 };
+      m.open += r.open; m.fixed += r.fixed; m.dropped += r.dropped;
+      by.set(r.method, m);
+    }
+    const rows = [...by.values()].sort((a, b) => (a.method === 'unknown') - (b.method === 'unknown') || (b.open + b.fixed) - (a.open + a.fixed) || b.dropped - a.dropped);
+    const max = Math.max(...rows.map((r) => r.open + r.fixed + r.dropped), 1);
+    el.replaceChildren(...rows.flatMap((r) => {
+      const real = r.open + r.fixed;
+      return [
+        h('span', { class: 'ps-label', title: r.method }, r.method),
+        h('span', { class: 'ps-track' },
+          bars([[r.fixed, 'var(--color-ok)'], [r.open, dash.colors[0]], [r.dropped, 'var(--color-fg-muted)']], real + r.dropped, max,
+            real + ' real bugs (' + r.fixed + ' fixed, ' + r.open + ' open), ' + r.dropped + ' dropped'),
+          h('span', { class: 'ps-count' },
+            h('b', { class: 'ps-num' }, String(real)), ' real (',
+            String(r.fixed), ' fixed, ',
+            String(r.open), ' open)',
+            r.dropped ? [', ', String(r.dropped), ' dropped'] : '')),
+      ];
+    }));
   });
 
   const knownLists = (rows) => [...new Set(rows.map((r) => r.list))];
