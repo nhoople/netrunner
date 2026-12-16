@@ -56,7 +56,7 @@ Do this when the day's work stops, for each of the four repos. Pins stay on the 
 5. Leave the checkout on `master` unless a new task has already started on a branch.
 6. After a wave of merges, prune stale **local** `claude/*` branches whose remotes are gone (`git fetch --prune origin`, then delete local branches whose tips are in `master`).
 
-Then do the same for the meta repo (the `Netrunner` folder itself), with these differences: its branch is `main`; its ruleset `main-protection` requires a PR and the `public-check` check, so squash-merge once `public-check` passes; and `delete_branch_on_merge` is off, so merge with `gh pr merge --squash --delete-branch`. Leave it on `main`.
+Then do the same for the meta repo (the `Netrunner` folder itself), with these differences: its branch is `main`; its ruleset `main-protection` requires a PR and the five checks in [Ruleset notes](#ruleset-notes), so squash-merge once they pass. Its branch is deleted on merge, as in the other four repos. Leave it on `main`.
 
 If the game's pins moved in this pass, run the `play-check` smoke (`node .claude/skills/play-check/play-check.mjs --smoke`): 30 steps of a match on the new pins, no screenshots. A failure goes to Nathaniel as a finding.
 
@@ -104,7 +104,7 @@ If the session ends without this pass, the next session runs it before new work.
 
 - **`master-protection`:** no deletions, no force-push; require PR; **0** approvals; required checks `test` and `pr-body` (engine and game) / `validate` (cards) / `transform-validate` (CR).
 - **`release-tags`:** protects `refs/tags/v*` from deletion and force-push, so a wrong tag cannot be deleted, re-created or moved. Tag only the squash commit that merged the release PR, after the REST API shows it merged. If a tag lands anywhere else, ask Nathaniel. When the default branch has the same tree under another commit, list the tag in the check's known list (each repo's `check-release-tags` script) and in `.claude/skills/sync/off-branch-tags.txt` with that commit, as for engine `v1.148.5`. Otherwise tag the merge commit as the next patch version.
-- **Meta repo `main-protection`:** the same rules on `main` (no deletions, no force-push, require PR, **0** approvals), with required checks `public-check` and `pr-body` (the `PR body` workflow; required since 2026-12-02). No tag ruleset: the meta repo has no releases.
+- **Meta repo `main-protection`:** the same rules on `main` (no deletions, no force-push, require PR, **0** approvals), with required checks `public-check`, `pr-body` (the `PR body` workflow; required since 2026-12-02), `hook-check`, `plan-check` and `skill-check`. No tag ruleset: the meta repo has no releases. `delete_branch_on_merge` is on (since 2026-12-15; while it was off, four merged `claude/*` branches stayed on GitHub).
 - **Bypass:** only the admin role, in all nine rulesets. A bypass for an app that is no longer connected makes GitHub reject every edit to that ruleset; the stale Cursor app entry was removed from all of them on 2026-11-19 for that reason.
 - Agents typically cannot PATCH settings / POST rulesets (403); Nathaniel applies changes. Recreate payloads (if ever needed) live in git history of this doc / prior receipts — not outstanding work.
 
