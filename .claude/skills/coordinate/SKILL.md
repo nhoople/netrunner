@@ -143,6 +143,11 @@ went, and why, per the Findings table in docs/how-we-work.md. Only a
 fix-now finding gets a proposed session. A row that cites CR 10.2.2a (a
 hidden-information leak) says `fix-now`, or gives seat-view-checker's
 verdict `seat-view-checker: no leak`; slice-check fails any other.
+A test with no official ruling behind it that fails on engine master gets a
+second-reader case (.claude/agents/second-reader.md) before its row is
+filed: give it the rules, cards, position and moves, never the expected
+outcome. If the two readings differ, file it as a question with both
+readings and the CR rule, not as an engine bug (Nathaniel, 2026-12-15).
 
 Area first steps (CR audit areas, from area 15 on; Nathaniel, 2026-12-08):
 test the area's "known tricky cards" list (from TL-rulings) first. Then
@@ -152,8 +157,9 @@ a guard rather than card by card. Run the gap-finder agent
 area's card titles and the engine worktree, and the jinteki comparison on its
 cards; judge each disagreement against the CR. Give each situation
 gap-finder reports to the test-writer agent (its rules, cards, moves and
-required outcome, never the code); a test that fails is a skipped test and a
-findings row of the area. Say in the PR how many of its situations were real
+required outcome, never the code); a test that fails gets a second-reader
+case (see Found, not fixed), then is a skipped test and a findings row of the
+area. Say in the PR how many of its situations were real
 gaps and how many it listed as already tried. File what they find before
 building. <"none" for other slices.>
 
