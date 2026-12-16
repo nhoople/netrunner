@@ -14,9 +14,16 @@
 // worktree. It is not a sync problem and no one should delete it, so the
 // report calls it a reuse folder and stays silent when that is all it finds.
 //
+// A worktree whose folder is gone (a session's scratch folder was cleared)
+// still shows in `git worktree list` until it is pruned. git status cannot
+// run there, so the check once called two such records "uncommitted changes"
+// and "in use" (2026-12-15). It reports them as stale records instead, with
+// the prune command.
+//
 // Test: node --test .claude/hooks/
 
 import { spawn, spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -72,6 +79,11 @@ export function readRepo(root, repo, fetched) {
   const worktrees = parseWorktrees(git(path, ["worktree", "list", "--porcelain"]).out)
     .filter((w) => resolve(w.path) !== path)
     .map((w) => {
+      if (!existsSync(w.path)) {
+        // The folder is gone: only git's record of it is left.
+        const onBase = !!w.head && git(path, ["merge-base", "--is-ancestor", w.head, `origin/${repo.base}`]).ok;
+        return { ...w, missing: true, onBase };
+      }
       if (w.branch) return w;
       // A detached worktree: is it clean, and is its commit already on the base?
       const status = git(w.path, ["status", "--porcelain"]);
@@ -87,7 +99,7 @@ export function readRepo(root, repo, fetched) {
       name: b,
       gone: /gone/.test(track || ""),
       merged: git(path, ["merge-base", "--is-ancestor", b, `origin/${repo.base}`]).ok,
-      worktree: worktrees.find((w) => w.branch === b)?.path ?? null,
+      worktree: worktrees.find((w) => w.branch === b && !w.missing)?.path ?? null,
     }));
   return { ...repo, path, fetched, branch, dirty, ahead: ahead || 0, behind: behind || 0, worktrees, branches };
 }
@@ -96,9 +108,9 @@ export function readRepo(root, repo, fetched) {
 export function summarize(repos, { root, projectDir }) {
   const rel = (p) => relative(root, p) || ".";
   const mine = (p) => projectDir && resolve(p) === resolve(projectDir);
-  const fix = [], inUse = [], leftover = [], unmerged = [], notes = [], ready = [];
+  const fix = [], inUse = [], leftover = [], unmerged = [], notes = [], ready = [], stale = [];
   // Every worktree of an inner repo: a meta folder holding one is in use.
-  const inner = repos.filter((r) => !r.missing && r.dir !== ".").flatMap((r) => r.worktrees || []).map((w) => resolve(w.path));
+  const inner = repos.filter((r) => !r.missing && r.dir !== ".").flatMap((r) => r.worktrees || []).filter((w) => !w.missing).map((w) => resolve(w.path));
   const holdsInner = (p) => inner.some((q) => q.startsWith(resolve(p) + "/"));
 
   for (const r of repos) {
@@ -118,7 +130,15 @@ export function summarize(repos, { root, projectDir }) {
       } else if (why) leftover.push(`${label} (${why})`);
       else unmerged.push(label);
     }
-    for (const w of r.worktrees.filter((w) => !w.branch)) {
+    for (const w of r.worktrees.filter((w) => w.missing)) {
+      const why = [
+        "folder gone",
+        w.branch && `branch ${w.branch}`,
+        !w.branch && w.onBase === false && `commit ${(w.head || "").slice(0, 9)} not on ${r.base}`,
+      ].filter(Boolean);
+      stale.push(`${r.name} ${rel(w.path)} (${why.join(", ")}; clear with: git -C ${rel(r.path)} worktree prune)`);
+    }
+    for (const w of r.worktrees.filter((w) => !w.branch && !w.missing)) {
       if (r.dir === "." && w.clean && w.onBase && !mine(w.path) && !holdsInner(w.path)) {
         ready.push(rel(w.path));
         continue;
@@ -133,12 +153,13 @@ export function summarize(repos, { root, projectDir }) {
     }
   }
 
-  if (!fix.length && !inUse.length && !leftover.length && !unmerged.length) return null;
+  if (!fix.length && !inUse.length && !leftover.length && !unmerged.length && !stale.length) return null;
 
   const lines = ["Workspace sync check (session start; see CLAUDE.md, End-of-session sync):"];
   const section = (title, items) => { if (items.length) lines.push(title, ...items.map((i) => `- ${i}`)); };
   section("Off the synced state (finish the sync before new work):", fix);
   section("Leftover branches with no worktree (/sync can delete them):", leftover);
+  section("Worktree records whose folder is gone (no files are left in them; /sync prunes them):", stale);
   section("Branches with unmerged work and no worktree (find whose they are before deleting):", unmerged);
   section("Branches and worktrees in use, likely by a slice session (leave them; check mcp__ccd_session_mgmt__list_sessions before touching):", inUse);
   section("The app's reuse folders (clean, on main, no slice inside; the app reuses or removes them itself, so /sync leaves them and no one deletes them):", ready);
@@ -148,10 +169,11 @@ export function summarize(repos, { root, projectDir }) {
   const counts = [
     fix.length && `${fix.length} to fix`,
     leftover.length && `${leftover.length} leftover branch(es)`,
+    stale.length && `${stale.length} stale worktree record(s)`,
     unmerged.length && `${unmerged.length} unmerged branch(es)`,
     inUse.length && `${inUse.length} in use by sessions`,
   ].filter(Boolean).join(", ");
-  return { context: lines.join("\n"), banner: `Sync check: ${counts}.`, needsSync: fix.length + leftover.length + unmerged.length > 0 };
+  return { context: lines.join("\n"), banner: `Sync check: ${counts}.`, needsSync: fix.length + leftover.length + unmerged.length + stale.length > 0 };
 }
 
 async function main() {

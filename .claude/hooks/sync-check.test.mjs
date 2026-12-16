@@ -86,6 +86,31 @@ test("the app's clean reuse folders on main are not called in use", () => {
   assert.equal(r.needsSync, false);
 });
 
+test("worktree records whose folder is gone are stale, not uncommitted or in use", () => {
+  // Two engine records under a cleared scratch folder were reported as
+  // "uncommitted changes" and "in use" (2026-12-15).
+  const r = summarize([
+    clean(),
+    clean({
+      dir: "netrunner-engine", name: "netrunner-engine", base: "master", branch: "master", path: "/w/netrunner-engine",
+      worktrees: [
+        { path: "/tmp/s/wt-a", branch: null, head: "aaaaaaaaaaaa", missing: true, onBase: true },
+        { path: "/tmp/s/wt-b", branch: null, head: "bbbbbbbbbbbb", missing: true, onBase: false },
+        { path: "/tmp/s/wt-c", branch: "claude/c", head: "cccc", missing: true, onBase: false },
+      ],
+      branches: [{ name: "claude/c", gone: false, merged: false, worktree: null }],
+    }),
+  ], { root });
+  assert.doesNotMatch(r.context, /uncommitted|in use/);
+  const [, stale] = r.context.split("Worktree records whose folder is gone");
+  assert.match(stale, /netrunner-engine \.\.\/tmp\/s\/wt-a \(folder gone; clear with: git -C netrunner-engine worktree prune\)/);
+  assert.match(stale, /wt-b \(folder gone, commit bbbbbbbbb not on master;/);
+  assert.match(stale, /wt-c \(folder gone, branch claude\/c;/);
+  assert.match(r.context, /Branches with unmerged work and no worktree[^]*netrunner-engine claude\/c/);
+  assert.equal(r.needsSync, true);
+  assert.match(r.banner, /3 stale worktree record\(s\)/);
+});
+
 test("a missing checkout or failed fetch is reported", () => {
   const r = summarize([clean({ fetched: false }), { name: "netrunner-game", path: "/w/netrunner-game", missing: true }], { root });
   assert.match(r.context, /netrunner-game: checkout missing at netrunner-game/);
@@ -121,6 +146,9 @@ test("reads a real checkout: off branch, gone, merged, unmerged, and worktree br
   g(work, "worktree", "add", "-q", "--detach", join(tmp, "kept"), "main");
   g(work, "worktree", "add", "-q", "--detach", join(tmp, "dirty"), "main");
   writeFileSync(join(tmp, "dirty", "f"), "changed");
+  // a worktree whose folder was deleted: only git's record is left.
+  g(work, "worktree", "add", "-q", "--detach", join(tmp, "vanished"), "main");
+  rmSync(join(tmp, "vanished"), { recursive: true, force: true });
   // the main checkout is left on a fresh branch with a change.
   g(work, "switch", "-qc", "claude/here", "main");
   writeFileSync(join(work, "f"), "dirty");
@@ -138,6 +166,8 @@ test("reads a real checkout: off branch, gone, merged, unmerged, and worktree br
   const detached = Object.fromEntries(r.worktrees.filter((w) => !w.branch).map((w) => [w.path.split("/").pop(), w]));
   assert.deepEqual([detached.kept.clean, detached.kept.onBase], [true, true]);
   assert.deepEqual([detached.dirty.clean, detached.dirty.onBase], [false, true]);
+  assert.deepEqual([detached.vanished.missing, detached.vanished.onBase, detached.vanished.clean], [true, true, undefined]);
+  assert.equal(detached.kept.missing, undefined);
 });
 
 test("run as the SessionStart hook, it prints its report for the session", () => {
