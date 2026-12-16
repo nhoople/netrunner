@@ -117,8 +117,13 @@ bug is found and before the fix, run the test-writer agent
 (.claude/agents/test-writer.md). Give it only the CR rule numbers, the card's
 printed text and a plain description of what the rules require, never the
 diff or the code at fault. Its test must fail on engine master; the fix makes
-it pass. Show both in the PR, with the commands. /code-review still runs
-after." "none" for docs, plan, or card-data-only slices. The rule goes by
+it pass. Show both in the PR, with the commands. From area 15 on, also run
+the second-reader agent (.claude/agents/second-reader.md) before the fix:
+give it the batch area-<N>, the CR rule numbers, the card titles, and the
+position and moves test-writer's test plays, in words, never the outcome, the
+diff or the test. Commit its batch file before writing the drivers; a
+difference from test-writer's test goes to cr-checker before the fix
+(Nathaniel, 2026-12-15). /code-review still runs after." "none" for docs, plan, or card-data-only slices. The rule goes by
 the change: a card-data slice that also changes engine src/ runs it
 (Nathaniel, 2026-12-08)>.
 
