@@ -1,8 +1,9 @@
 // A stand-in `gh` for the tests in this folder, so they run offline.
 // fakeGh(rules) writes a `gh` into a new folder and returns { dir, env }:
-// put dir first on PATH. Each rule is { match, out, code }: `match` is a
+// put dir first on PATH. Each rule is { match, out, err, code }: `match` is a
 // regex source tested against the arguments joined by spaces; `out` is a
-// string or a list of strings given on successive calls (the last repeats).
+// string or a list of strings given on successive calls (the last repeats);
+// `err` is written to stderr on every call.
 // The first rule that matches answers; no match exits 1 with "no fake".
 import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,6 +29,7 @@ const n = fs.existsSync(count) ? Number(fs.readFileSync(count, "utf8")) : 0;
 fs.writeFileSync(count, String(n + 1));
 const outs = Array.isArray(r.out) ? r.out : [r.out ?? ""];
 process.stdout.write(outs[Math.min(n, outs.length - 1)]);
+if (r.err) process.stderr.write(r.err);
 process.exit(Array.isArray(r.code) ? r.code[Math.min(n, r.code.length - 1)] : (r.code ?? 0));
 `,
   );

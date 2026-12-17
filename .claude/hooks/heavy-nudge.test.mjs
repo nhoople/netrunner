@@ -67,10 +67,32 @@ test("the fuzz, playouts, full games, jnet, browser tests and mutation runs are 
     "npm run playouts -- --seeds 2 --write": /seeded playouts/,
     "npm run test:jnet": /jnet suite/,
     "npm run test:browser": /browser tests/,
-    "npm run mutate:swap": /mutation run/,
-    "npx stryker run stryker/swap.config.mjs": /mutation run/,
+    "npm run mutate:swap": /Never run Stryker/,
+    "npx stryker run stryker/swap.config.mjs": /Never run Stryker/,
   };
   for (const [cmd, what] of Object.entries(cases)) assert.match(run(cmd) ?? "", what, cmd);
+});
+
+test("a local Stryker run is refused even through heavy.sh, and pointed at CI", () => {
+  for (const cmd of [
+    "npx stryker run stryker/pr.config.mjs",
+    "stryker run",
+    "node node_modules/.bin/stryker run",
+    "npm run mutate:pr",
+    "bash ../.claude/scripts/heavy.sh -- npx stryker run stryker/baseline.config.mjs",
+    "bash ../.claude/scripts/heavy.sh --label mutation -- npm run mutate:pr",
+    "bash ../.claude/scripts/heavy.sh -- bash -c 'npm run build && npx stryker run'",
+    "bash .claude/scripts/watch.sh -- bash .claude/scripts/heavy.sh -- npm run mutate:swap",
+  ]) {
+    const reason = run(cmd) ?? "";
+    assert.match(reason, /Never run Stryker or a `mutate:` script locally, not even through heavy\.sh/, cmd);
+    assert.match(reason, /gh workflow run ci\.yml --ref <branch> -f mutation_scope=/, cmd);
+    assert.doesNotMatch(reason, /heavy\.sh -- <command>/, cmd);
+  }
+  // Reading Stryker's files or its docs is no run.
+  for (const cmd of ["cat stryker/pr.config.mjs", "grep -rn stryker docs/", "node stryker/pr-plan.mjs"]) {
+    assert.equal(run(cmd), null, cmd);
+  }
 });
 
 test("passes a heavy job that goes through heavy.sh, one engine test file or folder, and other commands", () => {
