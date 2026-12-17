@@ -10,7 +10,6 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. The test-writer back-fi
 
 ## Waiting on you
 
-- **Each Sunday's playouts refresh PR needs your approval of its held run** until TL-test-speed-2 switches it to an App token (decided 2026-12-16). The coordinator asks when one opens and edits its body so its checks start. Recommended: approve it when asked; it only refreshes the known-failure list.
 - **Six rules questions from TL-rulings have no ruling yet** (engine #1248, #1249); each is a skipped test that names the question:
   - Mwanza City Grid trashed during the breach it boosts: does the Corp still gain 2 per card accessed? (cut C; CR 9.6.5b against 9.6.13)
   - GRNDL against Valencia Estevez: does the Corp start with 1 bad publicity or 2? (area 15; CR 1.6.1a, 1.6.2)
