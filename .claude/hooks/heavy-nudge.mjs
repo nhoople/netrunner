@@ -17,6 +17,11 @@
 // fuzz; playouts and full games; Stryker. A command that already goes
 // through heavy.sh, including `watch.sh -- bash heavy.sh -- ...`, passes.
 //
+// Stryker is refused even through heavy.sh: it never runs on this machine
+// (one local run took about 7 hours; TL-test-speed-2). The refusal points
+// to CI, where a dispatch of the engine's ci.yml with a mutation_scope
+// measures a mutation change (netrunner-engine docs/mutation-scores.md).
+//
 // Test: node --test .claude/hooks/
 
 import { basename, resolve } from "node:path";
@@ -107,6 +112,9 @@ function unwrap(words) {
 
 const isScript = (word, name) => basename(word ?? "") === name;
 
+// Stryker, through any wrapper: refused outright, not sent to heavy.sh.
+const MUTATION = "a mutation run";
+
 // What heavy job a segment runs, or null. `dir` is the folder it runs in.
 function heavyJob(words, dir, depth) {
   const w = unwrap(words);
@@ -116,7 +124,10 @@ function heavyJob(words, dir, depth) {
   if (head === "bash" || head === "sh" || head.endsWith(".sh")) {
     const args = head.endsWith(".sh") ? w : rest;
     if (args[0] === "-c" && args[1] !== undefined) return depth < 4 ? heavyIn(args[1], dir, depth + 1) : null;
-    if (isScript(args[0], "heavy.sh")) return null;
+    if (isScript(args[0], "heavy.sh")) {
+      const at = args.indexOf("--");
+      return at >= 0 && heavyJob(args.slice(at + 1), dir, depth + 1) === MUTATION ? MUTATION : null;
+    }
     if (isScript(args[0], "watch.sh")) {
       const at = args.indexOf("--");
       return at < 0 ? null : heavyJob(args.slice(at + 1), dir, depth + 1);
@@ -144,7 +155,7 @@ function heavyJob(words, dir, depth) {
     }
     if (!script) return null;
     if (HEAVY_SCRIPTS[script]) return HEAVY_SCRIPTS[script];
-    if (script.startsWith("mutate:")) return "a mutation run";
+    if (script.startsWith("mutate:")) return MUTATION;
     if (script !== "test") return null;
     if (inGame(d)) return "the game's full test suite (its npm test runs every test file, even when given one)";
     // npm passes words after the script name to it, with or without `--`.
@@ -153,10 +164,11 @@ function heavyJob(words, dir, depth) {
   if (head === "npx" || head === "pnpm" || head === "yarn") return heavyJob(rest.filter((a) => a !== "--yes" && a !== "-y"), dir, depth + 1);
   const tool = basename(head);
   if (tool === "vitest") return namesTests(rest[0] === "run" ? rest.slice(1) : rest) ? null : "the full test suite";
-  if (tool === "stryker") return "a mutation run";
+  if (tool === "stryker") return MUTATION;
   if (tool === "tsx" || tool === "node") {
     const file = rest.find((a) => !a.startsWith("-"));
     if (file && HEAVY_FILES[basename(file)]) return HEAVY_FILES[basename(file)];
+    if (file && /^stryker(\.js)?$/.test(basename(file))) return MUTATION;
     // The game's npm test script; the meta repo's `node --test` runs are light.
     if (tool === "tsx" && rest.includes("--test") && rest.some((a) => a.includes("**"))) return "the full test suite";
     return null;
@@ -198,7 +210,10 @@ process.stdin.on("end", () => {
   if (input.tool_name !== "Bash") process.exit(0);
   const job = heavyIn(input.tool_input?.command ?? "", input.cwd ?? process.cwd());
   if (!job) process.exit(0);
-  const reason =
+  const reason = job === MUTATION ?
+    "This runs Stryker on this machine. Never run Stryker or a `mutate:` script locally, not even through heavy.sh: one local run took about 7 hours. " +
+    "Measure a mutation change in CI: dispatch the engine's ci.yml on your branch with a mutation_scope " +
+    "(`gh workflow run ci.yml --ref <branch> -f mutation_scope=\"<files>\"`; netrunner-engine docs/mutation-scores.md). A pull request's own `mutation` job already mutates its changed lines." :
     `This runs ${job} directly. Run it through the heavy-job lock, so only one heavy job runs on this machine at once: ` +
     "`bash .claude/scripts/heavy.sh -- <command>` from the meta worktree's root, or `bash ../.claude/scripts/heavy.sh -- <command>` from an inner repo, " +
     "with run_in_background: true, or `bash .claude/scripts/watch.sh -- bash .claude/scripts/heavy.sh -- <command>`. " +

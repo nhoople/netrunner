@@ -105,12 +105,16 @@ once Y finishes" and nothing running stalls the slice. Name the job or
 subagent in that turn's message, so the coordinator can check it is
 running.
 
-Heavy jobs: run a full test suite, the full fuzz or full games through
+Heavy jobs: before a push, run what the repo's AGENTS.md lists (in the
+engine: the touched test files, the two CR citation tests and
+update-ability-fire), and leave the whole engine suite to CI. Run a heavy
+job you still need (the full fuzz, full games, the game's suite) through
 `bash .claude/scripts/heavy.sh -- <command>` (in the background:
-`watch.sh -- bash .claude/scripts/heavy.sh -- npm test`). Only one heavy
+`watch.sh -- bash .claude/scripts/heavy.sh -- <command>`). Only one heavy
 job runs on this machine at once; heavy.sh waits for the others and says
 whose job it waits on. The heavy-nudge hook refuses a heavy job run
-directly.
+directly, and refuses Stryker even through heavy.sh: mutation runs only
+in CI.
 
 Tests first: <for a change to engine rules behavior (engine src/): "Once the
 bug is found and before the fix, run the test-writer agent

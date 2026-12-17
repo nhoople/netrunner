@@ -146,10 +146,12 @@ test("a PR passes only when merged with every required check passed", () => {
 
 // runPrBodyWorkflow on the meta workflow in this checkout, with a fake gh
 // that serves the PR's body and files as GitHub would today.
+// gh writes a hint to stderr as it does today, which the result leaves out.
+const HINT = "hint: if you need to wait for this pull request ...\n  - See `gh event listen --help` for other event types.\n";
 function runMeta(todayBody, files) {
   const gh = fakeGh([
-    { match: "pulls/5/files", out: files.join("\n") + "\n" },
-    { match: "pulls/5 --jq", out: todayBody + "\n" },
+    { match: "pulls/5/files", out: files.join("\n") + "\n", err: HINT },
+    { match: "pulls/5 --jq", out: todayBody + "\n", err: HINT },
   ]);
   const saved = process.env.PATH;
   process.env.PATH = gh.env.PATH;
@@ -166,6 +168,7 @@ test("passes a PR whose body today fills every heading", () => {
   const [ok, text] = runMeta(body({ proof: "Broken on purpose: removed a heading; the check failed." }), [".claude/scripts/watch.sh"]);
   assert.equal(ok, true, text);
   assert.match(text, /Proof Review Found, not fixed filled/);
+  assert.doesNotMatch(text, /gh event listen/);
 });
 
 test("fails a PR whose body has the Review section removed", () => {

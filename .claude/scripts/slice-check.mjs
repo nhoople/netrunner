@@ -335,7 +335,10 @@ export function runPrBodyWorkflow({ repo, number }, pr, { ghFileFn = ghFile, tok
       const r = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", script], { cwd: work, env, encoding: "utf8" });
       const out = `${r.stdout}${r.stderr}`.trim();
       if (r.status !== 0) return [false, `"${step.name}" fails on today's body:\n${out.split("\n").map((l) => `        ${l}`).join("\n")}`];
-      if (out) said.push(out.split("\n").at(-1));
+      // What a passing step says is its own last line of output. gh writes
+      // hints to stderr (`gh event listen ...`), which are not the check's.
+      const last = r.stdout.trim().split("\n").at(-1);
+      if (last) said.push(last);
     }
     return [true, `today's body passes ${REPOS[repo].name}'s pr-body workflow${said.length ? ` (${said.join(" ")})` : ""}`];
   } finally {
