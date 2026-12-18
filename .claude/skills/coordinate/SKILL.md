@@ -90,7 +90,9 @@ when it runs: after fixing the body, re-run the failed run or edit the body
 again. Auto-fix may not bind an inner-repo PR from a meta
 worktree; then the background watcher is your only wake-up. Tag a release
 only after `gh api repos/<owner>/<repo>/pulls/<n>` shows the release PR
-merged, on its merge commit. If the slice changes what a seat can see, run
+merged, on its merge commit, and only when that commit's package.json
+already names the new version (the release PR bumps it): a tag is
+protected and cannot be moved (FX-host-leaks, v1.148.50). If the slice changes what a seat can see, run
 seat-view-checker on the engine branch before tagging, and again on the
 game pin.
 
