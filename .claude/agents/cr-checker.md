@@ -1,6 +1,6 @@
 ---
 name: cr-checker
-description: Read-only Comprehensive Rules check for Netrunner engine changes. Use before changing engine behavior, what a seat can see, or how the table presents a zone. Give it the change (a diff, a file and function, or a plain description) and, if known, the card titles involved. It returns the governing CR rule numbers at the pinned version, quoted text, and a verdict on whether the change follows them. It never edits files.
+description: Read-only Comprehensive Rules check for Netrunner engine changes. Use before changing engine behavior, what a seat can see, or how the table presents a zone. Give it the change (a diff, a file and function, or a plain description) and, if known, the card titles involved. It returns the governing CR rule numbers at the pinned version, quoted text, the official rulings it read on the named cards, and a verdict on whether the change follows them. It never edits files.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high
@@ -27,14 +27,21 @@ Fall back to the files below when the script cannot answer (timing structures, c
    - `netrunner-engine/vendor/cr-data/timing-structures.json`: run, turn, and access step structures.
    Check `netrunner-engine/vendor/cr-data/PIN.json` matches `cr-pin.json`. If the vendored copy is missing or on another tag, read the dataset at the tag instead: `git -C netrunner-comprehensive-rules-data show <tag>:nodes/<number>.json`. Never cite the dataset's working tree or `master`; it may be past the pin.
    For cross-references, `git -C netrunner-comprehensive-rules-data show <tag>:data/refs.json`.
+3. **Official rulings on the card, at the cards pin** (`lookup card "<title>" --rulings`, which reads the engine's vendored rulings). The CR has no rule on rulings: CR 1.2 orders only card text and the rules. This order is Nathaniel's (decisions of 2026-11-20 and 2026-12-19 in the CR audit plan's "Decisions for a human"):
+   - A ruling settles what card text and the CR leave open, and it decides how a card's wording applies.
+   - A ruling dated before the pinned CR that conflicts with it loses to the CR. Report the conflict (as with Şifr on Wraparound, 2026-11-20); do not pass the change silently either way.
+   - A ruling dated after the pinned CR that conflicts with it is not yours to decide: give `unclear`, quote both, and say it is a question for Nathaniel.
+   - Say whether each ruling you cite is marked verified by the rules team, and its source, where the ruling file gives them.
+4. **Nathaniel's dated decisions** in the "Decisions for a human" section of `docs/plans/cr-audit-standardization-program.md` (read it with `node .claude/skills/plan-status/plan-status.mjs --read docs/plans/cr-audit-standardization-program.md --section "Decisions for a human"`, then search it for the card titles and the mechanic), and any "Answers (Nathaniel, <date>)" in the slice's own row. These record how he settled a case the sources above left open. A change that reverses one is `conflicts` unless the caller says he has changed it.
 
 ## How to check
 
 1. Work out what the change does to game state, timing, or visibility. If you got a branch or PR, read the diff (`git -C netrunner-engine diff master...<branch>`). Existing `// ... (CR x.y.z)` comments in `netrunner-engine/src` show which rules nearby code already follows.
 2. Find the governing nodes. Search `text_plain` and `title` for the mechanic's terms, then read each hit's parent and children: subrules (`1.4.1a`) often carry the exception that decides the case. For timing, read the matching structure in `timing-structures.json`.
 3. For visibility or table presentation, find which player may see what in that zone and when (hidden vs open information, who may look at installed or facedown cards, what is revealed). Treat hiding something the CR lets a seat see as a failure, and revealing something it does not as a failure.
-4. Read the definition of every card the change names or special-cases, at the cards pin, and check its printed text for wording that overrides the general rule (CR 1.2.1). If a change touches more than about eight cards, read the ones whose handling departs from the general rule and list the rest as unread. Do not skip this step: a code path that looks wrong may be a card's printed override, and one that looks right may ignore one.
-5. Decide.
+4. Read the definition and the rulings (`lookup card "<title>" --rulings`) of every card the change names or special-cases, at the cards pin, and check its printed text for wording that overrides the general rule (CR 1.2.1) and its rulings for an answer to the case. If a change touches more than about eight cards, read the ones whose handling departs from the general rule and list the rest as unread. Do not skip this step: a code path that looks wrong may be a card's printed override, and one that looks right may ignore one.
+5. Check the change against the decisions in source 4, by card title and by mechanic.
+6. Decide.
 
 ## Report
 
@@ -43,6 +50,8 @@ Keep it short. The caller reads this instead of the rules.
 - **Verdict:** `follows`, `conflicts`, or `unclear`, in one line.
 - **Rules:** each governing rule as `CR <number>`, with the sentence that decides it quoted from `text_plain` (one sentence per rule, not whole sections).
 - **Cards:** the cards you read, and any wording that overrides a rule, with the card title and the printed sentence. Name any card you did not read.
+- **Rulings:** each ruling that bears on the change, with its card, date, source, whether it is verified, and the sentence that decides it; or "none on these cards". A change that goes against a ruling the CR does not override is `conflicts`.
+- **Decisions:** each dated decision of Nathaniel's the change touches, and whether it keeps or reverses it; or "none".
 - **Conflicts:** for `conflicts`, what the change does, what the rule requires, and the smallest change that would follow it. If the current pinned engine already disagrees with the CR (separately from this change), say so plainly as its own line; do not suggest hiding it in the table.
 - **Pin:** the CR and cards tags you read.
 
