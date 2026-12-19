@@ -10,6 +10,10 @@
 Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. TL-coverage is done (engine `v1.148.49`). TL-survivors-3 takes TL-survivors-2's other 121 rows after area 15. Four FX-*-leaks slices fixed eighteen hidden-information leaks. FX-hidden-sweep-1 judged every effect that looks into a hidden zone and found 86 facedown leaks, split into 1a to 1d; 1a built the shared check and the "two worlds" test; 1b and 1c moved 58 target and play-condition places onto it (engine `v1.148.57`); 1d (running) fixes the facedown amounts, counts and triggers; then FX-hidden-sweep-2 fixes the 27 choice leaks. Then TL-type-locks, then area 15. TL-leftovers-3 takes the rows TL-coverage and TL-test-speed-2 left, after area 15.
 ## Waiting on you
 
+- **FX-hidden-sweep-1d: two rules questions the CR leaves open** (cr-checker: unclear):
+  - World Tree, Independent Thinking and "Knickknack" O'Brian trash a facedown card, which turns faceup in the heap (CR 8.1.4c). Does the rest of the ability read the card as it is in the heap, faceup (A: World Tree searches for its type, Independent Thinking counts a trashed facedown directive, Knickknack gains its printed cost; CR 1.12.2a, 1.15.4), or as it was installed, with no characteristics (B: World Tree finds nothing, Independent Thinking draws 1, Knickknack gains 0; CR 8.1.4a, 1.12.6)?
+  - Surge after Apocalypse turned a Datasucker that got a virus counter this turn facedown: does "place 2 virus counters on that program" place none, since the facedown card is not a program (A: CR 8.1.4a, 1.15.2b, 1.15.3), or 2, since it is the same object (B: CR 1.12.5)?
+  Recommended: A for both, which is what the engine does today.
 - **Six rules questions from TL-rulings have no ruling yet** (engine #1248, #1249); each is a skipped test that names the question:
   - Mwanza City Grid trashed during the breach it boosts: does the Corp still gain 2 per card accessed? (cut C; CR 9.6.5b against 9.6.13)
   - GRNDL against Valencia Estevez: does the Corp start with 1 bad publicity or 2? (area 15; CR 1.6.1a, 1.6.2)
