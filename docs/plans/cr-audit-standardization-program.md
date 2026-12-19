@@ -10,14 +10,7 @@
 Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. TL-coverage is done (engine `v1.148.49`). TL-survivors-3 takes TL-survivors-2's other 121 rows after area 15. Four FX-*-leaks slices fixed eighteen hidden-information leaks. FX-hidden-sweep-1 judged every effect that looks into a hidden zone and found 86 facedown leaks, split into 1a to 1d; 1a built the shared check and the "two worlds" test; 1b and 1c moved 58 target and play-condition places onto it (engine `v1.148.57`); 1d (running) fixes the facedown amounts, counts and triggers; then TL-rulings-2 checks 611 unchecked official rulings; then FX-hidden-sweep-2 fixes the 27 choice leaks. Then TL-type-locks, then area 15. TL-leftovers-3 takes the rows TL-coverage and TL-test-speed-2 left, after area 15.
 ## Waiting on you
 
-- **Six rules questions from TL-rulings have no ruling yet** (engine #1248, #1249); each is a skipped test that names the question:
-  - Mwanza City Grid trashed during the breach it boosts: does the Corp still gain 2 per card accessed? (cut C; CR 9.6.5b against 9.6.13)
-  - GRNDL against Valencia Estevez: does the Corp start with 1 bad publicity or 2? (area 15; CR 1.6.1a, 1.6.2)
-  - Jinteki Biotech: may the Runner see which copy the Corp chose? (area 11; CR 1.5.2a)
-  - Account Siphon on HQ with Giordano Memorial Field: is the Runner offered Account Siphon before Giordano resolves? (cut C; CR 9.2.8b against 6.7.4c)
-  - Bad Times against MemStrips: whose memory does the -2 come off? (cut C; CR 1.20.4b, 9.12.1a)
-  - Ganked!'s forced encounter: is the Runner in the Encounter Ice Phase or still the Success Phase? (area 11; CR 6.5.9a against 6.2.5d)
-  Recommended: let each owning area or cut decide by the CR when it reaches the skipped test, and ask you only if the CR stays unclear.
+Nothing.
 
 ## Why
 
@@ -805,6 +798,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-18 | FX-hidden-sweep-1 found 86 facedown places, past its limit of about 40, so it is split by kind: 1a (the shared check, the Corp-label fix and the two-worlds test), 1b (trash, hosting and uninstall filters), 1c (other target filters), 1d (amount and trigger changes), in that order, before FX-hidden-sweep-2 | 1a builds what the others call; each later slice is 20 to 40 fixes | Nathaniel ("Use recommendation") |
 | 2026-12-18 | The 19 facedown places whose fix changes an amount or a trigger follow CR 8.1.4a (a facedown card has no type or name and its abilities are off), each with a test-writer test and a second-reader case first; a card where the readings differ comes back as a question | The rule is direct; the second reading catches a card whose text overrides it (CR 1.2.1) | Nathaniel ("Use recommendation") |
 | 2026-12-19 | cr-checker reads the official rulings on each card a change names and Nathaniel's dated decisions in this table. A ruling settles what card text and the CR leave open; one older than the pinned CR that conflicts with it loses and is reported; one newer is a question for Nathaniel. A change that reverses a dated decision is `conflicts` | It was the last check before each engine rules commit and read only card text and the CR, so it could pass a change an official ruling or an earlier decision contradicts. Nathaniel, "Use recommendation" |
+| 2026-12-19 | The six rules questions TL-rulings left with no ruling (engine #1248, #1249; each a skipped test that names it) are decided by the CR in the area or cut that owns the skipped test, which asks Nathaniel only if the CR stays unclear: Mwanza City Grid trashed during the breach it boosts (cut C; CR 9.6.5b, 9.6.13); GRNDL against Valencia Estevez, 1 bad publicity or 2 (area 15; CR 1.6.1a, 1.6.2); Jinteki Biotech, whether the Runner sees the copy the Corp chose (area 11; CR 1.5.2a); Account Siphon on HQ with Giordano Memorial Field (cut C; CR 9.2.8b, 6.7.4c); Bad Times against MemStrips, whose memory the -2 comes off (cut C; CR 1.20.4b, 9.12.1a); Ganked!'s forced encounter, Encounter Ice Phase or Success Phase (area 11; CR 6.5.9a, 6.2.5d) | No official ruling answers them, and the slice that clears the skipped test reads the CR around it anyway. Nathaniel, "accept the recommendation" |
 
 ## Not yet decided
 
