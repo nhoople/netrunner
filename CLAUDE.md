@@ -13,6 +13,8 @@ Each repo's setup and test commands are in its own `AGENTS.md`, which its one-li
 
 Run git for one of the four inside its folder (`git -C netrunner-engine ...`). Git run from this folder acts on the meta repo.
 
+Commands that throw away uncommitted work (`git reset --hard`, `git clean`, `git checkout -- <path>`, `git restore`, `git stash drop` or `clear`) are denied in `.claude/settings.json`, because several sessions share these checkouts and the work cannot be recovered. Commit or stash instead, and ask Nathaniel to run one if it is truly needed.
+
 ## Code navigation (LSP)
 
 The TypeScript and Python language servers are installed, but the `LSP` tool is deferred: load it with `ToolSearch` (`select:LSP`) before the first call.
