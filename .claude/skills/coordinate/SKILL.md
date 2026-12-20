@@ -115,7 +115,8 @@ scripts/push-gate.mjs` with run_in_background. It runs the whole suite,
 regenerates the CR section owners and ability fire tables, and runs the
 repo checks; commit any table it regenerates. The push-gate hook refuses an
 engine `git push` until the gate has passed at what it sends (a push of
-only Markdown outside tests/, or only the release version, needs none), so
+only existing Markdown outside tests/ that no test or script names, or
+only the release version, needs none), so
 do not leave the suite to CI. CI's mutation list (one PR comment, every
 shard) names every open mutant at once: answer it in one push of tests.
 Run any other heavy job you need (the full fuzz, full games, the game's suite) through
