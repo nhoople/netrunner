@@ -266,3 +266,19 @@ test("nrdb_rulings.py refuses to write the copy inside a git repository", () => 
     t.done();
   }
 });
+
+test("nrdb_rulings.py starts a new pair at a follow-up question that ends in a quote, not only at a bare '?'", () => {
+  const code = [
+    "import sys, json",
+    `sys.path.insert(0, ${JSON.stringify(dirname(SCRIPT))})`,
+    "import nrdb_rulings as N",
+    "print(json.dumps(N.pairs(sys.argv[1])[1]))",
+  ].join("\n");
+  const text = 'Can Wobble Fish fire twice?\n> No.\nUpdated (2026.06).\n"Does it then trash itself?"\n> Yes.';
+  const r = spawnSync("python3", ["-I", "-c", code, text], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), [
+    ["Can Wobble Fish fire twice?", "No. Updated (2026.06)."],
+    ['"Does it then trash itself?"', "Yes."],
+  ]);
+});

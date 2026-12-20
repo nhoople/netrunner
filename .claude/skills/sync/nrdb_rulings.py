@@ -104,6 +104,11 @@ def sim(a: str, b: str) -> float:
     return len(A & B) / max(1, len(A | B))
 
 
+def asks(line: str) -> bool:
+    """A line that is a question, even inside quotes or brackets: `...tag?"`."""
+    return line.rstrip(" \"')]*_").endswith("?")
+
+
 def pairs(text: str) -> tuple[str, list[tuple[str, str]]]:
     """An entry as (source header, [(question, answer)]). A note after an
     answer ("Updated (2026.09).") belongs to that answer, not a new question."""
@@ -119,7 +124,7 @@ def pairs(text: str) -> tuple[str, list[tuple[str, str]]]:
         if s.startswith(">"):
             a.append(s.lstrip("> ").strip())
         elif s:
-            if a and not s.endswith("?"):
+            if a and not asks(s):
                 a.append(s)
                 continue
             if a:
@@ -145,7 +150,7 @@ def ours_pairs(r: dict) -> list[tuple[str, str | None]]:
     for ln in lines:
         if ln.startswith(">"):
             ln = ln.lstrip("> ").strip()
-        if ln.endswith("?") and cur_a:
+        if asks(ln) and cur_a:
             out.append((cur_q, " ".join(cur_a)))
             cur_q, cur_a = ln, []
         else:
