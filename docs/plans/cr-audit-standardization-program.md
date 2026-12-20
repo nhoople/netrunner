@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. FX-hidden-sweep-1a to 1
 
 ## Waiting on you
 
-Nothing.
+- **Tri-maf Contact trashed while facedown** (FX-hidden-sweep-2, its findings row): the slice changes the outcome. A Tri-maf Contact installed facedown (by Apex) and then trashed no longer deals the Runner 3 meat damage. A facedown installed Runner card has no active abilities (CR 8.1.4a), and only an active card's trash trigger survives the move to the heap (CR 9.1.8g); no ruling covers it, and cr-checker agrees. Recommended: accept. The slice files, not fixes, the older case of a Tri-maf trashed from the grip or stack still dealing damage.
 
 ## Why
 
