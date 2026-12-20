@@ -11,8 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. FX-hidden-sweep-1a to 1
 
 ## Waiting on you
 
-- **Six cases where an old, unverified ruling disagrees with the blind CR reading** (TL-rulings-2, engine #1276): GameNET with Bellona and NAPD Cordon (CR 1.16.2b: ruling 1 credit, reader 2, engine 0), Prāna Condenser (9.9.7a), Khusyuk (6.7.4b), and Financial Collapse twice (9.3.3b, 1.16.1a). Each is a `Question for Nathaniel` row in area 11. Recommended: follow the CR reading in each, as with Şifr: area 11 rewrites each test to the reader's answer and notes the ruling as superseded; GameNET's 0 is an engine bug either way.
-- **Ice strength in the public view** (CR 10.2.3a): the spectator and the opponent see a rezzed ice's printed strength, not its current one (Seidr, IT Department, Wraparound). It hides open information and leaks nothing. Its row is filed under FX-hidden-sweep-2. Recommended: fix it in FX-hidden-sweep-2, which next changes what each seat sees and runs seat-view-checker.
+Nothing.
 
 ## Why
 
@@ -811,6 +810,8 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-19 | Add TL-rulings-refresh after TL-rulings-2: a script that keeps a local-only copy of NetrunnerDB's ruling pages current, run by `/sync` once a week and after each new card set, reporting new and changed rulings as findings; the `lookup` skill and cr-checker read the copy when it is there | NetrunnerDB's site has moved on from the 2023 export our cards data holds: rulings marked verified since, entries added, and nine answers changed by 2024 rules-team updates. The copy stays outside every repo, since the text belongs to Fantasy Flight Games and Null Signal Games. Nathaniel, "accept all three" |
 | 2026-12-19 | Fetch every card's netrunnerdb.com page now (1,363 cards) into the local-only rulings copy, not only the cards we already held rulings for | Nathaniel, "Can we check / fetch now?"; it found 515 pairs on 240 cards with none in our data, filed for TL-rulings-refresh |
 | 2026-12-20 | Şifr on Wraparound stays at strength 7 (2026-11-20): the NSG Rules Team Update on its netrunnerdb.com page sets the value to 0 first and then applies increases (CR 9.12.1a), superseding the 2017 FAQ answer that kept it at 0 | TL-rulings-2 found both; the newer, verified one backs the decision. Coordinator; Nathaniel may overrule |
+| 2026-12-20 | Six older, unverified rulings that the blind CR reading contradicts follow the CR reading: GameNET with Bellona and NAPD Cordon (1.16.2b), Prāna Condenser (9.9.7a), Khusyuk (6.7.4b) and Financial Collapse twice (9.3.3b, 1.16.1a). Area 11 rewrites each test to the second reader's answer and notes the ruling as superseded; GameNET's 0 credits is an engine bug either way | As with Şifr, the current CR wins over an older ruling the rules team never confirmed. Nathaniel, "Use recommendation" |
+| 2026-12-20 | The public view's ice strength (printed, not current) is fixed in FX-hidden-sweep-2, not now | That slice next changes what each seat sees and runs seat-view-checker; the bug hides open information and leaks nothing. Nathaniel, "Use recommendation" |
 
 ## Not yet decided
 
