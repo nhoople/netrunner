@@ -479,12 +479,16 @@ def report_changes(changes: list[dict], engine: Engine) -> None:
               " the rules they model), paraphrased, naming the tests listed. Quote no ruling text into a repo, PR or page.")
 
 
+def plural(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
 def report_pin(titles: dict, engine: Engine, detail: bool) -> None:
     ps = [(rec, p, r) for rec in titles.values() for r in rec["rulings"] for p in r["pairs"]]
     kinds = {k: [x for x in ps if x[1]["pinMatch"]["kind"] == k] for k in ("not in the pin", "answer differs", "answer cut in the pin")}
     ver = [x for x in ps if x[1]["pinMatch"]["kind"] != "not in the pin" and x[1]["pinMatch"]["verifiedOnlyOnSite"]]
     print(f"   Against the cards pin ({engine.tag or 'no engine vendor/'}): {len(kinds['not in the pin'])} question-and-answer pairs not in it"
-          f" ({len({x[0]['title'] for x in kinds['not in the pin']})} titles), {len(kinds['answer differs'])} answers differ,"
+          f" ({plural(len({x[0]['title'] for x in kinds['not in the pin']}), 'title')}), {len(kinds['answer differs'])} answers differ,"
           f" {len(kinds['answer cut in the pin'])} answers the pin cuts, {len(ver)} marked verified only on the site."
           f" TL-rulings-3 imports them.{'' if detail else ' (--against-pin lists them)'}")
     if not detail:
