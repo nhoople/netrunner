@@ -45,7 +45,18 @@
     ],
     "deny": [
       "Bash(gh pr merge * --admin*)",
-      "Bash(gh pr merge --admin*)"
+      "Bash(gh pr merge --admin*)",
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git -C * clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git -C * checkout -- *)",
+      "Bash(git restore *)",
+      "Bash(git -C * restore *)",
+      "Bash(git stash drop*)",
+      "Bash(git -C * stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git -C * stash clear*)"
     ],
     "ask": [
       "Bash(gh release create *)",
