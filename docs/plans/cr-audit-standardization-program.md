@@ -11,7 +11,8 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. FX-hidden-sweep-1a to 1
 
 ## Waiting on you
 
-Nothing.
+- **Eavesdrop on an unrezzed Tithonium** (FX-hidden-sweep-2, place C16): the engine refuses to host Eavesdrop there and logs "Tithonium cannot host cards", which tells the Runner what the facedown ice is. Eavesdrop turns into a condition counter, and a counter is not a card (CR 1.9.5j, 1.13.6d), so "cannot host cards" never stops it; the official Oversight AI ruling on Tithonium says the same. Recommended: host it, and keep it hosted when Tithonium is rezzed. The slice proposed hosting it and trashing it when Tithonium is rezzed (CR 10.3.1e), which the Pawn ruling covers for a card but not for a counter.
+- **Searches the engine picks for the player** (FX-hidden-sweep-2, places C4–C6: Executive Boot Camp, Fast Track, Levy University, Gaslight, Wave, Tocsin, Asmund Pudlat and the rest of `search_rd_type_to_hq`): the player will pick, may fail to find, and the deck is shuffled on a miss (CR 8.7.2e, 8.7.3); a "none" option is added where the card says "may" or "any number". This changes how some games turn out. Recommended: accept, as the rules say.
 
 ## Why
 
