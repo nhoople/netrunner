@@ -6,7 +6,6 @@ import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { gitTargets } from "./public-check.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const HOOK = join(here, "public-check.mjs");
@@ -16,16 +15,6 @@ const SCRIPT = join(here, "../../.github/scripts/check-public.sh");
 const EMAIL = ["someone", "corp.io"].join("@");
 const HOME_PATH = "/" + ["home", "alice", "notes.md"].join("/");
 const TOKEN = "ghp_" + "a".repeat(36);
-
-test("finds commits and pushes, with the folder each runs in", () => {
-  assert.deepEqual(gitTargets("git status && git commit -qm x", "/w"), [{ kind: "commit", dir: "/w", all: false }]);
-  assert.deepEqual(gitTargets("git -C sub commit -am x", "/w"), [{ kind: "commit", dir: "/w/sub", all: true }]);
-  assert.deepEqual(gitTargets("cd /r && git add -A && git commit -m x", "/w"), [{ kind: "commit", dir: "/r", all: true }]);
-  assert.deepEqual(gitTargets("git push -q -u origin claude/x", "/w"), [{ kind: "push", dir: "/w" }]);
-  assert.deepEqual(gitTargets("git push -q origin --delete claude/x", "/w"), []);
-  assert.deepEqual(gitTargets("git push origin :claude/x", "/w"), []);
-  assert.deepEqual(gitTargets("git log --oneline", "/w"), []);
-});
 
 function repo(url) {
   const dir = mkdtempSync(join(tmpdir(), "public-check-"));

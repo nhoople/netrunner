@@ -107,10 +107,19 @@ once Y finishes" and nothing running stalls the slice. Name the job or
 subagent in that turn's message, so the coordinator can check it is
 running.
 
-Heavy jobs: before a push, run what the repo's AGENTS.md lists (in the
-engine: the touched test files, the two CR citation tests and
-update-ability-fire), and leave the whole engine suite to CI. Run a heavy
-job you still need (the full fuzz, full games, the game's suite) through
+Heavy jobs: before a push, run what the repo's AGENTS.md lists. In the
+engine that is the push gate, after the last change: from the engine
+worktree, `bash ../.claude/scripts/watch.sh -- bash
+../.claude/scripts/heavy.sh --label 'engine push gate' -- node
+scripts/push-gate.mjs` with run_in_background. It runs the whole suite,
+regenerates the CR section owners and ability fire tables, and runs the
+repo checks; commit any table it regenerates. The push-gate hook refuses an
+engine `git push` until the gate has passed at what it sends (a push of
+only existing Markdown outside tests/ that no test or script names, or
+only the release version, needs none), so
+do not leave the suite to CI. CI's mutation list (one PR comment, every
+shard) names every open mutant at once: answer it in one push of tests.
+Run any other heavy job you need (the full fuzz, full games, the game's suite) through
 `bash .claude/scripts/heavy.sh -- <command>` (in the background:
 `watch.sh -- bash .claude/scripts/heavy.sh -- <command>`). Only one heavy
 job runs on this machine at once; heavy.sh waits for the others and says

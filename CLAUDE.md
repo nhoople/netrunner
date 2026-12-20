@@ -71,7 +71,7 @@ Before committing in any of those repos:
 - Run the checks that repo's `AGENTS.md` lists and leave them passing.
 - If a change needs card data the engine pin does not have yet, the engine suite still has to pass against the pinned catalog.
 
-A `PreToolUse` hook (`.claude/hooks/commit-nudge.mjs`) reminds a session of this, and of `cr-checker`, when it commits engine or game source with no test file, or engine source before running `cr-checker`.
+A `PreToolUse` hook (`.claude/hooks/commit-nudge.mjs`) reminds a session of this, and of `cr-checker`, when it commits engine or game source with no test file, or engine source before running `cr-checker`. Another (`.claude/hooks/push-gate.mjs`) refuses an engine `git push` until the engine's push gate (`scripts/push-gate.mjs`, run through `heavy.sh` as the engine's `AGENTS.md` says) has passed at what it sends.
 
 ## Effect IR names
 

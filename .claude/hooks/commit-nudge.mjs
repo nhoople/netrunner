@@ -9,7 +9,8 @@
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, resolve } from "node:path";
+import { isAbsolute } from "node:path";
+import { gitTargets, originRepo } from "./git-targets.mjs";
 
 const REPOS = {
   "netrunner-engine": {
@@ -26,36 +27,15 @@ const REPOS = {
   },
 };
 
-const unquote = (s) => s.replace(/^["']|["']$/g, "");
-
-// The folder the commit runs in: `git -C <dir> commit`, else the last `cd <dir>`
-// before it, else the session's cwd.
-function commitDir(cmd, cwd) {
-  const m = cmd.match(/\bgit\s+(?:-C\s+("[^"]+"|'[^']+'|\S+)\s+)?commit\b/);
-  if (!m) return null;
-  let dir = cwd;
-  const before = cmd.slice(0, m.index);
-  const cds = [...before.matchAll(/(?:^|[;&|(]\s*)cd\s+("[^"]+"|'[^']+'|[^\s;&|)]+)/g)];
-  if (cds.length) dir = resolve(dir, unquote(cds.at(-1)[1]));
-  if (m[1]) dir = resolve(dir, unquote(m[1]));
-  // The hook runs before the command, so `git add ... && git commit` has
-  // staged nothing yet: count unstaged and untracked files too.
-  const all =
-    /\bcommit\b[^;&|]*\s-(?:-all\b|[a-zA-Z]*a)/.test(cmd.slice(m.index)) ||
-    /\bgit\s+(?:-C\s+\S+\s+)?add\b/.test(before);
-  return { dir, all };
-}
+// The first `git commit` in the command, with the folder it runs in.
+const commitTarget = (cmd, cwd) => gitTargets(cmd, cwd).find((t) => t.kind === "commit") ?? null;
 
 const git = (dir, ...args) =>
   execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 3000 }).trim();
 
 function repoName(dir) {
-  try {
-    const url = git(dir, "remote", "get-url", "origin");
-    return Object.keys(REPOS).find((r) => new RegExp(`[/:]nhoople/${r}(?:\\.git)?$`).test(url)) ?? null;
-  } catch {
-    return null;
-  }
+  const name = originRepo(dir);
+  return name in REPOS ? name : null;
 }
 
 function changedFiles(dir, all) {
@@ -80,7 +60,7 @@ process.stdin.on("end", () => {
   try { input = JSON.parse(raw); } catch { process.exit(0); }
   if (input.tool_name !== "Bash") process.exit(0);
   const cwd = input.cwd && isAbsolute(input.cwd) ? input.cwd : process.cwd();
-  const target = commitDir(input.tool_input?.command ?? "", cwd);
+  const target = commitTarget(input.tool_input?.command ?? "", cwd);
   if (!target) process.exit(0);
   const name = repoName(target.dir);
   if (!name) process.exit(0);

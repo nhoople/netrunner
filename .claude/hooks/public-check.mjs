@@ -16,40 +16,16 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gitTargets, originRepo } from "./git-targets.mjs";
 
 const SCRIPT = ".github/scripts/check-public.sh";
 const EXCLUDE = `:(exclude)${SCRIPT}`;
-const META = /[/:]nhoople\/netrunner(?:\.git)?$/;
-const unquote = (s) => s.replace(/^["']|["']$/g, "");
-
-// Each `git commit` and `git push` in the command, with the folder it runs
-// in: `git -C <dir>`, else the last `cd <dir>` before it, else the cwd.
-export function gitTargets(cmd, cwd) {
-  const out = [];
-  const re = /\bgit\s+(?:-C\s+("[^"]+"|'[^']+'|\S+)\s+)?(commit|push)\b([^;&|]*)/g;
-  for (const m of cmd.matchAll(re)) {
-    const before = cmd.slice(0, m.index);
-    let dir = cwd;
-    const cds = [...before.matchAll(/(?:^|[;&|(]\s*)cd\s+("[^"]+"|'[^']+'|[^\s;&|)]+)/g)];
-    if (cds.length) dir = resolve(dir, unquote(cds.at(-1)[1]));
-    if (m[1]) dir = resolve(dir, unquote(m[1]));
-    const [, , kind, args] = m;
-    if (kind === "push") {
-      if (/(?:^|\s)(?:--delete|-d)\b|(?:^|\s):\S/.test(args)) continue;
-      out.push({ kind, dir });
-    } else {
-      const all = /(?:^|\s)(?:--all\b|-[a-zA-Z]*a)/.test(args) || /\bgit\s+(?:-C\s+\S+\s+)?add\b/.test(before);
-      out.push({ kind, dir, all });
-    }
-  }
-  return out;
-}
 
 const git = (dir, ...args) =>
   execFileSync("git", ["-C", dir, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 });
 
 export function isMetaRepo(dir) {
-  try { return META.test(git(dir, "remote", "get-url", "origin").trim()); } catch { return false; }
+  return originRepo(dir) === "netrunner";
 }
 
 // The diff a commit would add, as check-public.sh reads it on stdin.
