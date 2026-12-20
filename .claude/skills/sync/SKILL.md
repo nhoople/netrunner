@@ -48,6 +48,10 @@ The status report's upstream section (`upstream_report.py`) says what the clones
 
 - Report what it flags to Nathaniel as findings ("Found, not fixed" in `docs/how-we-work.md`): which of our cards to check against the engine, and whether the catalog pin should move. Do not fix them or move a pin in a sync; offer a separate session for a card check.
 - Then pull the clones: `for d in ../upstream/*/; do git -C "$d" pull --ff-only -q; done`. They are read-only references, so there is nothing to ship. If a pull is not a fast-forward, report it and leave that clone alone.
+- Then refresh the local copy of netrunnerdb.com's rulings, beside the clones in `../upstream/netrunnerdb-rulings`: `python3 -I .claude/skills/sync/nrdb_rulings.py --if-due`. It fetches the one rulings page only when the copy is more than 7 days old or a card set has been released since the last fetch, and says it is fresh otherwise. The status report's upstream section shows its age, and `--final` fails while it is due.
+  - It prints what changed since the last copy: new rulings, changed answers, new verified marks, and rulings gone. For each it gives the card, the cards-pin ruling it matches (`card#n`), the engine tests built on that ruling, and the CR rules the card's abilities model.
+  - Report each change to Nathaniel as a findings row (Method `rulings`), owned by the CR audit area of its rule and naming those tests. Paraphrase: the copy is local only, and its text never goes into a repo, a PR, an artifact or the status page.
+  - If it stops because the site refuses the fetch, robots.txt disallows it, or the page holds far fewer rulings than the copy, report that to Nathaniel and leave the copy as it is.
 
 ## 5. Plan status page
 

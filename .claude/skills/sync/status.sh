@@ -209,6 +209,13 @@ if [ -d "$up" ]; then
   done
   # What the fetched changes bring in, and whether they touch our cards or decks.
   python3 -I "$here/upstream_report.py" "$root"
+  # The local copy of netrunnerdb.com's rulings page: due after 7 days or a new card set (step 4).
+  if [ -d "$up/netrunnerdb-rulings" ]; then
+    rul="$(python3 -I "$here/nrdb_rulings.py" --status --copy "$up/netrunnerdb-rulings" \
+      --engine "$root/netrunner-engine" --catalog "$up/netrunner-cards-json" 2>&1)"
+    echo "   $rul"
+    case "$rul" in *"is due"*) unlevel+=("netrunnerdb.com rulings copy is due: refresh it (step 4)") ;; esac
+  fi
 else
   echo "   none (no ../upstream folder)"
 fi

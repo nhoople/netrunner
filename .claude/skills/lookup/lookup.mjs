@@ -9,7 +9,10 @@
 //   lookup.mjs kind <effect_kind> [--limit N]
 //
 // --engine <dir> reads another engine checkout's vendor/ (a worktree, say).
+// card --rulings also prints the local copy of netrunnerdb.com's rulings that
+// /sync keeps beside the workspace, when this computer has one.
 
+import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -212,7 +215,47 @@ function cmdCard() {
   if (args.flags.rulings) {
     console.log(`\nRulings (${rulings.length}):`);
     rulings.forEach((r, i) => console.log(formatRuling(r, i + 1, db.sources)));
+    siteRulings(card, db.tag);
   } else if (rulings.length) console.log(`\n${rulings.length} ruling(s): add --rulings`);
+}
+
+// The local copy of https://netrunnerdb.com/en/rulings that /sync step 4 keeps
+// (nrdb_rulings.py) in ../upstream/netrunnerdb-rulings beside the workspace
+// folder. It can be newer than the cards pin, so it is printed apart from it,
+// with its date. It is never in a repo or CI: without it, only the cards pin.
+// LOOKUP_RULINGS_COPY names another copy folder (the tests).
+function rulingsCopy() {
+  if (process.env.LOOKUP_RULINGS_COPY) return process.env.LOOKUP_RULINGS_COPY;
+  const r = spawnSync("git", ["-C", META, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" });
+  const ws = r.status === 0 ? dirname(r.stdout.trim()) : META;
+  return join(ws, "..", "upstream", "netrunnerdb-rulings");
+}
+
+function siteRulings(card, tag) {
+  const file = join(rulingsCopy(), "rulings-page.json");
+  if (!existsSync(file)) {
+    console.log("netrunnerdb.com rulings: no local copy on this computer, so the cards pin only (/sync step 4 keeps one).");
+    return;
+  }
+  const copy = readJson(file);
+  const rec = copy.titles?.[card.id] ?? Object.values(copy.titles ?? {}).find((t) => norm(t.title) === norm(card.title));
+  const rulings = rec?.rulings ?? [];
+  const when = String(copy.fetched ?? "?").slice(0, 10);
+  const against = copy.cardsTag && copy.cardsTag !== tag ? `; matched against cards ${copy.cardsTag}, not ${tag}` : "";
+  console.log(`netrunnerdb.com rulings (local copy of ${copy.source ?? "netrunnerdb.com"}, fetched ${when}${against}) (${rulings.length}):`);
+  rulings.forEach((r, i) => {
+    const head = [r.date ?? "?", r.source || null, r.verified ? "verified on netrunnerdb.com" : "NOT verified on netrunnerdb.com"];
+    console.log(`  ${i + 1}. ${head.filter(Boolean).join(" · ")}`);
+    for (const p of r.pairs ?? []) {
+      console.log(`     ${p.a ? "Q: " : ""}${p.q}`);
+      if (p.a) console.log(`     A: ${p.a}`);
+      const m = p.pinMatch;
+      if (!m) continue;
+      const where = m.pin ? `cards pin ruling ${m.pin.split("#")[1]}${m.kind === "same" ? "" : ` (${m.kind})`}` : "not in the cards pin";
+      console.log(`     -> ${where}${m.pin && m.verifiedOnlyOnSite ? "; the pin does not mark it verified" : ""}`);
+    }
+    console.log("");
+  });
 }
 
 // One ruling, numbered as the engine cites it (`card#n`, `(ruling n)`), with
