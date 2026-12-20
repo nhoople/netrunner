@@ -9,8 +9,11 @@
 //   lookup.mjs kind <effect_kind> [--limit N]
 //
 // --engine <dir> reads another engine checkout's vendor/ (a worktree, say).
-// card --rulings also prints the local copy of netrunnerdb.com's rulings that
-// /sync keeps beside the workspace, when this computer has one.
+// card --rulings prints netrunnerdb.com's rulings first, from the local copy
+// /sync keeps beside the workspace, as the current ones, then the cards pin's,
+// each marked where the site differs. Without the copy it says the pin's are
+// NSG's 2023 catalog snapshot and names the card's pin rulings the site
+// changed, from pin-rulings-flags.json beside this file.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -212,18 +215,14 @@ function cmdCard() {
   if (Object.keys(rest).length) console.log(`\nOther fields: ${JSON.stringify(rest)}`);
   if (args.flags.ir) console.log(`\nIR:\n${JSON.stringify(abilities, null, 2)}`);
   const rulings = db.rulings(card.id);
-  if (args.flags.rulings) {
-    console.log(`\nRulings (${rulings.length}):`);
-    rulings.forEach((r, i) => console.log(formatRuling(r, i + 1, db.sources)));
-    siteRulings(card, db.tag);
-  } else if (rulings.length) console.log(`\n${rulings.length} ruling(s): add --rulings`);
+  if (args.flags.rulings) printRulings(card, rulings, db);
+  else if (rulings.length) console.log(`\n${rulings.length} ruling(s): add --rulings`);
 }
 
 // The local copy of https://netrunnerdb.com/en/rulings that /sync step 4 keeps
 // (nrdb_rulings.py) in ../upstream/netrunnerdb-rulings beside the workspace
-// folder. It can be newer than the cards pin, so it is printed apart from it,
-// with its date. It is never in a repo or CI: without it, only the cards pin.
-// LOOKUP_RULINGS_COPY names another copy folder (the tests).
+// folder. It is never in a repo or CI. LOOKUP_RULINGS_COPY names another copy
+// folder (the tests), and LOOKUP_RULINGS_FLAGS another flag list.
 function rulingsCopy() {
   if (process.env.LOOKUP_RULINGS_COPY) return process.env.LOOKUP_RULINGS_COPY;
   const r = spawnSync("git", ["-C", META, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" });
@@ -231,19 +230,26 @@ function rulingsCopy() {
   return join(ws, "..", "upstream", "netrunnerdb-rulings");
 }
 
-function siteRulings(card, tag) {
+const FLAGS = process.env.LOOKUP_RULINGS_FLAGS || join(dirname(fileURLToPath(import.meta.url)), "pin-rulings-flags.json");
+const FLAG_WORDS = { changed: "changed answer", cut: "answer cut in the pin", verified: "verified only on the site", gone: "gone (no site ruling matches it)" };
+const SNAPSHOT = "The cards pin's rulings are NSG's 2023 catalog snapshot and may be stale.";
+
+function printRulings(card, rulings, db) {
   const file = join(rulingsCopy(), "rulings-page.json");
-  if (!existsSync(file)) {
-    console.log("netrunnerdb.com rulings: no local copy on this computer, so the cards pin only (/sync step 4 keeps one).");
-    return;
-  }
-  const copy = readJson(file);
+  if (existsSync(file)) withCopy(card, rulings, db, readJson(file));
+  else withoutCopy(card, rulings, db);
+}
+
+// With the copy: the site's rulings first, as the current ones, then the
+// pin's, each marked from how the copy matched the site against it.
+function withCopy(card, rulings, db, copy) {
   const rec = copy.titles?.[card.id] ?? Object.values(copy.titles ?? {}).find((t) => norm(t.title) === norm(card.title));
-  const rulings = rec?.rulings ?? [];
+  const site = rec?.rulings ?? [];
   const when = String(copy.fetched ?? "?").slice(0, 10);
-  const against = copy.cardsTag && copy.cardsTag !== tag ? `; matched against cards ${copy.cardsTag}, not ${tag}` : "";
-  console.log(`netrunnerdb.com rulings (local copy of ${copy.source ?? "netrunnerdb.com"}, fetched ${when}${against}) (${rulings.length}):`);
-  rulings.forEach((r, i) => {
+  const against = copy.cardsTag && copy.cardsTag !== db.tag ? `; matched against cards ${copy.cardsTag}, not ${db.tag}` : "";
+  console.log(`\nnetrunnerdb.com rulings, the current ones (local copy of ${copy.source ?? "netrunnerdb.com"}, fetched ${when}${against}) (${site.length}):`);
+  const marks = new Map(); // pin ruling number -> [{site ruling, kinds}]
+  site.forEach((r, i) => {
     const head = [r.date ?? "?", r.source || null, r.verified ? "verified on netrunnerdb.com" : "NOT verified on netrunnerdb.com"];
     console.log(`  ${i + 1}. ${head.filter(Boolean).join(" · ")}`);
     for (const p of r.pairs ?? []) {
@@ -253,8 +259,52 @@ function siteRulings(card, tag) {
       if (!m) continue;
       const where = m.pin ? `cards pin ruling ${m.pin.split("#")[1]}${m.kind === "same" ? "" : ` (${m.kind})`}` : "not in the cards pin";
       console.log(`     -> ${where}${m.pin && m.verifiedOnlyOnSite ? "; the pin does not mark it verified" : ""}`);
+      if (!m.pin) continue;
+      const n = m.pin.split("#")[1];
+      const kinds = [m.kind === "answer differs" && "changed", m.kind === "answer cut in the pin" && "cut", m.verifiedOnlyOnSite && "verified"].filter(Boolean);
+      marks.set(n, [...(marks.get(n) ?? []), { at: i + 1, kinds }]);
     }
     console.log("");
+  });
+  console.log(`Cards pin rulings (cards ${db.tag}; NSG's 2023 catalog snapshot, read beside the site's above) (${rulings.length}):`);
+  rulings.forEach((r, i) => {
+    const m = marks.get(String(i + 1));
+    const at = [...new Set((m ?? []).map((x) => x.at))].join(", ");
+    const kinds = [...new Set((m ?? []).flatMap((x) => x.kinds))].sort();
+    let mark;
+    if (!m) mark = "! no netrunnerdb.com ruling matches it (replaced, removed, or worded too differently to match): the site's above are current";
+    else if (kinds.length) mark = `! changed on netrunnerdb.com: ${kinds.map((k) => FLAG_WORDS[k]).join(", ")}; site ruling ${at} above is current`;
+    else mark = `= same as netrunnerdb.com ruling ${at} above`;
+    const text = formatRuling(r, i + 1, db.sources).split("\n");
+    console.log([text[0], `     ${mark}`, ...text.slice(1)].join("\n"));
+  });
+}
+
+// Without the copy: the pin's rulings, under a notice (also on stderr) that
+// they may be stale and which of them netrunnerdb.com has changed, from the
+// flag list nrdb_rulings.py writes into this repo.
+function withoutCopy(card, rulings, db) {
+  const list = existsSync(FLAGS) ? readJson(FLAGS) : null;
+  const notice = [`no local copy of netrunnerdb.com's rulings on this computer (/sync step 4 keeps one). ${SNAPSHOT}`];
+  if (!list) notice.push("The flag list (pin-rulings-flags.json) is missing, so this cannot say which of them the site changed.");
+  else {
+    const f = list.cards?.[card.id];
+    const of = `flag list of ${list.asOf}, cards ${list.cardsTag}${list.cardsTag !== db.tag ? `, not ${db.tag}: ruling numbers may have moved` : ""}`;
+    if (!f) notice.push(`netrunnerdb.com matched all of ${card.title}'s pin rulings (${of}).`);
+    else {
+      const rs = Object.entries(f.rulings ?? {}).map(([n, ks]) => `ruling ${n} (${ks.map((k) => FLAG_WORDS[k] ?? k).join(", ")})`);
+      const nw = f.new ? `${f.new} question${f.new === 1 ? "" : "s"} on the site the pin lacks` : null;
+      notice.push(`netrunnerdb.com differs for ${card.title} (${of}): ${[...rs, nw].filter(Boolean).join("; ")}. Read the card's rulings on netrunnerdb.com before relying on these.`);
+    }
+  }
+  console.error(`lookup: ${notice.join(" ")}`);
+  console.log(`\nRulings: ${notice.join("\n  ")}`);
+  console.log(`\nCards pin rulings (cards ${db.tag}) (${rulings.length}):`);
+  const flagged = list?.cards?.[card.id]?.rulings ?? {};
+  rulings.forEach((r, i) => {
+    const text = formatRuling(r, i + 1, db.sources).split("\n");
+    const ks = flagged[String(i + 1)];
+    console.log((ks ? [text[0], `     ! flagged: ${ks.map((k) => FLAG_WORDS[k] ?? k).join(", ")}`, ...text.slice(1)] : text).join("\n"));
   });
 }
 

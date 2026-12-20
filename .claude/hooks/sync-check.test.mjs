@@ -2,10 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { parseWorktrees, readRepo, summarize } from "./sync-check.mjs";
+import { parseWorktrees, readRepo, rulingsCopy, summarize } from "./sync-check.mjs";
 
 const root = "/w";
 const clean = (over = {}) => ({
@@ -181,7 +181,7 @@ test("run as the SessionStart hook, it prints its report for the session", () =>
     r = spawnSync(process.execPath, [hook], {
       input: JSON.stringify({ hook_event_name: "SessionStart", cwd: dir }),
       encoding: "utf8",
-      env: { ...process.env, CLAUDE_PROJECT_DIR: dir },
+      env: { ...process.env, CLAUDE_PROJECT_DIR: dir, LOOKUP_RULINGS_COPY: join(dir, "no-copy") },
     });
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -191,4 +191,50 @@ test("run as the SessionStart hook, it prints its report for the session", () =>
   assert.equal(out.hookSpecificOutput.hookEventName, "SessionStart");
   assert.match(out.hookSpecificOutput.additionalContext, /netrunner-game: checkout missing at netrunner-game/);
   assert.match(out.systemMessage, /^Sync check: /);
+  assert.doesNotMatch(out.hookSpecificOutput.additionalContext, /Rulings copy/, "no copy: nothing to say about it");
+});
+
+// The local copy of netrunnerdb.com's rulings that /sync step 4 keeps; only its
+// date matters here. Invented, with no rulings.
+function copyDated(dir, daysAgo, now = Date.now()) {
+  const copy = join(dir, "copy");
+  mkdirSync(copy, { recursive: true });
+  writeFileSync(join(copy, "rulings-page.json"), JSON.stringify({ fetched: new Date(now - daysAgo * 86400000).toISOString(), titles: {} }));
+  return copy;
+}
+
+test("a rulings copy more than 7 days old is reported; 7 days or none is not", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sync-check-copy-"));
+  try {
+    const now = new Date("2026-12-20T12:00:00Z");
+    const age = (days) => rulingsCopy(dir, { LOOKUP_RULINGS_COPY: copyDated(dir, days, now.getTime()) }, now);
+    assert.equal(summarize([clean()], { root, copy: age(7) }), null, "7 days old: silent");
+    assert.equal(rulingsCopy(dir, { LOOKUP_RULINGS_COPY: join(dir, "none") }, now), null, "no copy: nothing to read");
+    const r = summarize([clean()], { root, copy: age(8) });
+    assert.match(r.context, /^Rulings copy:\n- the local copy of netrunnerdb\.com's rulings was fetched 2026-12-12, 8 days ago \(more than 7\).*\/sync step 4/m);
+    assert.equal(r.banner, "Sync check: rulings copy 8 days old.");
+    assert.equal(r.needsSync, true);
+    writeFileSync(join(dir, "copy", "rulings-page.json"), "{");
+    assert.match(summarize([clean()], { root, copy: rulingsCopy(dir, { LOOKUP_RULINGS_COPY: join(dir, "copy") }, now) }).context, /has no date this can read/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("run as the SessionStart hook with a copy dated 8 days back, it prints the notice", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sync-check-hook-copy-"));
+  let r;
+  try {
+    r = spawnSync(process.execPath, [join(import.meta.dirname, "sync-check.mjs")], {
+      input: JSON.stringify({ hook_event_name: "SessionStart", cwd: dir }),
+      encoding: "utf8",
+      env: { ...process.env, CLAUDE_PROJECT_DIR: dir, LOOKUP_RULINGS_COPY: copyDated(dir, 8) },
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.match(out.hookSpecificOutput.additionalContext, /^Rulings copy:\n- the local copy of netrunnerdb\.com's rulings was fetched \d{4}-\d\d-\d\d, 8 days ago/m);
+  assert.match(out.systemMessage, /rulings copy 8 days old\.$/);
 });

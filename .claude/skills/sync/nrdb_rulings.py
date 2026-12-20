@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Keep the local copy of netrunnerdb.com's rulings current, and say what changed.
 
-Usage: python3 -I nrdb_rulings.py [--if-due | --status] [--against-pin]
-                                   [--from-html FILE] [--dry-run]
+Usage: python3 -I nrdb_rulings.py [--if-due | --status | --repin] [--against-pin]
+                                   [--from-html FILE] [--dry-run] [--flags FILE]
                                    [--copy DIR] [--engine DIR] [--catalog DIR]
+       python3 -I nrdb_rulings.py --weekly --cards DIR --cards-tag TAG --out DIR
+                                   [--issue-body FILE] [--run-url URL] [--from-html FILE]
 
 The copy lives in ../upstream/netrunnerdb-rulings beside the workspace folder
 (the main meta checkout's folder, found through git, so this works from a meta
@@ -26,14 +28,38 @@ Files in the copy:
 TL-rulings-2's card-page copy (nrdb-rulings.json, nrdb-rest.json) is the
 baseline the first fetch compares with.
 
+Each write of the copy also writes the flag list, .claude/skills/lookup/
+pin-rulings-flags.json in the meta checkout this script is in: for each card,
+the cards pin's rulings the site changed, cut, verifies only itself, or no
+longer has, and how many of the site's questions the pin lacks. It holds card
+ids, ruling numbers and kinds of change, never ruling text, so it can go into
+the public meta repo, through a PR. lookup --rulings reads it on a computer
+with no copy, and in CI.
+
   (no flag)    fetch now and report
   --if-due     fetch only when the copy is more than 7 days old, or a card set
-               has been released since it was fetched (/sync step 4)
+               has been released since it was fetched (/sync step 4); when not
+               due but the cards pin moved, --repin instead
+  --repin      match the copy against the current cards pin again and rewrite
+               the flag list, without fetching
   --status     one line on the copy's age, without fetching (status.sh)
   --against-pin  list each difference from the engine's cards pin, not only
                the counts
   --from-html  read a saved page instead of fetching (tests, proofs)
-  --dry-run    report without writing the copy
+  --dry-run    report without writing the copy or the flag list
+  --flags      write the flag list here instead (tests)
+  --weekly     the meta repo's weekly workflow: fetch once, compare with the
+               cards data checked out at --cards (its data/ folder, at the
+               README pin --cards-tag), and write the issue's body.md and a
+               comment.md into --out. Names card ids, pin ruling numbers and
+               kinds of change only, in the files and the log. Keeps one hash
+               per question and answer in the body (a hidden comment) to tell
+               what changed since the --issue-body it read. Never touches the
+               copy. A stop writes both files saying so and exits 1.
+
+Stop rules: a page with no rulings, fewer than 90% of the last copy's (or last
+week's) rulings, verified marks or answers, or more unanswered questions than
+it had, is not written: the page has changed shape or lost its marks.
 
 The parsing and matching are TL-rulings-2's (pairs, plain, sim and its
 thresholds, from its one-off scripts in ../upstream/netrunnerdb-rulings/
@@ -42,7 +68,9 @@ scripts), adapted to the rendered page.
 
 from __future__ import annotations
 
+import base64
 import datetime as dt
+import hashlib
 import html.parser
 import json
 import os
@@ -52,6 +80,7 @@ import sys
 import tempfile
 import unicodedata
 import urllib.robotparser
+import zlib
 from pathlib import Path
 
 PAGE = "https://netrunnerdb.com/en/rulings"
@@ -63,6 +92,10 @@ MAX_AGE_DAYS = 7
 # written: the page has changed shape or no longer holds every ruling.
 MIN_SHARE = 0.9
 CAP = 60  # characters of a question the report prints
+FLAGS = Path(__file__).resolve().parents[1] / "lookup" / "pin-rulings-flags.json"
+ISSUE_TITLE = "Rulings behind netrunnerdb.com"
+ISSUE_MAX = 60000  # GitHub caps an issue body or comment at 65,536 characters
+STATE_MARK = "nrdb-rulings-state v1"
 
 
 # ---------- Where things are ----------
@@ -317,18 +350,27 @@ def baseline_from_cardpages(copy: Path) -> dict | None:
 
 
 class Engine:
-    def __init__(self, root: Path) -> None:
+    """The engine's vendor/cards-data, or with `cards` a cards-data checkout's
+    data/ folder (the same layout) at the tag `tag`."""
+
+    def __init__(self, root: Path, cards: Path | None = None, tag: str | None = None) -> None:
         self.root = root
-        vendor = root / "vendor" / "cards-data"
+        vendor = cards or root / "vendor" / "cards-data"
         self.tag = None
         self.titles: dict[str, str] = {}  # normalized title -> card id
         self.names: dict[str, str] = {}  # card id -> title
         self.rules: dict[str, list[str]] = {}  # card id -> CR rules its abilities model
         self.rulings_dir = None
+        self.coverage: dict = {}
         pin = vendor / "PIN.json"
-        if not pin.exists():
+        if cards is not None:
+            if not (vendor / "rules").exists():
+                sys.exit(f"nrdb_rulings: {vendor} holds no rules/ folder: give a cards-data checkout's data/ folder.")
+            self.tag = tag or "unknown tag"
+        elif not pin.exists():
             return
-        self.tag = json.loads(pin.read_text()).get("tag")
+        else:
+            self.tag = json.loads(pin.read_text()).get("tag")
         rules = vendor / "rules" if (vendor / "rules" / "pool.json").exists() else vendor
         self.rulings_dir = vendor / "rulings" / "rulings" if (vendor / "rulings" / "rulings").exists() else vendor / "rulings"
         for side in ("corp", "runner"):
@@ -345,6 +387,10 @@ class Engine:
                 self.rules[c["id"]] = rs
         cov = root / "tests" / "generated" / "rulings-coverage.json"
         self.coverage = json.loads(cov.read_text()).get("rulings", {}) if cov.exists() else {}
+
+    def ruled_cards(self) -> list[str]:
+        """The cards the pin holds rulings on."""
+        return sorted(f.stem for f in self.rulings_dir.glob("*.json")) if self.rulings_dir else []
 
     def pin_rulings(self, cid: str | None) -> list[dict]:
         if not cid or not self.rulings_dir:
@@ -450,10 +496,30 @@ def tests_for(engine: Engine, cid: str | None, p: dict) -> tuple[str | None, lis
     return m["pin"], engine.coverage.get(m["pin"], [])
 
 
-def counts(titles: dict) -> tuple[int, int, int]:
-    entries = sum(len(r["rulings"]) for r in titles.values())
-    verified = sum(1 for r in titles.values() for x in r["rulings"] if x["verified"])
-    return entries, len(titles), verified
+def tally(titles: dict) -> dict:
+    """What the stop rules compare: rulings, titles, verified marks, and
+    questions with and without an answer."""
+    rulings = [x for r in titles.values() for x in r["rulings"]]
+    ps = [p for x in rulings for p in x["pairs"]]
+    return {"entries": len(rulings), "titles": len(titles), "verified": sum(1 for x in rulings if x["verified"]),
+            "answers": sum(1 for p in ps if (p["a"] or "").strip()),
+            "unanswered": sum(1 for p in ps if not (p["a"] or "").strip())}
+
+
+def parse_stop(old: dict | None, new: dict, since: str) -> str | None:
+    """Why this parse is not to be trusted, or None. `old` is the last copy's
+    tally; the baseline from TL-rulings-2's card pages carries entries only."""
+    if new["entries"] == 0:
+        return "the page holds no rulings"
+    old = old or {}
+    for key, word in (("entries", "rulings"), ("verified", "verified marks"), ("answers", "answers")):
+        if old.get(key) and new[key] < MIN_SHARE * old[key]:
+            return (f"the page holds {new[key]} {word}, against {old[key]} in {since}:"
+                    f" the page may no longer hold every card's rulings or their marks")
+    if old.get("unanswered") is not None and new["unanswered"] > old["unanswered"]:
+        return (f"the page holds {new['unanswered']} questions with no answer, against {old['unanswered']} in {since}:"
+                " the page may have changed shape")
+    return None
 
 
 LABEL = {"new": "new ruling", "changed": "changed answer", "verified": "newly verified",
@@ -503,6 +569,280 @@ def report_pin(titles: dict, engine: Engine, detail: bool) -> None:
         for rec, p, r in xs:
             pin = p["pinMatch"]["pin"]
             print(f"     {rec['title']}{f' ({pin})' if pin else ''} · {r['date'] or 'no date'} · Q: {short(p['q'])}")
+
+
+# ---------- The flag list: what lookup warns of without the copy ----------
+
+FLAG_WORDS = {"changed": "changed answer", "cut": "answer cut in the pin", "verified": "verified only on the site",
+              "gone": "gone (no site ruling matches it)"}
+
+
+def pin_flags(titles: dict, engine: Engine) -> dict:
+    """{card id: {"rulings": {"n": [kinds]}, "new": count}} for every card whose
+    pin rulings differ from the site: `changed` (the site answers otherwise),
+    `cut` (the pin cut an answer the site gives), `verified` (only the site
+    marks it rules-team verified), `gone` (no site question matches it:
+    replaced, removed, or worded too differently for the 0.6 match), and
+    `new`, the site's questions the pin lacks. Ids, numbers and kinds only."""
+    site: dict[str, dict[str, set]] = {}
+    new: dict[str, int] = {}
+    for rec in titles.values():
+        cid = rec["cardId"]
+        if not cid:
+            continue
+        for r in rec["rulings"]:
+            for p in r["pairs"]:
+                m = p["pinMatch"]
+                if not m["pin"]:
+                    new[cid] = new.get(cid, 0) + 1
+                    continue
+                ks = site.setdefault(cid, {}).setdefault(m["pin"].rsplit("#", 1)[1], set())
+                if m["kind"] == "answer differs":
+                    ks.add("changed")
+                elif m["kind"] == "answer cut in the pin":
+                    ks.add("cut")
+                if m["verifiedOnlyOnSite"]:
+                    ks.add("verified")
+    out: dict[str, dict] = {}
+    for cid in sorted(set(engine.ruled_cards()) | set(new)):
+        rulings = {}
+        for n in range(1, len(engine.pin_rulings(cid)) + 1):
+            ks = site.get(cid, {}).get(str(n))
+            if ks is None:
+                rulings[str(n)] = ["gone"]
+            elif ks:
+                rulings[str(n)] = sorted(ks)
+        entry: dict = {}
+        if rulings:
+            entry["rulings"] = rulings
+        if new.get(cid):
+            entry["new"] = new[cid]
+        if entry:
+            out[cid] = entry
+    return out
+
+
+def render_flags(cards: dict, tag: str | None, as_of: str) -> str:
+    head = {"about": "Cards pin rulings netrunnerdb.com has changed, cut, verified, or no longer has, and how many of"
+                     " the site's questions the pin lacks. Written by .claude/skills/sync/nrdb_rulings.py from the"
+                     " local copy of netrunnerdb.com/en/rulings; read by lookup --rulings when there is no copy."
+                     " Card ids, ruling numbers and kinds only: no ruling text goes in this repo.",
+            "kinds": FLAG_WORDS, "cardsTag": tag, "asOf": as_of}
+    lines = ["{"] + [f" {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}," for k, v in head.items()] + [' "cards": {']
+    items = list(cards.items())
+    for i, (cid, v) in enumerate(items):
+        lines.append(f"  {json.dumps(cid)}: {json.dumps(v, separators=(', ', ': '))}{',' if i < len(items) - 1 else ''}")
+    lines += [" }", "}"]
+    return "\n".join(lines) + "\n"
+
+
+def write_flags(path: Path, titles: dict, engine: Engine, fetched: str) -> None:
+    """Rewrite the flag list when what it flags changed, and say so: the change
+    goes into the meta repo through a PR."""
+    if not engine.tag:
+        print("   No engine vendor/ data: the flag list is unchanged.")
+        return
+    cards = pin_flags(titles, engine)
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    if old and old.get("cards") == cards and old.get("cardsTag") == engine.tag:
+        print(f"   Flag list unchanged: {plural(len(cards), 'card')} flagged against cards {engine.tag}.")
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(render_flags(cards, engine.tag, fetched[:10]), encoding="utf-8")
+    was = f"was {plural(len(old.get('cards') or {}), 'card')} against cards {old.get('cardsTag')}" if old else "new file"
+    print(f"   Flag list changed: {plural(len(cards), 'card')} flagged against cards {engine.tag} ({was})."
+          f" Ship {path.name} through a meta PR (/sync step 4).")
+
+
+# ---------- The weekly issue: hashes, not text ----------
+
+
+def h3(s: str | None) -> bytes:
+    """Three bytes of a question's or answer's words: tells a change, holds no text."""
+    return hashlib.sha256(" ".join(tokens(s or "")).encode()).digest()[:3]
+
+
+def pack_state(titles: dict, counts: dict) -> str:
+    cards = {}
+    for key, rec in sorted(titles.items()):
+        b = bytearray()
+        for r in rec["rulings"]:
+            for p in r["pairs"]:
+                b += h3(p["q"]) + h3(p["a"]) + bytes([1 if r["verified"] else 0])
+        cards[key] = base64.b64encode(bytes(b)).decode()
+    blob = zlib.compress(json.dumps({"counts": counts, "cards": cards}, separators=(",", ":")).encode(), 9)
+    return f"<!-- {STATE_MARK} {base64.b64encode(blob).decode()} -->"
+
+
+def unpack_state(body: str) -> dict | None:
+    m = re.search(r"<!-- " + re.escape(STATE_MARK) + r" ([A-Za-z0-9+/=]+) -->", body or "")
+    if not m:
+        return None
+    try:
+        d = json.loads(zlib.decompress(base64.b64decode(m.group(1))))
+    except (ValueError, zlib.error):
+        return None
+    cards = {}
+    for key, b64 in d.get("cards", {}).items():
+        b = base64.b64decode(b64)
+        cards[key] = [(b[i:i + 3], b[i + 3:i + 6], bool(b[i + 6])) for i in range(0, len(b) - 6, 7)]
+    return {"counts": d.get("counts") or {}, "cards": cards}
+
+
+WEEK_WORDS = {"new": "new", "changed": "changed answer", "verified": "newly verified",
+              "unverified": "verified mark removed", "gone": "gone"}
+
+
+def hash_diff(old: dict, titles: dict) -> list[dict]:
+    """Since last week, by the hashes: a question with the same words is the
+    same question. A reworded question shows as one gone and one new."""
+    out = []
+    for key in sorted(set(old) | set(titles)):
+        rec = titles.get(key)
+        news = [(h3(p["q"]), h3(p["a"]), r["verified"], p["pinMatch"]["pin"])
+                for r in (rec or {}).get("rulings", []) for p in r["pairs"]]
+        olds = list(old.get(key, []))
+        free = list(range(len(olds)))
+        cid = rec["cardId"] if rec else (None if key.startswith("title:") else key)
+        base = {"key": key, "cardId": cid}
+        for q, a, v, pin in news:
+            i = next((i for i in free if olds[i][0] == q and olds[i][1] == a), None)
+            if i is None:
+                i = next((i for i in free if olds[i][0] == q), None)
+            if i is None:
+                out.append({**base, "kind": "new", "pin": pin})
+                continue
+            free.remove(i)
+            if olds[i][1] != a:
+                out.append({**base, "kind": "changed", "pin": pin})
+            if v and not olds[i][2]:
+                out.append({**base, "kind": "verified", "pin": pin})
+            elif olds[i][2] and not v:
+                out.append({**base, "kind": "unverified", "pin": pin})
+        out += [{**base, "kind": "gone", "pin": None} for _ in free]
+    return out
+
+
+def flag_cell(entry: dict) -> str:
+    words = {"changed": "changed answer", "cut": "cut", "verified": "verified only on the site", "gone": "gone"}
+    return "; ".join(f"#{n} {', '.join(words[k] for k in ks)}" for n, ks in entry.get("rulings", {}).items()) or "—"
+
+
+def fit(lines: list[str], room: int, more: str) -> list[str]:
+    out, used = [], 0
+    for i, ln in enumerate(lines):
+        if used + len(ln) + 1 > room:
+            return out + [more.format(n=len(lines) - i)]
+        out.append(ln)
+        used += len(ln) + 1
+    return out
+
+
+def issue_body(flags: dict, counts: dict, changes: list[dict] | None, engine: Engine, when: str,
+               run_url: str, status: str, state: str) -> str:
+    def total(kind):
+        return sum(1 for e in flags.values() for ks in e.get("rulings", {}).values() if kind in ks)
+    new = sum(e.get("new", 0) for e in flags.values())
+    head = [
+        state,
+        f"The weekly comparison of {PAGE} with the cards data at the README pin (cards {engine.tag}),"
+        " by `.github/workflows/rulings-behind.yml`. It names card ids, cards pin ruling numbers and kinds of"
+        " change only, never ruling text: read the rulings on the site, or with"
+        " `lookup card <id> --rulings` on a computer with the local copy. TL-rulings-3 imports them into the cards data.",
+        "",
+        f"<!-- status -->**Last run:** {when}, [run]({run_url}): {status}<!-- /status -->",
+        "",
+        f"## Against the cards pin ({engine.tag})",
+        "",
+        f"- The site: {counts['entries']} rulings on {counts['titles']} cards, {counts['verified']} verified,"
+        f" {counts['answers'] + counts['unanswered']} questions.",
+        f"- Cards pin rulings behind it: {total('changed')} with a changed answer, {total('cut')} with an answer cut,"
+        f" {total('verified')} verified only on the site, {total('gone')} gone (no site question matches them:"
+        " replaced, removed, or worded too differently to match).",
+        f"- New: {new} site questions on {sum(1 for e in flags.values() if e.get('new'))} cards that the pin lacks.",
+        "",
+        "## Since last week",
+        "",
+    ]
+    if changes is None:
+        head.append("First run: nothing to compare with yet.")
+    else:
+        by = {k: sum(1 for c in changes if c["kind"] == k) for k in WEEK_WORDS}
+        head.append(", ".join(f"{by[k]} {w}" for k, w in WEEK_WORDS.items()) + ".")
+        rows = []
+        for c in changes:
+            pin = f" (pin {c['pin']})" if c.get("pin") else ""
+            rows.append(f"- {c['cardId'] or c['key']}: {WEEK_WORDS[c['kind']]}{pin}")
+        head += fit(rows, 8000, "- …and {n} more: the run's log lists them all.")
+    head += ["", f"## By card ({len(flags)})", "", "| Card | Cards pin rulings behind the site | New on the site |", "|---|---|---|"]
+    rows = [f"| {cid} | {flag_cell(e)} | {e.get('new', 0)} |" for cid, e in flags.items()]
+    room = ISSUE_MAX - sum(len(x) + 1 for x in head) - 200
+    return "\n".join(head + fit(rows, room, "| …and {n} more cards | the run's log lists them all | |")) + "\n"
+
+
+def stopped_body(last: str, msg: str, when: str, run_url: str) -> str:
+    status = f"<!-- status -->**Last run:** {when}, [run]({run_url}): **stopped.** {msg}<!-- /status -->"
+    if "<!-- status -->" in (last or ""):
+        return re.sub(r"<!-- status -->.*?<!-- /status -->", lambda _: status, last, count=1, flags=re.S)
+    return f"The weekly comparison of {PAGE} with the cards data at the README pin.\n\n{status}\n"
+
+
+def weekly(args: dict, engine: Engine, now: dt.datetime) -> int:
+    out = Path(args.get("--out") or "")
+    if not args.get("--out"):
+        sys.exit("nrdb_rulings: --weekly needs --out DIR.")
+    out.mkdir(parents=True, exist_ok=True)
+    f = Path(args["--issue-body"]) if args.get("--issue-body") else None
+    last = f.read_text(encoding="utf-8") if f and f.exists() else ""
+    prev = unpack_state(last)
+    when = now.date().isoformat()
+    run_url = args.get("--run-url") or "(local run)"
+
+    def stop(msg: str) -> int:
+        msg = msg.removeprefix("nrdb_rulings: ")
+        (out / "body.md").write_text(stopped_body(last, msg, when, run_url), encoding="utf-8")
+        (out / "comment.md").write_text(f"Stopped on {when} ([run]({run_url})): {msg}\n\nLast week's"
+                                        " comparison stays in the body. Ask Nathaniel.\n", encoding="utf-8")
+        print(f"Stopped: {msg}", file=sys.stderr)
+        return 1
+
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            text = Path(args["--from-html"]).read_text(encoding="utf-8") if args.get("--from-html") else fetch(Path(tmp))
+    except SystemExit as e:
+        return stop(str(e.code))
+    try:
+        titles = parse_page(text, engine.titles)
+        annotate(titles, engine)
+    except Exception as e:  # the page no longer parses: a stop, said in the issue
+        return stop(f"the page no longer parses ({type(e).__name__}). Not updating the comparison.")
+    c = tally(titles)
+    why = parse_stop(prev["counts"] if prev else None, c, "last week's run")
+    if why:
+        return stop(f"{why}. Not updating the comparison.")
+    flags = pin_flags(titles, engine)
+    changes = hash_diff(prev["cards"], titles) if prev else None
+    ok = f"{c['entries']} rulings on {c['titles']} cards, {len(flags)} cards behind the pin."
+    body = issue_body(flags, c, changes, engine, when, run_url, ok, pack_state(titles, c))
+    (out / "body.md").write_text(body, encoding="utf-8")
+    if changes is None:
+        week = "first run, nothing to compare with yet"
+    else:
+        by = {k: sum(1 for x in changes if x["kind"] == k) for k in WEEK_WORDS}
+        week = ", ".join(f"{by[k]} {w}" for k, w in WEEK_WORDS.items())
+    lines = [f"Run of {when} ([run]({run_url})): {ok} Since last week: {week}."]
+    lines += fit([f"- {x['cardId'] or x['key']}: {WEEK_WORDS[x['kind']]}" for x in changes or []], 20000,
+                 "- …and {n} more: the run's log lists them all.")
+    (out / "comment.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # The log: ids, numbers and kinds only.
+    print(f"netrunnerdb.com rulings against cards {engine.tag}: {ok}")
+    print(f"Since last week: {week}.")
+    for x in changes or []:
+        print(f"  {x['cardId'] or x['key']}: {WEEK_WORDS[x['kind']]}{' (pin ' + x['pin'] + ')' if x.get('pin') else ''}")
+    for cid, e in flags.items():
+        print(f"  behind: {cid}: {flag_cell(e)}; new on the site: {e.get('new', 0)}")
+    print(f"Wrote {out / 'body.md'} and {out / 'comment.md'}.")
+    return 0
 
 
 # ---------- Due or not ----------
@@ -577,8 +917,9 @@ def fetch(tmp: Path) -> str:
 
 
 def main(argv: list[str]) -> int:
-    flags = {"--if-due", "--status", "--against-pin", "--dry-run"}
-    opts = {"--from-html", "--copy", "--engine", "--catalog"}
+    flags = {"--if-due", "--status", "--against-pin", "--dry-run", "--repin", "--weekly"}
+    opts = {"--from-html", "--copy", "--engine", "--catalog", "--flags", "--cards", "--cards-tag",
+            "--issue-body", "--out", "--run-url"}
     on: set[str] = set()
     args: dict[str, str] = {}
     it = iter(argv)
@@ -590,11 +931,16 @@ def main(argv: list[str]) -> int:
         else:
             print((__doc__ or "").split("\n\n")[1], file=sys.stderr)
             return 2
+    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    if "--weekly" in on:
+        if not args.get("--cards"):
+            sys.exit("nrdb_rulings: --weekly needs --cards DIR (a cards-data checkout's data/ folder).")
+        return weekly(args, Engine(Path("."), Path(args["--cards"]).resolve(), args.get("--cards-tag")), now)
     ws = workspace()
     copy = Path(args.get("--copy") or ws.parent / "upstream" / COPY_NAME).resolve()
     engine = Engine(Path(args.get("--engine") or ws / "netrunner-engine").resolve())
     catalog = Path(args.get("--catalog") or ws.parent / "upstream" / "netrunner-cards-json")
-    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    flag_file = Path(args.get("--flags") or FLAGS)
     state = read_state(copy)
     released = released_sets(catalog, now.date())
     is_due, why = due(state, released, now)
@@ -605,30 +951,50 @@ def main(argv: list[str]) -> int:
         else:
             print(f"netrunnerdb.com rulings copy: {why}; {'is due: /sync step 4 refreshes it' if is_due else 'fresh'}")
         return 0
-    if "--if-due" in on and not is_due:
+    repin = "--repin" in on or ("--if-due" in on and not is_due and state is not None
+                                and engine.tag and state.get("cardsTag") not in (None, engine.tag))
+    if "--if-due" in on and not is_due and not repin:
         print(f"netrunnerdb.com rulings copy is fresh ({why}): not fetching.")
         return 0
     if inside_git(copy):
         sys.exit(f"nrdb_rulings: {copy} is inside a git repository. The copy stays outside every repo.")
+    if repin:
+        if state is None:
+            sys.exit("nrdb_rulings: --repin needs a copy; there is none yet.")
+        if not engine.tag:
+            sys.exit("nrdb_rulings: --repin needs the engine's vendor/ cards data (npm run fetch-cards); the copy is unchanged.")
+        titles = state["titles"]
+        annotate(titles, engine)
+        print(f"netrunnerdb.com rulings copy ({why}) matched again against cards {engine.tag}"
+              f" (it was matched against {state.get('cardsTag')}), without fetching.")
+        report_pin(titles, engine, "--against-pin" in on)
+        if "--dry-run" in on:
+            print("   --dry-run: the copy and the flag list are unchanged.")
+            return 0
+        state["cardsTag"] = engine.tag
+        (copy / STATE).write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+        write_flags(flag_file, titles, engine, state["fetched"])
+        return 0
 
     with tempfile.TemporaryDirectory() as tmp:
         text = Path(args["--from-html"]).read_text(encoding="utf-8") if args.get("--from-html") else fetch(Path(tmp))
     titles = parse_page(text, engine.titles)
     annotate(titles, engine)
-    entries, ntitles, verified = counts(titles)
+    c = tally(titles)
     if state is not None:
         old, since = state["titles"], f"the copy of {state['fetched'][:10]}"
+        old_tally = tally(old)
     else:
         old, since = baseline_from_cardpages(copy) or {}, "TL-rulings-2's card pages"
-    old_entries = sum(len(r["rulings"]) for r in old.values())
-    if entries == 0 or (old_entries and entries < MIN_SHARE * old_entries):
-        sys.exit(f"nrdb_rulings: the page holds {entries} rulings, against {old_entries} in {since}. Not writing the copy:"
-                 " the page may no longer hold every card's rulings. Ask Nathaniel (TL-rulings-refresh's stop rule).")
-    print(f"netrunnerdb.com rulings: {entries} entries on {ntitles} titles, {verified} verified; compared with {since}.")
+        old_tally = {"entries": sum(len(r["rulings"]) for r in old.values())}
+    stop = parse_stop(old_tally, c, since)
+    if stop:
+        sys.exit(f"nrdb_rulings: {stop}. Not writing the copy. Ask Nathaniel (TL-rulings-refresh's stop rule).")
+    print(f"netrunnerdb.com rulings: {c['entries']} entries on {c['titles']} titles, {c['verified']} verified; compared with {since}.")
     report_changes(diff(old, titles), engine)
     report_pin(titles, engine, "--against-pin" in on)
     if "--dry-run" in on:
-        print("   --dry-run: the copy is unchanged.")
+        print("   --dry-run: the copy and the flag list are unchanged.")
         return 0
     copy.mkdir(parents=True, exist_ok=True)
     if (copy / STATE).exists():
@@ -639,6 +1005,7 @@ def main(argv: list[str]) -> int:
                  "cardsTag": engine.tag, "releasedSets": released, "titles": titles}
     (copy / STATE).write_text(json.dumps(new_state, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"   Wrote {copy / STATE} (local only).")
+    write_flags(flag_file, titles, engine, new_state["fetched"])
     return 0
 
 
