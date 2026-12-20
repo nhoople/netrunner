@@ -76,6 +76,7 @@ function setup() {
   const copy = join(dir, "copy");
   const eng = engine(join(dir, "engine"));
   const catalog = join(dir, "catalog");
+  const flags = join(dir, "flags.json");
   mkdirSync(join(catalog, "v2"), { recursive: true });
   writeFileSync(join(catalog, "v2", "card_sets.json"), JSON.stringify([{ id: "made_up", date_release: "2020-01-01" }]));
   const html = (name, text) => {
@@ -84,12 +85,12 @@ function setup() {
     return f;
   };
   const run = (...args) => {
-    const r = spawnSync("python3", ["-I", SCRIPT, "--copy", copy, "--engine", eng, "--catalog", catalog, ...args], {
+    const r = spawnSync("python3", ["-I", SCRIPT, "--copy", copy, "--engine", eng, "--catalog", catalog, "--flags", flags, ...args], {
       encoding: "utf8",
     });
     return { code: r.status, out: r.stdout, err: r.stderr };
   };
-  return { dir, copy, catalog, html, run, done: () => rmSync(dir, { recursive: true, force: true }) };
+  return { dir, copy, catalog, flags, html, run, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
 const state = (copy) => JSON.parse(readFileSync(join(copy, "rulings-page.json"), "utf8"));
@@ -154,7 +155,7 @@ test("nrdb_rulings.py reports nothing changed when the page is the same", () => 
     const r = t.run("--from-html", t.html("a.html", basePage()), "--dry-run");
     assert.equal(r.code, 0, r.err);
     assert.match(r.out, /0 new, 0 changed, 0 newly verified, 0 verified mark removed, 0 gone/);
-    assert.match(r.out, /--dry-run: the copy is unchanged/);
+    assert.match(r.out, /--dry-run: the copy and the flag list are unchanged/);
     assert.ok(!existsSync(join(t.copy, "rulings-page.prev.json")));
   } finally {
     t.done();
@@ -281,4 +282,163 @@ test("nrdb_rulings.py starts a new pair at a follow-up question that ends in a q
     ["Can Wobble Fish fire twice?", "No. Updated (2026.06)."],
     ['"Does it then trash itself?"', "Yes."],
   ]);
+});
+
+// Every invented question and answer: none may reach the flag list, the issue or the log.
+const TEXTS = [Q1, A1, Q2, A2, Q3, A3].map((x) => x.replace(/<[^>]+>/g, "").slice(0, 25));
+const noText = (s, what) => {
+  for (const x of TEXTS) assert.ok(!s.includes(x), `${what} holds ruling text: ${x}`);
+};
+
+test("nrdb_rulings.py writes the flag list with ids, numbers and kinds only, and says when it changed", () => {
+  const t = setup();
+  try {
+    const r = t.run("--from-html", t.html("a.html", basePage()));
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /Flag list changed: 2 cards flagged against cards v0\.0\.1 \(new file\)\. Ship flags\.json through a meta PR/);
+    const text = readFileSync(t.flags, "utf8");
+    noText(text, "the flag list");
+    const f = JSON.parse(text);
+    assert.equal(f.cardsTag, "v0.0.1");
+    assert.deepEqual(f.cards, { "paper-lantern": { new: 1 }, "wobble-fish": { rulings: { 1: ["verified"] }, new: 1 } });
+    assert.match(t.run("--from-html", t.html("a.html", basePage())).out, /Flag list unchanged: 2 cards flagged/);
+    const r2 = t.run("--from-html", t.html("b.html", basePage({ a1: "No. The run ends before the loss." })));
+    assert.match(r2.out, /Flag list changed: 2 cards flagged against cards v0\.0\.1 \(was 2 cards against cards v0\.0\.1\)/);
+    assert.deepEqual(JSON.parse(readFileSync(t.flags, "utf8")).cards["wobble-fish"].rulings, { 1: ["changed", "verified"] });
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py flags a pin ruling the site no longer has as gone", () => {
+  const t = setup();
+  try {
+    const noFish1 = page(
+      printing("90001", "Wobble Fish", [{ date: "2024-01-02", verified: false, pairs: [[Q2, A2]] }]),
+      printing("90002", "Paper Lantern", [{ date: "2023-03-03", verified: true, pairs: [[Q3, A3]] }]),
+    );
+    const r = t.run("--from-html", t.html("a.html", noFish1));
+    assert.equal(r.code, 0, r.err);
+    assert.deepEqual(JSON.parse(readFileSync(t.flags, "utf8")).cards["wobble-fish"], { rulings: { 1: ["gone"] }, new: 1 });
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py stops without writing when the verified marks or answers thin out, or unanswered questions grow", () => {
+  const t = setup();
+  try {
+    assert.equal(t.run("--from-html", t.html("a.html", basePage())).code, 0);
+    const before = readFileSync(join(t.copy, "rulings-page.json"), "utf8");
+    const stripped = basePage().replaceAll("legality-verified", "legality-unverified");
+    const r1 = t.run("--from-html", t.html("s.html", stripped));
+    assert.notEqual(r1.code, 0);
+    assert.match(r1.err, /the page holds 0 verified marks, against 2 in the copy of .* Not writing the copy/);
+    const noAnswers = basePage().replace(/<blockquote>[\s\S]*?<\/blockquote>/g, "");
+    const r2 = t.run("--from-html", t.html("n.html", noAnswers));
+    assert.notEqual(r2.code, 0);
+    assert.match(r2.err, /the page holds 0 answers, against 3/);
+    const oneMore = basePage({ extra: { date: "2026-11-11", verified: true, pairs: [["Does Wobble Fish trash itself after use?", ""]] } }).replace(
+      /<p>Does Wobble Fish trash itself after use\?<\/p>\n\n<blockquote>\n  <p><\/p>\n<\/blockquote>/,
+      "<p>Does Wobble Fish trash itself after use?</p>",
+    );
+    const r3 = t.run("--from-html", t.html("u.html", oneMore));
+    assert.notEqual(r3.code, 0);
+    assert.match(r3.err, /1 questions with no answer, against 0/);
+    assert.equal(readFileSync(join(t.copy, "rulings-page.json"), "utf8"), before, "the copy is unchanged");
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py --if-due matches a fresh copy against a new cards pin without fetching", () => {
+  const t = setup();
+  try {
+    assert.equal(t.run("--from-html", t.html("a.html", basePage())).code, 0);
+    const pin = join(t.dir, "engine", "vendor", "cards-data", "PIN.json");
+    writeFileSync(pin, JSON.stringify({ tag: "v0.0.2" }));
+    // The import step brought the site's answer and mark into the pin.
+    writeFileSync(
+      join(t.dir, "engine", "vendor", "cards-data", "rulings", "rulings", "wobble-fish.json"),
+      JSON.stringify({ cardId: "wobble-fish", rulings: [{ rulesTeamVerified: true, question: Q1, answer: A1 }, { rulesTeamVerified: false, question: Q2, answer: A2 }] }),
+    );
+    const r = t.run("--if-due");
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /matched again against cards v0\.0\.2 \(it was matched against v0\.0\.1\), without fetching/);
+    assert.match(r.out, /Flag list changed: 1 card flagged against cards v0\.0\.2/);
+    const f = JSON.parse(readFileSync(t.flags, "utf8"));
+    assert.equal(f.cards["wobble-fish"], undefined, "the card's warning goes once its pin rulings match the site");
+    assert.equal(state(t.copy).cardsTag, "v0.0.2");
+    assert.match(t.run("--if-due").out, /is fresh .*: not fetching/);
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py --repin refuses without the engine's vendor data and leaves the copy as it is", () => {
+  const t = setup();
+  try {
+    assert.equal(t.run("--from-html", t.html("a.html", basePage())).code, 0);
+    const before = readFileSync(join(t.copy, "rulings-page.json"), "utf8");
+    rmSync(join(t.dir, "engine", "vendor", "cards-data", "PIN.json"));
+    const r = t.run("--repin");
+    assert.notEqual(r.code, 0);
+    assert.match(r.err, /--repin needs the engine's vendor\/ cards data/);
+    assert.equal(readFileSync(join(t.copy, "rulings-page.json"), "utf8"), before);
+  } finally {
+    t.done();
+  }
+});
+
+function weekly(t, name, html, last) {
+  const out = join(t.dir, name);
+  const args = ["-I", SCRIPT, "--weekly", "--cards", join(t.dir, "engine", "vendor", "cards-data"), "--cards-tag", "v0.0.1",
+    "--out", out, "--run-url", "https://example.invalid/run/1", "--from-html", t.html(`${name}.html`, html)];
+  if (last) args.push("--issue-body", last);
+  const r = spawnSync("python3", args, { encoding: "utf8" });
+  const read = (f) => (existsSync(join(out, f)) ? readFileSync(join(out, f), "utf8") : "");
+  return { code: r.status, out: r.stdout, err: r.stderr, body: read("body.md"), comment: read("comment.md"), bodyFile: join(out, "body.md") };
+}
+
+test("nrdb_rulings.py --weekly writes the issue with counts and ids only, and tells a changed answer by its hash", () => {
+  const t = setup();
+  try {
+    const w1 = weekly(t, "w1", basePage());
+    assert.equal(w1.code, 0, w1.err);
+    for (const [what, s] of [["body", w1.body], ["comment", w1.comment], ["log", w1.out + w1.err]]) noText(s, what);
+    assert.match(w1.body, /<!-- nrdb-rulings-state v1 [A-Za-z0-9+/=]+ -->/);
+    assert.match(w1.body, /The site: 3 rulings on 2 cards, 2 verified, 3 questions\./);
+    assert.match(w1.body, /0 with a changed answer, 0 with an answer cut, 1 verified only on the site, 0 gone/);
+    assert.match(w1.body, /\| wobble-fish \| #1 verified only on the site \| 1 \|/);
+    assert.match(w1.body, /First run: nothing to compare with yet/);
+    assert.ok(!existsSync(t.copy), "the weekly run never touches the copy");
+
+    const w2 = weekly(t, "w2", basePage({ a1: "No. The run ends before the loss.", v2: true }), w1.bodyFile);
+    assert.equal(w2.code, 0, w2.err);
+    for (const [what, s] of [["body", w2.body], ["comment", w2.comment], ["log", w2.out + w2.err]]) noText(s, what);
+    assert.match(w2.body, /0 new, 1 changed answer, 1 newly verified, 0 verified mark removed, 0 gone\./);
+    assert.match(w2.body, /- wobble-fish: changed answer \(pin wobble-fish#1\)/);
+    assert.match(w2.body, /\| wobble-fish \| #1 changed answer, verified only on the site \| 1 \|/);
+    assert.match(w2.comment, /Since last week: 0 new, 1 changed answer, 1 newly verified/);
+    assert.match(w2.out, /wobble-fish: changed answer \(pin wobble-fish#1\)/);
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py --weekly stops on a page with its verified marks stripped, keeps last week's comparison, and says so", () => {
+  const t = setup();
+  try {
+    const w1 = weekly(t, "w1", basePage());
+    assert.equal(w1.code, 0, w1.err);
+    const w2 = weekly(t, "w2", basePage().replaceAll("legality-verified", "legality-unverified"), w1.bodyFile);
+    assert.equal(w2.code, 1);
+    assert.match(w2.err, /Stopped: the page holds 0 verified marks, against 2 in last week's run/);
+    assert.match(w2.body, /\*\*stopped\.\*\* the page holds 0 verified marks/);
+    assert.equal(w2.body.match(/<!-- nrdb-rulings-state v1 .* -->/)[0], w1.body.match(/<!-- nrdb-rulings-state v1 .* -->/)[0]);
+    assert.match(w2.body, /\| wobble-fish \| #1 verified only on the site \| 1 \|/, "last week's table stays");
+    assert.match(w2.comment, /^Stopped on \d{4}-\d\d-\d\d/);
+  } finally {
+    t.done();
+  }
 });

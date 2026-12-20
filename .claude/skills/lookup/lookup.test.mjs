@@ -39,7 +39,7 @@ function lookupWith(env, engineDir, ...args) {
   assert.notEqual(r.stdout.trim(), "", `printed nothing\n${said}`);
   // lookup warns when vendor/ is not at the engine's pin; here that is a failure.
   assert.doesNotMatch(r.stderr, /warning/i, `vendor/ is not at the engine's pins\n${said}`);
-  return { out: r.stdout, said };
+  return { out: r.stdout, err: r.stderr, said };
 }
 
 test("a CR node prints its number and text at the pinned CR tag", () => {
@@ -53,7 +53,7 @@ test("a card prints its printed text, its effect IR and its rulings", () => {
   assert.match(out, /^Algernon \(algernon\) · cards v\S+/, said);
   assert.match(out, /^Printed text:\n\S/m, said);
   assert.match(out, /^IR:\n\[/m, said);
-  assert.match(out, /^Rulings \([1-9]\d*\):/m, said);
+  assert.match(out, /^Cards pin rulings \(cards v\S+[^)]*\) \([1-9]\d*\):/m, said);
 });
 
 test("an effect kind lists the cards that use it", () => {
@@ -115,7 +115,7 @@ test("each ruling prints its number, source, verified mark and a cut follow-up",
 
 // The local copy of netrunnerdb.com's rulings that /sync keeps (nrdb_rulings.py
 // writes it; never in a repo or CI). Invented here, as the script would write it.
-test("--rulings adds the netrunnerdb.com copy's rulings, with its date and how each stands against the cards pin", () => {
+test("--rulings prints the netrunnerdb.com copy's rulings first, then the pin's, each marked where the site changed it", () => {
   const root = mkdtempSync(join(tmpdir(), "lookup-site-rulings-"));
   try {
     madeUpEngine(root);
@@ -148,8 +148,11 @@ test("--rulings adds the netrunnerdb.com copy's rulings, with its date and how e
       }),
     );
     const { out, said } = lookupWith({ LOOKUP_RULINGS_COPY: copy }, root, "card", "simulchip", "--rulings");
-    assert.match(out, /^Rulings \(2\):/m, said);
-    assert.match(out, /^netrunnerdb\.com rulings \(local copy of https:\/\/netrunnerdb\.com\/en\/rulings, fetched 2026-12-01\) \(1\):$/m, said);
+    assert.match(out, /^netrunnerdb\.com rulings, the current ones \(local copy of https:\/\/netrunnerdb\.com\/en\/rulings, fetched 2026-12-01\) \(1\):$/m, said);
+    assert.ok(out.indexOf("netrunnerdb.com rulings, the current ones") < out.indexOf("Cards pin rulings"), `the site's rulings come first\n${said}`);
+    assert.match(out, /^Cards pin rulings \(cards v0\.0\.0; NSG's 2023 catalog snapshot, read beside the site's above\) \(2\):$/m, said);
+    assert.match(out, /^ {2}1\. 2024-01-01 .*\n {5}! no netrunnerdb\.com ruling matches it \(replaced, removed, or worded too differently to match\)/m, said);
+    assert.match(out, /^ {2}2\. 2020-03-09 .*\n {5}! changed on netrunnerdb\.com: changed answer, verified only on the site; site ruling 1 above is current$/m, said);
     assert.match(out, /^ {2}1\. 2026-11-02 · Team \[Rules Team Update\] · verified on netrunnerdb\.com$/m, said);
     assert.match(out, /^ {5}Q: Does it\?\n {5}A: Yes, now it does\.\n {5}-> cards pin ruling 2 \(answer differs\); the pin does not mark it verified$/m, said);
     assert.match(out, /^ {5}-> not in the cards pin$/m, said);
@@ -158,15 +161,43 @@ test("--rulings adds the netrunnerdb.com copy's rulings, with its date and how e
   }
 });
 
-test("--rulings without a local copy prints the cards pin's rulings and says there is no copy", () => {
+// The flag list nrdb_rulings.py writes from the copy into this repo (ids,
+// numbers and kinds only): what lookup says without the copy, here and in CI.
+function withFlags(root, cards) {
+  const f = join(root, "flags.json");
+  writeFileSync(f, JSON.stringify({ cardsTag: "v0.0.0", asOf: "2026-12-01", cards }));
+  return f;
+}
+
+test("--rulings without a local copy says the pin's rulings may be stale and names the card's flagged ones, on stderr and above them", () => {
   const root = mkdtempSync(join(tmpdir(), "lookup-no-copy-"));
   try {
     madeUpEngine(root);
-    const { out, said } = lookupWith({ LOOKUP_RULINGS_COPY: join(root, "no-copy") }, root, "card", "simulchip", "--rulings");
-    assert.match(out, /^Rulings \(2\):/m, said);
-    assert.match(out, /^netrunnerdb\.com rulings: no local copy on this computer, so the cards pin only/m, said);
+    const env = { LOOKUP_RULINGS_COPY: join(root, "no-copy"), LOOKUP_RULINGS_FLAGS: withFlags(root, { simulchip: { rulings: { 2: ["changed", "verified"] }, new: 1 } }) };
+    const { out, err, said } = lookupWith(env, root, "card", "simulchip", "--rulings");
+    const named = /netrunnerdb\.com differs for Simulchip \(flag list of 2026-12-01, cards v0\.0\.0\): ruling 2 \(changed answer, verified only on the site\); 1 question on the site the pin lacks/;
+    assert.match(err, /no local copy of netrunnerdb\.com's rulings .* NSG's 2023 catalog snapshot and may be stale/, said);
+    assert.match(err, named, said);
+    assert.match(out, /^Rulings: no local copy of netrunnerdb\.com's rulings on this computer/m, said);
+    assert.match(out, named, said);
+    assert.ok(out.search(named) < out.indexOf("Cards pin rulings"), `the notice comes above the rulings\n${said}`);
+    assert.match(out, /^ {2}2\. 2020-03-09 .*\n {5}! flagged: changed answer, verified only on the site$/m, said);
     assert.doesNotMatch(out, /fetched/, said);
+
+    const quiet = lookupWith({ ...env, LOOKUP_RULINGS_FLAGS: withFlags(root, {}) }, root, "card", "simulchip", "--rulings");
+    assert.match(quiet.err, /may be stale\. netrunnerdb\.com matched all of Simulchip's pin rulings/, quiet.said);
+    const none = lookupWith({ ...env, LOOKUP_RULINGS_FLAGS: join(root, "missing.json") }, root, "card", "simulchip", "--rulings");
+    assert.match(none.err, /may be stale\. The flag list \(pin-rulings-flags\.json\) is missing/, none.said);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+// The real flag list against the real pin. Daruma's one pin ruling is the one
+// netrunnerdb.com changed in the 2023-09-01 rules team update. When
+// TL-rulings-3 imports it, Daruma leaves the list: pick another flagged card.
+test("--rulings without a local copy names Daruma's flagged pin ruling from the committed flag list", () => {
+  const { out, err, said } = lookupWith({ LOOKUP_RULINGS_COPY: join(tmpdir(), "lookup-no-such-copy") }, engine, "card", "Daruma", "--rulings");
+  assert.match(err, /netrunnerdb\.com differs for Daruma \(flag list of \d{4}-\d\d-\d\d, cards v\S+\): ruling 1 \(changed answer/, said);
+  assert.match(out, /^ {2}1\. .*\n {5}! flagged: changed answer/m, said);
 });

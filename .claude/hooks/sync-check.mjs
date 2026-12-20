@@ -20,10 +20,17 @@
 // and "in use" (2026-12-15). It reports them as stale records instead, with
 // the prune command.
 //
+// It also reports a local copy of netrunnerdb.com's rulings (/sync step 4,
+// nrdb_rulings.py, in ../upstream/netrunnerdb-rulings beside the workspace)
+// fetched more than 7 days ago, since lookup --rulings reads it as the current
+// rulings. It reads the copy's date only and never fetches; with no copy it
+// says nothing (lookup --rulings says so itself). LOOKUP_RULINGS_COPY names
+// another copy folder, as for lookup.
+//
 // Test: node --test .claude/hooks/
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -104,8 +111,23 @@ export function readRepo(root, repo, fetched) {
   return { ...repo, path, fetched, branch, dirty, ahead: ahead || 0, behind: behind || 0, worktrees, branches };
 }
 
+export const COPY_DAYS = 7;
+
+// The date of the local rulings copy: null when there is none, days null when
+// its date cannot be read.
+export function rulingsCopy(root, env = process.env, now = new Date()) {
+  const file = join(env.LOOKUP_RULINGS_COPY || join(root, "..", "upstream", "netrunnerdb-rulings"), "rulings-page.json");
+  if (!existsSync(file)) return null;
+  let fetched = null;
+  try {
+    fetched = JSON.parse(readFileSync(file, "utf8")).fetched ?? null;
+  } catch {}
+  const t = Date.parse(fetched);
+  return { fetched, days: Number.isNaN(t) ? null : Math.floor((now - t) / 86400000) };
+}
+
 // Turn the state of every checkout into the report, or null when all is in sync.
-export function summarize(repos, { root, projectDir }) {
+export function summarize(repos, { root, projectDir, copy = null }) {
   const rel = (p) => relative(root, p) || ".";
   const mine = (p) => projectDir && resolve(p) === resolve(projectDir);
   const fix = [], inUse = [], leftover = [], unmerged = [], notes = [], ready = [], stale = [];
@@ -153,7 +175,12 @@ export function summarize(repos, { root, projectDir }) {
     }
   }
 
-  if (!fix.length && !inUse.length && !leftover.length && !unmerged.length && !stale.length) return null;
+  const rulings = [];
+  if (copy && copy.days === null) rulings.push("the local copy of netrunnerdb.com's rulings has no date this can read: refresh it with /sync step 4");
+  else if (copy && copy.days > COPY_DAYS)
+    rulings.push(`the local copy of netrunnerdb.com's rulings was fetched ${String(copy.fetched).slice(0, 10)}, ${copy.days} days ago (more than ${COPY_DAYS}), so lookup --rulings may miss newer rulings: refresh it with /sync step 4 (python3 -I .claude/skills/sync/nrdb_rulings.py --if-due)`);
+
+  if (!fix.length && !inUse.length && !leftover.length && !unmerged.length && !stale.length && !rulings.length) return null;
 
   const lines = ["Workspace sync check (session start; see CLAUDE.md, End-of-session sync):"];
   const section = (title, items) => { if (items.length) lines.push(title, ...items.map((i) => `- ${i}`)); };
@@ -163,6 +190,7 @@ export function summarize(repos, { root, projectDir }) {
   section("Branches with unmerged work and no worktree (find whose they are before deleting):", unmerged);
   section("Branches and worktrees in use, likely by a slice session (leave them; check mcp__ccd_session_mgmt__list_sessions before touching):", inUse);
   section("The app's reuse folders (clean, on main, no slice inside; the app reuses or removes them itself, so /sync leaves them and no one deletes them):", ready);
+  section("Rulings copy:", rulings);
   section("Notes:", notes);
   lines.push("Never sync, delete or rebase another session's branch or worktree. Tell Nathaniel what this found in one or two lines before starting his request.");
 
@@ -172,8 +200,9 @@ export function summarize(repos, { root, projectDir }) {
     stale.length && `${stale.length} stale worktree record(s)`,
     unmerged.length && `${unmerged.length} unmerged branch(es)`,
     inUse.length && `${inUse.length} in use by sessions`,
+    rulings.length && `rulings copy ${copy.days === null ? "undated" : `${copy.days} days old`}`,
   ].filter(Boolean).join(", ");
-  return { context: lines.join("\n"), banner: `Sync check: ${counts}.`, needsSync: fix.length + leftover.length + unmerged.length + stale.length > 0 };
+  return { context: lines.join("\n"), banner: `Sync check: ${counts}.`, needsSync: fix.length + leftover.length + unmerged.length + stale.length + rulings.length > 0 };
 }
 
 async function main() {
@@ -188,7 +217,7 @@ async function main() {
   const root = mainRoot(projectDir);
   const fetched = await Promise.all(REPOS.map((r) => fetch(join(root, r.dir))));
   const repos = REPOS.map((r, i) => readRepo(root, r, fetched[i]));
-  const report = summarize(repos, { root, projectDir });
+  const report = summarize(repos, { root, projectDir, copy: rulingsCopy(root) });
   if (!report) return;
   const out = { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: report.context } };
   if (report.needsSync) out.systemMessage = report.banner;

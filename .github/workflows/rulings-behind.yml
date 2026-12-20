@@ -1,0 +1,96 @@
+name: Rulings behind netrunnerdb.com
+
+# Once a week, how far the cards data at the README pin is behind
+# https://netrunnerdb.com/en/rulings: the card ids, cards-pin ruling numbers
+# and kinds of change (TL-rulings-site-first in the CR audit plan). It keeps
+# one open issue, "Rulings behind netrunnerdb.com", the way the engine's weekly
+# full-game report keeps its own: it rewrites the body with this week's counts
+# and comments what changed since last week.
+#
+# The page is fetched once, only by .claude/skills/sync/nrdb_rulings.py
+# (--weekly), under its robots.txt check and stop rules. The issue body keeps
+# one short hash per question and answer, never ruling text, to tell what
+# changed since last week. No ruling text goes into the issue, a comment, the
+# log or an artifact: Nathaniel's rule (2026-12-20) is that it enters a repo
+# only through TL-rulings-3's import. A stop (the site refuses, robots.txt
+# disallows, or the page no longer parses) fails the run and says so in the
+# issue.
+
+on:
+  schedule:
+    - cron: "41 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rulings-behind
+  cancel-in-progress: false
+
+jobs:
+  rulings-behind:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: "Rulings behind netrunnerdb.com"
+      OUT: ${{ runner.temp }}/rulings
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Read the pin table
+        id: pins
+        run: node .github/scripts/skill-paths.mjs --pins | tee -a "$GITHUB_OUTPUT"
+      - name: Check out the cards data at its pin
+        uses: actions/checkout@v7
+        with:
+          repository: nhoople/netrunner-cards-data
+          ref: ${{ steps.pins.outputs.cards }}
+          path: netrunner-cards-data
+      - name: Find the open issue and keep its body (the state of last week's run)
+        id: issue
+        run: |
+          number=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq "map(select(.title == env.TITLE)) | first | .number // empty")
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          mkdir -p "$OUT"
+          if [ -n "$number" ]; then
+            gh issue view "$number" --json body --jq .body > "$RUNNER_TEMP/last-body.md"
+            echo "Open issue: #$number"
+          else
+            echo "No open issue: this run opens one."
+          fi
+      - name: Compare netrunnerdb.com's rulings with the cards data at the pin
+        run: |
+          python3 -I .claude/skills/sync/nrdb_rulings.py --weekly \
+            --cards netrunner-cards-data/data --cards-tag "${{ steps.pins.outputs.cards }}" \
+            --issue-body "$RUNNER_TEMP/last-body.md" --out "$OUT" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+      - name: Open the issue, or update the open one
+        # Not when the issue could not be looked up: that would open a second one.
+        if: always() && steps.issue.outcome == 'success'
+        env:
+          NUMBER: ${{ steps.issue.outputs.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ ! -s "$OUT/body.md" ]; then
+            # The comparison never got as far as its report.
+            msg="Run of $(date -u +%F) ([run]($RUN_URL)): failed before it wrote a report. Read the run's log."
+            if [ -n "$NUMBER" ]; then
+              gh issue comment "$NUMBER" --body "$msg"
+            else
+              gh issue create --title "$TITLE" --body "$msg"
+            fi
+            exit 0
+          fi
+          if [ -n "$NUMBER" ]; then
+            gh issue edit "$NUMBER" --body-file "$OUT/body.md"
+            gh issue comment "$NUMBER" --body-file "$OUT/comment.md"
+          else
+            gh issue create --title "$TITLE" --body-file "$OUT/body.md"
+          fi
