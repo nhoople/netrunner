@@ -1285,4 +1285,248 @@ Area 11 was added on 2026-11-14. It takes the two jnet findings that had no area
 | TL-leftovers-3 | Hellion Beta Test ("installed non-program cards") and Enforcing Loyalty ("an installed card") search only Runner cards, though neither card says "Runner". Needs a ruling check before any change | FX-hidden-sweep-1b (engine #1269) | unknown | 1.2.1 | open |
 | TL-leftovers-3 | The public view of a rig card has no host field. seat-view-checker: no leak (it hides more, not less); check that it hides nothing a seat may see (hosting is open information, CR 1.13.7c) when the table shows hosted cards | FX-hidden-sweep-1b (engine #1269) | seat-view-checker | 10.2.2a, 1.13.7c | open |
 | TL-leftovers-3 | Flaky engine test: `tests/playout/refresh-pr.test.ts` "leaves a branch a person pushed to, and says so on its pull request" failed once on engine `master` (CI run 50392235406, shard 1/4, on the `v1.148.55` release commit, which changed only `package.json`): the bot branch's head was not the person's commit, so `scripts/open-refresh-pr.sh` pushed over it that time. The re-run passed. Find why it differs between runs, and fix the script or the test | coordinator (sync 2026-12-18) | check | none (tooling) | open |
-| TL-rulings-2 (moved from TL-leftovers-3) | The engine's rulings (cards-data `rulings/`) keep only NetrunnerDB rulings marked verified by the NSG rules team: 275 of 886. The other 611, on 519 titles, include official release-notes answers, such as the Uprising Release Notes' Simulchip ruling that a trashed facedown card has no card type, which settled FX-hidden-sweep-1d's question about reading a trashed facedown card. The `lookup` skill and test-writer never see them. Import them marked by source, or search them by hand before a rules question goes to Nathaniel | coordinator (FX-hidden-sweep-1d question) | by hand | none (tooling) | open |
+| ~~TL-rulings-2 (moved from TL-leftovers-3)~~ | ~~The engine's rulings (cards-data `rulings/`) keep only NetrunnerDB rulings marked verified by the NSG rules team: 275 of 886. The other 611, on 519 titles, include official release-notes answers, such as the Uprising Release Notes' Simulchip ruling that a trashed facedown card has no card type, which settled FX-hidden-sweep-1d's question about reading a trashed facedown card. The `lookup` skill and test-writer never see them. Import them marked by source, or search them by hand before a rules question goes to Nathaniel~~ Fixed in cards #345 and #346 (`v1.148.9`) and engine #1276 (TL-rulings-2): every NetrunnerDB ruling is in `rulings/` with its source and verified mark, `lookup` prints both, and each has a test, a filed skip or a reason | coordinator (FX-hidden-sweep-1d question) | by hand | none (tooling) | fixed |
+| TL-rulings-refresh | NetrunnerDB's site has about 452 question-and-answer pairs on cards whose rulings we hold, plus 515 pairs on 240 cards with none in our data (514 of them verified). They are in the local-only copy, not in the cards data, and have no tests. `count_rest.py` in the shared notes (`tl-rulings-2-scripts/`) needs its paths changed before reuse | TL-rulings-2 (engine #1276) | rulings | none (data) | open |
+| TL-rulings-refresh | Stale ruling data: the 2023 export marks every newer ruling unverified while the site marks most verified; NSG Rules Team Updates revised answers we still hold (Baklan Bochkin, Metamorph, Political Dealings, Zer0, Daruma, Aryabhata Tech); two ruling pages cite CR numbers v26.03 lacks (10.1.1a on Cyberdex, 6.9.5e); 197 cut follow-ups keep `followUpCut: true`. Şifr's 2017 FAQ answer (Wraparound stays 0) is superseded by the NSG Rules Team Update the site also lists, which backs the 2026-11-20 decision (strength 7) | TL-rulings-2 (engine #1276) | rulings | none (data) | open |
+| FX-hidden-sweep-2 | Public view of current values: `getPublicView` (`src/api/library.ts:548`) sends a rezzed ice's printed strength, not `iceStrength()`, so continuous modifiers are left out (Seidr Adaptive Barrier, IT Department, Wraparound); the game's spectator view (`match.ts`) reads the same field. Needs an engine `getPublicView` test and game snapshot tests. seat-view-checker: no leak (it hides open information, CR 10.2.3a) | TL-rulings-2 (engine #1276) | seat-view-checker | 10.2.2a, 10.2.3a | open |
+| TL-leftovers-3 | Test helper `replaceIdentity` (`tests/helpers/setup.ts`) runs none of an identity's setup steps except link (fixed in engine #1276): Ayla's set-aside cards and Adam's starting directives are skipped under `newGame`. Tests of those identities should use `setupGame` until it does | TL-rulings-2 (engine #1276) | test-writer | 1.6.1a | open |
+| 11 Turn structure | TMI stays rezzed after a trace at equal strength, which is unsuccessful | TL-rulings-2 (engine #1276) | rulings | 10.8.4 | open |
+| 11 Turn structure | Self-destruct crashes in the run's initiation window (`runInitiationSteps.ts`), apart from its ruling row | TL-rulings-2 (engine #1276) | rulings | 6.9.1 | open |
+| Cut C | Formicary: a second Formicary's ability is still offered in the first one's window | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Boris "Syfr" Kovac is not in the engine's card pool, which blocks the main answer of Rebirth #1 | TL-rulings-2 (engine #1276) | rulings | none (card data) | open |
+| Cut C | Seen by test-writer and not tested, to confirm against the CR: Feedback Filter overcharges; The Price of Freedom is not removed from the game; Rebirth on Andromeda changes no identity; Mystic Maemi may trigger twice after District 99 | TL-rulings-2 (engine #1276) | test-writer | 1.2.1 | open |
+| 10 Card flags and declarations | Run Amok: blocked by the Test Ground row: its trash ability does not derez. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 10 Card flags and declarations | Voter Intimidation: Fan Site in the score area is not counted as an agenda. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 10.1.3 | open |
+| 10 Card flags and declarations | Transparency Initiative: a faceup agenda is offered as a host. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 10.1.3 | open |
+| 10 Card flags and declarations | "Freedom Through Equality", Liberated Chela: a Runner card turned agenda is marked rezzed. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 8.1.4f | open |
+| 10 Card flags and declarations | Liberated Chela: a forfeited agenda is left marked rezzed in Archives. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 8.1.1 | open |
+| 11 Turn structure | Same Old Thing, The Shadow Net: a priority event can be played. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.11.4 | open |
+| 11 Turn structure | Femme Fatale: it still remembers a new ice object. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.12.1 | open |
+| 11 Turn structure | Femme Fatale: it still remembers the ice after a reinstall. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.12.1 | open |
+| 11 Turn structure | Service Outage: no offer to decline the additional cost. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.10a | open |
+| 11 Turn structure | Armored Servers: blocked by the Armored Servers row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.10b | open |
+| 11 Turn structure | Zer0: Feedback Filter is offered on the net damage paid as a cost. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.1a | open |
+| 11 Turn structure | Obokata Protocol: Tori Hanzo is offered on the net damage paid as a cost. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.1a | open |
+| 11 Turn structure | Ben Musashi, Increased Drop Rates: a cost the player chose to pay can be prevented. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.1a | open |
+| 11 Turn structure | Financial Collapse: Question for Nathaniel (an unverified ruling against the blind CR reading): the second reader says Fall Guy cannot prevent this trash, against the unverified 2017-04-12 ruling; the engine lets it and the Runner loses no credits. 1 skipped test | TL-rulings-2 (engine #1276) | second reader | 1.16.1a | open |
+| 11 Turn structure | Bellona, NAPD Cordon: Question for Nathaniel (an unverified ruling against the blind CR reading): the engine gives GameNET no credit; the unverified 2020-04-23 ruling says 1, the second reader 2. 2 skipped tests | TL-rulings-2 (engine #1276) | second reader | 1.16.2b | open |
+| 11 Turn structure | Bellona: GameNET gives the Corp no credit for the steal cost. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.10 | open |
+| 11 Turn structure | Whampoa Reclamation: it can be used with Archives empty. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.1 | open |
+| 11 Turn structure | Mumbad City Hall: it can be used with R&D empty. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.1 | open |
+| 11 Turn structure | Mlinzi: the Runner may trash cards that are not there. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.16.1 | open |
+| 11 Turn structure | Midori: Amazon Industrial Zone cannot rez the swapped ice. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Azmari EdTech: Azmari's ability is offered again after it resolves. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Citadel Sanctuary: Citadel Sanctuary does not start a trace. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Authenticator: City Hall can still avoid a tag chosen as a cost. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Jesminder Sareen: City Hall is not offered for the first tag. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Flower Sermon: Daily Business Show does not trigger on the ability's draw. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Rumor Mill: Director Haas goes to the score area. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | EMP Device: EMP Device lets Howler be rezzed and left in play after the run. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Gold Farmer: Gold Farmer takes too many credits after Hippo. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | The Turning Wheel: HQ breach gets an extra access after naming R&D. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Helheim Servers: Helheim can be used with no ice. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Hippo: Hippo does not remove the broken ice from the game. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Týr: Hippo is not offered after the break. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Rumor Mill: Ibrahim Salem cannot be rezzed without an agenda to forfeit. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Authenticator: Jesminder can bypass despite avoiding the tag. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Project Kusanagi: Kusanagi is usable with no ice rezzed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Letheia Nisei: Letheia triggers more than once each run. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Lucky Charm: Lucky Charm's prevention is not offered. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Saisentan: Marcus Batty's resolved subroutine does not apply the extra damage. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Engram Flush: Marcus Batty's resolved subroutine does not trash a card. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Maw: Maw counts a removed or hosted card as trashed. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Consulting Visit: Mumbad City Hall and Jeeves click handling is wrong. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Dadiana Chacon: Order of Sol first saves her. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Prey: Prey is not offered on passing ice. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Divested Trust: Punitive Counterstrike counts only one of the two steals. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Direct Access: Replicating Perfection does not need a central run again. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Saisentan: Saisentan trashes the whole grip. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Warroid Tracker: Warroid Tracker does not trigger on a Keyhole trash. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Warroid Tracker: Warroid Tracker triggers the wrong number of times. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Formicary: a Formicary rezzed and moved at the approach to the server is never encountered, and the run goes on to success. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | NEXT Activation Command: a bioroid is treated as an icebreaker. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Otoroshi: a card accessed through Otoroshi does not count for Zahya. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Bryan Stinson: a current played through Bryan is removed too soon. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Dedicated Processor: a hosted icebreaker does not gain Baba Yaga's ability. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | NetChip: a hosted program is not trashed when NetChip memory drops. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | AgInfusion: a jack out is offered before the encounter. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Masterwork (v37): a net zero install cost still needs credits. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Týr: a prevented break does not count for Tyr's extra click. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Boomerang: a re-installed ice keeps the Boomerang choice. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Direct Access: a remote run is not allowed without a central run first. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | AgInfusion: a rez is offered and the encounter does not begin. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Azmari EdTech: blocked by the Azmari loop row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Supercorridor: blocked by the Citadel Sanctuary row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | GPI Net Tap: blocked by the GPI Net Tap row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Lucky Charm: blocked by the Lucky Charm row. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Rip Deal: blocked by the Nerve Agent and Medium row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Prāna Condenser: blocked by the Prana Condenser row: its click ability does no damage. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Devil Charm: blocked by the Prey row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Armored Servers: breaking a subroutine costs no grip card. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Gold Farmer: breaking both subroutines with one use costs the wrong credits. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Bailiff: breaking both subroutines with one use gives no credits. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | En Passant: derezzed ice cannot be trashed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Kabonesa Wu: her program is not removed from the game at turn end. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Endless Hunger: it breaks a subroutine it cannot break. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Populist Rally: it can be played with 0 clicks left for the Corp. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Emptied Mind: it does not recheck the grip as it resolves. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Sacrifice: it removes the printed points, not the Beale total. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | No One Home: no choice between preventing damage and avoiding the tag. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Omar Keung: no run starts. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Dedicated Neural Net: no set of 3 cards is chosen. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Film Critic: other when-accessed abilities still resolve. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Digital Rights Management, Shipment from Tennin: playable on the first turn. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Sacrifice: playable with no bad publicity. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Election Day: playable with no card to trash from HQ. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Liquidation: playable with no rezzed card. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Information Sifting: the Corp can leave a pile empty. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Credit Crash: the accessed card is not revealed to the Corp. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Bryan Stinson: the action phase does not end after the removal. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Dean Lister: the bonus does not follow the grip size. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Out of the Ashes: the copies do not run one after the other. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | God of War: the cost is paid when Decoy prevents the tag. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Möbius: the credits come after the breach. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Devil Charm: the ice is not lowered to 0 before Chisel resolves. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | GPI Net Tap: the jack out after exposing is not offered. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Whistleblower: the named agenda is not stolen. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | AgInfusion: the paid ability window does not close. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | On the Lam: the prevention is never offered. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Deuces Wild: the second mode is not chosen after the first resolves. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Warden Fatuma: the subroutine order is wrong. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Encore: two Encores give one additional turn. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Climactic Showdown: with no server chosen the Runner still gets the 2 extra accesses on HQ. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Building Blocks: 419 never lets the barrier be exposed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.21.4 | open |
+| 11 Turn structure | Kill Switch: an agenda accessed in R&D is not revealed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.21.7 | open |
+| 11 Turn structure | Disrupter: it is not offered when the trace initiates. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 10.8.6a | open |
+| 11 Turn structure | Amani Senai: the trace has no base strength from the lowered requirement. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 10.8.1 | open |
+| 11 Turn structure | Gemini, Sagittarius, Taurus, Virgo: the trace has no boost window. 4 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 10.8.2 | open |
+| 11 Turn structure | Pelangi: only 3 subtypes are offered. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 2.16.7d | open |
+| 11 Turn structure | Panchatantra: the subtype list is wrong. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 2.16.6 | open |
+| 11 Turn structure | Parasite: ice derezzed with no strength is trashed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 3.4.4 | open |
+| 11 Turn structure | Rejig: Rejig does not go on to install after the trash. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 3.9.3c | open |
+| 11 Turn structure | System Seizure: a boost made outside a run does not reset at once. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 3.9.5d | open |
+| 11 Turn structure | MirrorMorph: no choice is offered after a terminal action. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 5.2.4 | open |
+| 11 Turn structure | Friends in High Places, Hard-Hitting News, Stock Buy-Back, Violet Level Clearance: Subcontract still plays a second operation. 4 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 5.4.3c | open |
+| 11 Turn structure | Brain Chip: a Runner card agenda's negative points lower hand size and memory. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 5.5.3a | open |
+| 11 Turn structure | Brain Chip: the maximum hand size ignores agenda points. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 5.5.3a | open |
+| 11 Turn structure | Saraswati Mnemonics: the rez window comes before the mandatory draw. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 5.6.1d | open |
+| 11 Turn structure | Spoilers: Serum does not resolve before Spoilers. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 5.7.2d | open |
+| 11 Turn structure | Jackpot!: no choice of order between the two triggers. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 5.7.2d | open |
+| 11 Turn structure | Kabonesa Wu, Lat, Steve Cambridge: simultaneous triggers are not ordered by the Runner. 3 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 5.7.2d | open |
+| 11 Turn structure | Cyberdelia: a fully broken ice with no subroutines gives no credit. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 6.5.7c | open |
+| 11 Turn structure | Khusyuk: Question for Nathaniel (an unverified ruling against the blind CR reading): the engine and the second reader let the Runner access a set-aside card, against the unverified 2019-04-27 ruling. 1 skipped test | TL-rulings-2 (engine #1276) | second reader | 6.7.4b | open |
+| 11 Turn structure | Corporate Scandal: the extra bad publicity can be removed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 6.9.1b | open |
+| 11 Turn structure | Jinja City Grid: ice installed by Jinja is not approached. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 6.9.1d | open |
+| 11 Turn structure | Caprice Nisei: no paid ability window at initiation with no ice. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 6.9.1e | open |
+| 11 Turn structure | Saisentan: Marcus Batty is not offered during the approach. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 6.9.2b | open |
+| 11 Turn structure | Afterimage: a sentry made by Pelangi can be bypassed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 6.9.3a | open |
+| 11 Turn structure | Nerve Agent: the extra-access choice loops. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 7.3.4 | open |
+| 11 Turn structure | Medium: the extra-access choice loops. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 7.4.7 | open |
+| 11 Turn structure | Zealous Judge: Worlds Plaza offers the install while the Runner is untagged. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 8.5.13d | open |
+| 11 Turn structure | Archangel: the encounter does not end when ice is trashed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 8.5.10 | open |
+| 11 Turn structure | Weyland Consortium: trashed advanced ice gives no meat damage. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 8.5.10 | open |
+| 11 Turn structure | Observe and Destroy: it cannot trash an installed Corp card. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 8.6.6b | open |
+| 11 Turn structure | Dean Lister: not usable outside a run. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.10.4 | open |
+| 11 Turn structure | Aggressive Secretary: the programs are not trashed at the same time. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.12.2a | open |
+| 11 Turn structure | Tempus: a must effect lets the Runner lose clicks instead of core damage. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.12.3c | open |
+| 11 Turn structure | Chisel: Seraph encounter ability still resolves first. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8b | open |
+| 11 Turn structure | Ankusa: a fully broken ice goes to Archives, not HQ. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8b | open |
+| 11 Turn structure | By Any Means: the accessed card is not trashed before the damage. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8b | open |
+| 11 Turn structure | By Any Means: the accessed card is not trashed first. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8b | open |
+| 11 Turn structure | Mumbad City Grid: the grid can swap the ice after the move. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8b | open |
+| 11 Turn structure | Jinteki: the trashed card is not ordered after the draw. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8b | open |
+| 11 Turn structure | Chisel: Devil Charm loss does not trigger Chisel. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8d | open |
+| 11 Turn structure | Hivemind: Tranquilizer does not count the hosted counters. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8d | open |
+| 11 Turn structure | Aryabhata Tech, Raman Rai: the Corp is not offered the order. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8d | open |
+| 11 Turn structure | Data Breach: the runs cannot be taken in the order the Runner chooses. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8d | open |
+| 11 Turn structure | Daily Business Show: two copies do not stack as the ruling says. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.8d | open |
+| 11 Turn structure | Tori Hanzō: simultaneous triggers are not ordered by the Runner. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2.9c | open |
+| 11 Turn structure | Bioroid Work Crew: the ability can be used outside its window. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.2 | open |
+| 11 Turn structure | Financial Collapse: Question for Nathaniel (an unverified ruling against the blind CR reading): the engine and the second reader allow the play, against the unverified 2017-04-12 ruling. 1 skipped test | TL-rulings-2 (engine #1276) | second reader | 9.3.3b | open |
+| 11 Turn structure | e3 Feedback Implants: a trigger met twice resolves only once. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.6.4b | open |
+| 11 Turn structure | Jeeves Model Bioroids: clicking for credits is not counted as spending clicks on one action. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.6.6 | open |
+| 11 Turn structure | Jeeves Model Bioroids: installing ice, an asset or an upgrade does not trigger it. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.6.6 | open |
+| 11 Turn structure | Bazaar: Replicator does not install every copy. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.6 | open |
+| 11 Turn structure | Prāna Condenser: Question for Nathaniel (an unverified ruling against the blind CR reading): the engine and the second reader let Feedback Filter prevent at 0, against the unverified 2020-04-10 ruling. 1 skipped test | TL-rulings-2 (engine #1276) | second reader | 9.9.7a | open |
+| 12 Counters and advancement | Puffer: Omni-drive MU is not recounted with a power counter. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.13.5 | open |
+| 12 Counters and advancement | Weyland Consortium: ice protected by Satellite Grid does not count as advanced. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.18.4 | open |
+| 12 Counters and advancement | Otoroshi: 0 advancement counters is not an option. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Project Vacheron: Game Over cannot be played after the steal. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Dedication Ceremony: Oaktown Renovation reacts to Dedication Ceremony tokens. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Project Vacheron: Punitive Counterstrike deals 0, not its printed 3. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Rover Algorithm: Rover never gets its power counter. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Surge: Surge does not count virus counters placed by Contaminate. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Tennin Institute: a Runner card cannot be targeted. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Mass Commercialization: a Runner card with a Tennin token is not counted. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Jemison Astronautics: a forfeited agenda that hosts a card places 2 counters. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Personal Workshop: a hosted Parasite at 0 counters is not trashed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Quarantine System: blocked by the Quarantine System row: forfeiting gives no rez discount. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Contaminate: it can be played with only virus programs and Hivemind. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Consume: it does not count the counters on Hivemind. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Mammon: its counters are lost after Dr. Lovegood blanks it. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Dedication Ceremony: no tokens on a rezzed Haas Arcology AI. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Bug Out Bag: power counters do not match the credits paid. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | IT Department: the boost does not track the counters on it. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Megaprix Qualifier: the copy with an agenda counter is worth 2 points, not 1. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 12 Counters and advancement | Rover Algorithm: blocked by the Rover Algorithm row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.9.5j | open |
+| 12 Counters and advancement | Quarantine System: Jemison's counters are not placed before the rez. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 10.3.4 | open |
+| 12 Counters and advancement | Surge: blocked by the Surge control row, since the faceup control is refused too, so this pass proves nothing; for FX-hidden-sweep-2. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 2.15.3 | open |
+| 13 Search, shuffle and deck order | Political Dealings: the installed agenda is also sent to the bottom of R&D. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.12.1 | open |
+| 13 Search, shuffle and deck order | Political Dealings: the installed agendas are also sent to the bottom of R&D. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.12.1 | open |
+| 13 Search, shuffle and deck order | Accelerated Diagnostics, Consulting Visit: a shuffle does not end the rest of the effect. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.12.3 | open |
+| 13 Search, shuffle and deck order | Dummy Box: a hosted program stays installed when its host is trashed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.13.13 | open |
+| 13 Search, shuffle and deck order | Jua: Jua puts a card on the stack when it cannot choose 2. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | Maya: Maya offers a stolen card for the bottom of R&D. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | Find the Truth: a drawn card is never revealed. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | The Nihilist: it is offered with R&D empty. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | The Class Act: no look at 3 cards with Verbal Plasticity. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | Artist Colony: no option to find nothing. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | Sensie Actors Union: the Daily Business Show bottom card is not the one the ruling gives. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | Frantic Coding: the looked-at cards are still trashed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | Aaron Marrón: usable with no tags and an empty stack. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 13 Search, shuffle and deck order | Accelerated Diagnostics: blocked by the Accelerated Diagnostics look row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.21.2 | open |
+| 13 Search, shuffle and deck order | Accelerated Diagnostics: the cards looked at leave R&D. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.21.2 | open |
+| 13 Search, shuffle and deck order | Marathon: a card in both the grip and the play area. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 4.1.2b | open |
+| 13 Search, shuffle and deck order | Preemptive Action, Wake Up Call: a card is in both the play area and removed from game. 3 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 4.1.2b | open |
+| 13 Search, shuffle and deck order | Accelerated Diagnostics, Architect Deployment Test, Bacterial Programming, Customized Secretary, Keyhole, Loot Box, Psychokinesis, Sadaka, Stargate, The Class Act: a card taken from R&D or the stack is left in no zone. 15 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 4.1.2b | open |
+| 13 Search, shuffle and deck order | Allele Repression: it cannot add itself to HQ as its ability resolves. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 8.8.4 | open |
+| 13 Search, shuffle and deck order | Find the Truth: blocked by the Find the Truth row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 9.6 | open |
+| 15 Keywords and credits | Mirror: blocked, the identity's recurring credits are never placed or refilled. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.10.5b | open |
+| 15 Keywords and credits | Mirror: Mirror replaces a credit when the card already holds X or more. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.10.5d | open |
+| 15 Keywords and credits | Kasi String: another Kasi String disturbs the scored one. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.10 | open |
+| 15 Keywords and credits | PAD Tap: Adonis Campaign credits do not trigger it. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Cyberfeeder: Cyberfeeder's credit cannot pay for the bypass. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Upayoga: Ghost Runner does not lose the credits. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Masvingo: Hernando Cortez adds a rez cost. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Māui: Maui counts ice installed during a run immediately. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Māui: Maui does not gain credits for ice protecting HQ. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Nasir Meidan: Nasir keeps his bad publicity credits. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | The Outfit: Valencia's starting bad publicity is never applied. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Indian Union Stock Exchange: a Weyland identity is treated as out of faction. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Net Mercur: blocked by the Net Mercur row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Targeted Marketing: it gains credits after the named current trashes it. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Net Mercur: its place-or-draw ability never fires. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Political Operative: modified trash costs are not used. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Aeneas Informant: no credit when Maw trashes the accessed card. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Aeneas Informant: no credit when the accessed card is removed from game. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Cold Read: spending Cloak's credit does not count as using Cloak. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Estelle Moon, Pālanā Foods: the Corp gains no credits. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Femme Fatale: the Cyberfeeder credit cannot pay for the bypass. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Product Recall: the gain ignores the trash cost increase. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Councilman: the printed rez cost is used, not the modified one. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 15 Keywords and credits | Keiko, Paladin Poemu: Keiko is active while its install cost is paid by Paladin Poemu. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 8.5.16d | open |
+| Cut C | Self-modifying Code: a hosted Self-modifying Code cannot be used. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.13.2 | open |
+| Cut C | Flame-out: blocked by the Self-modifying Code row. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.13.2 | open |
+| Cut C | Ekomind: DZMZ Optimizer does not raise the memory limit as stated. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Tithonium: Oversight AI goes to Archives instead of being hosted. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Hoshiko Shiro: Rebirth does not switch the identity. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Jarogniew Mercs: The All-Seeing I trashes it with another resource installed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Dinosaurus: a second icebreaker cannot be installed onto Dinosaurus. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Ark Lockdown: it cannot name a card that is not in the heap. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Enforcing Loyalty: it cannot trash an installed Corp card. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Rook: no choice of ice when hosted on a non-ice card. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Standard Procedure: only Runner card types are offered. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| Cut C | Bad Times: the Runner may only trash a Corroder, not choose Deep Red's MU. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.20.4b | open |
+| Cut C | Restoring Face: an installed unrezzed sysop is not offered. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.21.3 | open |
+| Cut C | Adam: the Runner is given no directive choice. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.5.3b | open |
+| Cut C | Earth Station: blocked by the G5 remote-limit skip. 2 skipped tests (ruling) | TL-rulings-2 (engine #1276) | rulings | 4.6.8f | open |
