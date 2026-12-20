@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. FX-hidden-sweep-1a to 1
 
 ## Waiting on you
 
-Nothing.
+- **How should FX-hidden-sweep-2 land?** Engine #1278 (+4,620 −541 lines in 69 files, 609 mutants) cannot pass CI's mutation check in one round. Its new helper file, `src/state/visibility/hiddenZoneChoice.ts`, is not in the nightly coverage map yet, so every shard ran all 10,203 tests. Two of the four shards hit the 3-hour limit about halfway through. By then 109 mutants had survived: 30 in the two shards that finished, 79 in the two that stopped. Every other check passes. Recommended: split it into smaller engine PRs: the helper and its tests first, then the moves in two or three PRs grouped by file. Each PR answers its own survivors with tests, and the helper is in the nightly map before the moves land. Not recommended: a one-time exception that merges without the mutation check (it skips the check that finds weak tests), or a longer CI limit (about 6 hours a shard, and the survivors would still need tests).
 
 ## Why
 
