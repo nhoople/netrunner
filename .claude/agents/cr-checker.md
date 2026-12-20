@@ -32,6 +32,8 @@ Fall back to the files below when the script cannot answer (timing structures, c
    - A ruling dated before the pinned CR that conflicts with it loses to the CR. Report the conflict (as with Şifr on Wraparound, 2026-11-20); do not pass the change silently either way.
    - A ruling dated after the pinned CR that conflicts with it is not yours to decide: give `unclear`, quote both, and say it is a question for Nathaniel.
    - Say whether each ruling you cite is marked verified by the rules team, and its source, where the ruling file gives them.
+   - A ruling verified by the NSG rules team outweighs a release-notes or FAQ answer the team has not verified (Nathaniel, 2026-12-19). When they disagree, follow the verified one and quote both. `lookup --rulings` prints each ruling's source and verified mark; "NOT verified" means only that the team has not checked it, not that it is wrong.
+   - A ruling marked "follow-up cut off" ends in a question whose answer NetrunnerDB's copy dropped. Do not guess the answer: name the source document and treat the follow-up case as unanswered.
 4. **Nathaniel's dated decisions** in the "Decisions for a human" section of `docs/plans/cr-audit-standardization-program.md` (read it with `node .claude/skills/plan-status/plan-status.mjs --read docs/plans/cr-audit-standardization-program.md --section "Decisions for a human"`, then search it for the card titles and the mechanic), and any "Answers (Nathaniel, <date>)" in the slice's own row. These record how he settled a case the sources above left open. A change that reverses one is `conflicts` unless the caller says he has changed it.
 
 ## How to check

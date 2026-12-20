@@ -146,7 +146,10 @@ function loadCards() {
     const p = join(paths.rulings, `${id}.json`);
     return existsSync(p) ? readJson(p).rulings ?? [] : [];
   };
-  return { cards, printed, rulings, tag };
+  // ruling-sources.json sits beside the rulings folder (cards v1.148.0 on).
+  const sourcesPath = join(dirname(paths.rulings), "ruling-sources.json");
+  const sources = new Map(existsSync(sourcesPath) ? readJson(sourcesPath).map((s) => [s.id, s]) : []);
+  return { cards, printed, rulings, sources, tag };
 }
 
 function findCard(db, key) {
@@ -208,11 +211,31 @@ function cmdCard() {
   const rulings = db.rulings(card.id);
   if (args.flags.rulings) {
     console.log(`\nRulings (${rulings.length}):`);
-    for (const r of rulings) {
-      const clean = (s) => String(s ?? "").replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^#+.*\n/, "").trim();
-      console.log(`  Q (${r.dateUpdate ?? "?"}): ${clean(r.question)}\n  A: ${clean(r.answer)}\n`);
-    }
+    rulings.forEach((r, i) => console.log(formatRuling(r, i + 1, db.sources)));
   } else if (rulings.length) console.log(`\n${rulings.length} ruling(s): add --rulings`);
+}
+
+// One ruling, numbered as the engine cites it (`card#n`, `(ruling n)`), with
+// its date, source, whether the NSG rules team verified it, and a cut
+// follow-up. Cards before TL-rulings-2 carry no source; only the verified mark.
+const SOURCE_KIND = { rules_team: "rules team", release_notes: "release notes", faq: "FAQ", mwl: "MWL", unattributed: "no source named" };
+function formatRuling(r, n, sources) {
+  const clean = (s) => String(s ?? "").replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^#+.*\n/, "").trim();
+  const named = (r.sourceIds ?? []).map((id) => sources.get(id)?.name ?? id);
+  const source = r.source ? `${SOURCE_KIND[r.source] ?? r.source}${named.length ? `: ${named.join(", ")}` : ""}` : null;
+  const head = [
+    r.dateUpdate ?? "?",
+    source,
+    r.rulesTeamVerified === true ? "verified by the rules team" : "NOT verified by the rules team",
+    r.followUpCut ? "follow-up cut off: its answer is only in the source" : null,
+  ].filter(Boolean);
+  const indent = (s) => clean(s).replace(/\s*\n\s*/g, "\n     ");
+  const lines = [`  ${n}. ${head.join(" · ")}`];
+  if (r.text !== undefined) lines.push(`     ${indent(r.text)}`);
+  else lines.push(`     Q: ${indent(r.question)}`, `     A: ${indent(r.answer)}`);
+  const urls = (r.sourceIds ?? []).map((id) => sources.get(id)?.url).filter(Boolean);
+  if (urls.length) lines.push(`     Source: ${urls.join(" ")}`);
+  return `${lines.join("\n")}\n`;
 }
 
 function cmdKind() {
