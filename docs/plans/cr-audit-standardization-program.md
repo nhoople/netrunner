@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. FX-hidden-sweep-1a to 1
 
 ## Waiting on you
 
-- **Tri-maf Contact trashed while facedown** (FX-hidden-sweep-2, its findings row): the slice changes the outcome. A Tri-maf Contact installed facedown (by Apex) and then trashed no longer deals the Runner 3 meat damage. A facedown installed Runner card has no active abilities (CR 8.1.4a), and only an active card's trash trigger survives the move to the heap (CR 9.1.8g); no ruling covers it, and cr-checker agrees. Recommended: accept. The slice files, not fixes, the older case of a Tri-maf trashed from the grip or stack still dealing damage.
+Nothing.
 
 ## Why
 
@@ -816,6 +816,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-20 | Bring the newer NetrunnerDB rulings' text into the cards data in TL-rulings-3, not only paraphrase them in tests. This changes the 2026-12-19 decision that the copy stays outside every repo: the copy still lives outside, and its text enters the cards repo only through TL-rulings-3's import step | The cards data's source, NSG's catalog snapshot of the rulings, was last regenerated 2023-03-12, so the newer rulings, verified marks and revised answers exist only on netrunnerdb.com. Nathaniel, "Import the text" |
 | 2026-12-20 | Eavesdrop can be hosted on a facedown Tithonium and stays hosted when Tithonium is rezzed (FX-hidden-sweep-2, place C16). The engine no longer refuses it or names Tithonium in the log | Eavesdrop becomes a condition counter, and a counter is not a card (CR 1.9.5j, 1.13.6d), so "cannot host cards" never applies to it. The Tithonium ruling on Oversight AI (verified on netrunnerdb.com, 2024) and the NSG Rules Team's 2026 Oversight AI update say the same; the Pawn ruling is about a card. Nathaniel, "Accept recommendations if they take into account updated rulings" |
 | 2026-12-20 | Searches the engine used to pick for the player now let the player pick, may fail to find, and shuffle on a miss; "may" and "any number" cards get a "none" option (FX-hidden-sweep-2, places C4–C6: Executive Boot Camp, Fast Track, Levy University, Gaslight, Wave, Digital Rights Management, Tocsin, Asmund Pudlat) | CR 8.7.2e, 8.7.3. Two newer rulings verified on netrunnerdb.com and not in the cards pin shape it: Tocsin may count an ice that is both a barrier and a sentry as either one and still find the other; Asmund Pudlat may find two of one type or fail to find one, and trashes itself next turn when nothing was hosted. Nathaniel, "Accept recommendations if they take into account updated rulings" |
+| 2026-12-20 | A Tri-maf Contact installed facedown (by Apex) and then trashed deals no meat damage (FX-hidden-sweep-2, its findings row). A Tri-maf trashed from the grip or stack is a separate, older finding the slice files | A facedown installed Runner card has no active abilities (CR 8.1.4a) and is turned faceup only after it reaches the heap, so its trash trigger is not active when it is met (CR 9.1.8g). Three newer rulings verified on netrunnerdb.com and not in the cards pin say the same of other cards: a facedown Nanuq (2023), a facedown Harbinger with Simulchip (NSG Rules Team, 2025), and a facedown event with Aniccam (2026). Nathaniel, "Use recommendation if takes into account updated rulings" |
 
 ## Not yet decided
 
