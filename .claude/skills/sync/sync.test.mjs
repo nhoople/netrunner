@@ -73,6 +73,7 @@ function workspace() {
     ".gitignore": `${INNER.map((r) => `/${r}/`).join("\n")}\n/.claude/worktrees/\n`,
     [`${sync}/status.sh`]: readFileSync(join(here, "status.sh"), "utf8"),
     [`${sync}/upstream_report.py`]: readFileSync(join(here, "upstream_report.py"), "utf8"),
+    [`${sync}/nrdb_rulings.py`]: readFileSync(join(here, "nrdb_rulings.py"), "utf8"),
     [`${sync}/off-branch-tags.txt`]: "# repo tag why\n",
     // status.sh reads the pin table with skill-paths.mjs --pins.
     ".github/scripts/skill-paths.mjs": readFileSync(join(here, "../../../.github/scripts/skill-paths.mjs"), "utf8"),
@@ -379,6 +380,25 @@ test("status.sh --final fails while an upstream clone is behind its upstream", (
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /netrunnerdb-api-server: behind 1/);
     assert.match(r.out, /NOT LEVEL: upstream clone netrunnerdb-api-server is not at its upstream/);
+  }));
+
+test("status.sh --final fails while the netrunnerdb.com rulings copy is due, and passes once it is fresh", () =>
+  inWorkspace((ws) => {
+    const copy = join(ws.base, "upstream", "netrunnerdb-rulings");
+    const stamp = (daysAgo) =>
+      write(
+        join(copy, "rulings-page.json"),
+        JSON.stringify({ fetched: new Date(Date.now() - daysAgo * 86400000).toISOString().replace(/\.\d+Z$/, "+00:00"), releasedSets: null, titles: {} }),
+      );
+    stamp(9);
+    let r = status(ws, ["--final"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /netrunnerdb\.com rulings copy: fetched .* \(9 days ago\), more than 7 days; is due/);
+    assert.match(r.out, /NOT LEVEL: netrunnerdb\.com rulings copy is due: refresh it \(step 4\)/);
+    stamp(1);
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /netrunnerdb\.com rulings copy: fetched .* \(1 day ago\); fresh/);
   }));
 
 // ---- upstream_report.py

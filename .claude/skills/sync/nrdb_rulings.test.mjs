@@ -1,0 +1,268 @@
+// Tests for nrdb_rulings.py, the /sync step that keeps the local copy of
+// netrunnerdb.com's rulings page current. Everything here is invented: the
+// cards, the rulings and the page are made up for the test, so no site text
+// is in the repo and no test reaches the network or the real copy.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "nrdb_rulings.py");
+
+// One printing heading and its rulings, in the page's markup.
+function printing(code, title, entries) {
+  const li = entries.map((e) => {
+    const src = e.source ? `<h4><a href="https://example.invalid">Team</a> [${e.source}]</h4>\n` : "";
+    const qa = e.pairs.map(([q, a]) => `<p>${q}</p>\n\n<blockquote>\n  <p>${a}</p>\n</blockquote>\n`).join("\n");
+    const note = e.note ? `<p>${e.note}</p>\n` : "";
+    return `<li class="legality-${e.verified ? "verified" : "unverified"}">\n<em>Updated ${e.date}</em>\n${src}${qa}${note}</li>`;
+  });
+  return `<h4><a id="${code}" href="/en/card/${code}">${title}</a> (<span class="icon icon-core"></span> Made Up, 1)</h4>\n<ul class="rulings-list">\n${li.join("\n")}\n</ul>\n`;
+}
+
+const page = (...printings) =>
+  `<!DOCTYPE html><html><body><nav><ul><li><a href="#90001">Made Up</a></li></ul></nav>\n${printings.join("\n")}</body></html>`;
+
+const Q1 = "If the Wobble Fish subroutine ends the run, does the Runner still lose a <span class=\"icon icon-click\"></span>?";
+const A1 = "Yes. The loss happens first.";
+const Q2 = "Can Wobble Fish be rezzed during a run on another server?";
+const A2 = "Only at a rez window.";
+const Q3 = "Does Paper Lantern count hosted cards?";
+const A3 = "No, only installed ones.";
+
+function basePage(over = {}) {
+  const fish = [
+    { date: "2026-05-01", verified: true, source: "Rules Team Update", pairs: [[Q1, over.a1 ?? A1]], note: "Updated (2026.05)." },
+    { date: "2024-01-02", verified: over.v2 ?? false, pairs: [[Q2, A2]] },
+  ];
+  if (over.extra) fish.push(over.extra);
+  const printings = [
+    printing("90001", "Wobble Fish", fish),
+    // A reprint of the same card: merged by title, its repeated ruling kept once.
+    printing("91001", "Wobble Fish", [fish[0]]),
+  ];
+  if (!over.dropLantern) printings.push(printing("90002", "Paper Lantern", [{ date: "2023-03-03", verified: true, pairs: [[Q3, A3]] }]));
+  return page(...printings);
+}
+
+// A made-up engine: two cards, the cards pin's ruling on one, and the test on it.
+function engine(root) {
+  const v = join(root, "vendor", "cards-data");
+  const put = (p, data) => {
+    mkdirSync(dirname(join(v, p)), { recursive: true });
+    writeFileSync(join(v, p), JSON.stringify(data));
+  };
+  put("PIN.json", { tag: "v0.0.1" });
+  put("rules/pool.json", {});
+  put("rules/corp/ice/wobble-fish.json", { id: "wobble-fish", title: "Wobble Fish", abilities: [{ rule: "6.2.5" }] });
+  put("rules/runner/resource/paper-lantern.json", { id: "paper-lantern", title: "Paper Lantern", abilities: [] });
+  put("rulings/rulings/wobble-fish.json", {
+    cardId: "wobble-fish",
+    rulings: [{ dateUpdate: "2019-01-01", rulesTeamVerified: false, source: "faq", question: Q1, answer: A1 }],
+  });
+  mkdirSync(join(root, "tests", "generated"), { recursive: true });
+  writeFileSync(
+    join(root, "tests", "generated", "rulings-coverage.json"),
+    JSON.stringify({ rulings: { "wobble-fish#1": ["wobble.test.ts › Wobble Fish: the click goes first (ruling 1)"] } }),
+  );
+  return root;
+}
+
+function setup() {
+  const dir = mkdtempSync(join(tmpdir(), "nrdb-rulings-"));
+  const copy = join(dir, "copy");
+  const eng = engine(join(dir, "engine"));
+  const catalog = join(dir, "catalog");
+  mkdirSync(join(catalog, "v2"), { recursive: true });
+  writeFileSync(join(catalog, "v2", "card_sets.json"), JSON.stringify([{ id: "made_up", date_release: "2020-01-01" }]));
+  const html = (name, text) => {
+    const f = join(dir, name);
+    writeFileSync(f, text);
+    return f;
+  };
+  const run = (...args) => {
+    const r = spawnSync("python3", ["-I", SCRIPT, "--copy", copy, "--engine", eng, "--catalog", catalog, ...args], {
+      encoding: "utf8",
+    });
+    return { code: r.status, out: r.stdout, err: r.stderr };
+  };
+  return { dir, copy, catalog, html, run, done: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+const state = (copy) => JSON.parse(readFileSync(join(copy, "rulings-page.json"), "utf8"));
+
+function writeState(copy, daysAgo, releasedSets = ["made_up"]) {
+  mkdirSync(copy, { recursive: true });
+  const fetched = new Date(Date.now() - daysAgo * 86400000).toISOString().replace(/\.\d+Z$/, "+00:00");
+  writeFileSync(join(copy, "rulings-page.json"), JSON.stringify({ source: "x", fetched, releasedSets, titles: {} }));
+}
+
+test("nrdb_rulings.py merges printings by title, keeps the source line and folds a note into its answer", () => {
+  const t = setup();
+  try {
+    const r = t.run("--from-html", t.html("p.html", basePage()));
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /3 entries on 2 titles, 2 verified/);
+    const s = state(t.copy);
+    const fish = s.titles["wobble-fish"];
+    assert.deepEqual(fish.printings, ["90001", "91001"]);
+    assert.equal(fish.rulings.length, 2);
+    assert.equal(fish.rulings[0].source, "Team [Rules Team Update]");
+    assert.equal(fish.rulings[0].pairs.length, 1, "the note after the answer is not a new question");
+    assert.match(fish.rulings[0].pairs[0].q, /lose a \[click\]\?$/);
+    assert.match(fish.rulings[0].pairs[0].a, /^Yes\. The loss happens first\. Updated/);
+    assert.equal(s.titles["paper-lantern"].cardId, "paper-lantern");
+    assert.ok(!existsSync(join(t.copy, "rulings-page.html")), "a saved page given with --from-html is not stored as fetched");
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py reports a changed answer, a new ruling, a new verified mark and a ruling gone, with the tests on them", () => {
+  const t = setup();
+  try {
+    assert.equal(t.run("--from-html", t.html("a.html", basePage())).code, 0);
+    const changed = basePage({
+      a1: "No. The run ends before the loss.",
+      v2: true,
+      dropLantern: true,
+      extra: { date: "2026-11-11", verified: true, pairs: [["Does Wobble Fish trash itself after use?", "No."]] },
+    });
+    const r = t.run("--from-html", t.html("b.html", changed));
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /Since the last copy: 1 new, 1 changed, 1 newly verified, 0 verified mark removed, 1 gone\./);
+    assert.match(r.out, /- changed answer · Wobble Fish \(wobble-fish\) · 2026-05-01 · verified/);
+    assert.match(r.out, /cards pin: wobble-fish#1 · tests on it: 1 · card's abilities model: CR 6\.2\.5/);
+    assert.match(r.out, /wobble\.test\.ts › Wobble Fish: the click goes first \(ruling 1\)/);
+    assert.match(r.out, /- new ruling · Wobble Fish \(wobble-fish\) · 2026-11-11/);
+    assert.match(r.out, /- newly verified · Wobble Fish/);
+    assert.match(r.out, /- gone from the site · Paper Lantern \(paper-lantern\)/);
+    assert.match(r.out, /becomes a findings row|is a findings row/);
+    assert.ok(existsSync(join(t.copy, "rulings-page.prev.json")), "the copy before the fetch is kept");
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py reports nothing changed when the page is the same", () => {
+  const t = setup();
+  try {
+    t.run("--from-html", t.html("a.html", basePage()));
+    const r = t.run("--from-html", t.html("a.html", basePage()), "--dry-run");
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /0 new, 0 changed, 0 newly verified, 0 verified mark removed, 0 gone/);
+    assert.match(r.out, /--dry-run: the copy is unchanged/);
+    assert.ok(!existsSync(join(t.copy, "rulings-page.prev.json")));
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py compares the first fetch with TL-rulings-2's card-page copy", () => {
+  const t = setup();
+  try {
+    mkdirSync(t.copy, { recursive: true });
+    const md = (q, a) => `${q}\n\n> ${a}`;
+    writeFileSync(
+      join(t.copy, "nrdb-rulings.json"),
+      JSON.stringify({
+        "wobble-fish": {
+          pageEntries: [
+            { id: 1, verified: true, text: `####[Team](https://example.invalid) [Rules Team Update]\n${md(Q1, A1)}\n\nUpdated (2026.05).` },
+            { id: 2, verified: false, text: md(Q2, A2) },
+          ],
+        },
+      }),
+    );
+    writeFileSync(join(t.copy, "nrdb-rest.json"), JSON.stringify({ "paper-lantern": { pageEntries: [{ id: 3, verified: true, text: md(Q3, "<strong>Yes</strong>, all of them.") }] } }));
+    const r = t.run("--from-html", t.html("a.html", basePage()), "--dry-run");
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /compared with TL-rulings-2's card pages/);
+    assert.match(r.out, /0 new, 1 changed, 0 newly verified/);
+    assert.match(r.out, /- changed answer · Paper Lantern/);
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py counts what the cards pin lacks and lists it with --against-pin", () => {
+  const t = setup();
+  try {
+    const r = t.run("--from-html", t.html("a.html", basePage()), "--dry-run", "--against-pin");
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /Against the cards pin \(v0\.0\.1\): 2 question-and-answer pairs not in it \(2 titles\), 0 answers differ, 0 answers the pin cuts, 1 marked verified only on the site\./);
+    assert.match(r.out, /verified only on the site \(1\):\n\s+Wobble Fish \(wobble-fish#1\) · 2026-05-01/);
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py --if-due skips a fresh copy without fetching, and runs once it is over 7 days old", () => {
+  const t = setup();
+  try {
+    writeState(t.copy, 2);
+    const fresh = t.run("--if-due");
+    assert.equal(fresh.code, 0, fresh.err);
+    assert.match(fresh.out, /is fresh \(fetched \d{4}-\d\d-\d\d \(2 days ago\)\): not fetching\./);
+    writeState(t.copy, 8);
+    const old = t.run("--if-due", "--from-html", t.html("a.html", basePage()), "--dry-run");
+    assert.equal(old.code, 0, old.err);
+    assert.match(old.out, /3 entries on 2 titles/);
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py --status names a card set released since the last fetch", () => {
+  const t = setup();
+  try {
+    writeState(t.copy, 1);
+    assert.match(t.run("--status").out, /fetched .* \(1 day ago\); fresh/);
+    writeFileSync(
+      join(t.catalog, "v2", "card_sets.json"),
+      JSON.stringify([
+        { id: "made_up", date_release: "2020-01-01" },
+        { id: "next_up", date_release: "2021-01-01" },
+        { id: "not_yet", date_release: "2999-01-01" },
+      ]),
+    );
+    assert.match(t.run("--status").out, /card set released since: next_up; is due: \/sync step 4 refreshes it/);
+    rmSync(t.copy, { recursive: true });
+    assert.match(t.run("--status").out, /none on this computer/);
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py keeps the copy when the page holds far fewer rulings than it", () => {
+  const t = setup();
+  try {
+    t.run("--from-html", t.html("a.html", basePage()));
+    const thin = page(printing("90002", "Paper Lantern", [{ date: "2023-03-03", verified: true, pairs: [[Q3, A3]] }]));
+    const r = t.run("--from-html", t.html("thin.html", thin));
+    assert.notEqual(r.code, 0);
+    assert.match(r.err, /the page holds 1 rulings, against 3 .* Not writing the copy/);
+    assert.equal(state(t.copy).titles["wobble-fish"].rulings.length, 2);
+  } finally {
+    t.done();
+  }
+});
+
+test("nrdb_rulings.py refuses to write the copy inside a git repository", () => {
+  const t = setup();
+  try {
+    const repo = join(t.dir, "repo");
+    mkdirSync(repo);
+    spawnSync("git", ["init", "-q", repo]);
+    const r = spawnSync("python3", ["-I", SCRIPT, "--copy", join(repo, "copy"), "--engine", join(t.dir, "engine"), "--from-html", t.html("a.html", basePage())], {
+      encoding: "utf8",
+    });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stderr, /inside a git repository/);
+  } finally {
+    t.done();
+  }
+});
