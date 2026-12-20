@@ -22,6 +22,24 @@ test("finds commits and pushes, with the folder each runs in", () => {
   assert.deepEqual(gitTargets("git log --oneline", "/w"), []);
 });
 
+test("a git command named inside quotes or a heredoc body is text, not a command", () => {
+  assert.deepEqual(gitTargets('git commit -m "Refuse git push until the gate passed"', "/w"), [
+    { kind: "commit", dir: "/w", all: false },
+  ]);
+  assert.deepEqual(gitTargets("gh pr create --body 'run git push after the gate'", "/w"), []);
+  const heredoc = "cat > body.md <<'EOF'\nthen git push -u origin x\nit's done\nEOF\ngh pr create --body-file body.md";
+  assert.deepEqual(gitTargets(heredoc, "/w"), []);
+  assert.deepEqual(gitTargets(`${heredoc} && git push origin y`, "/w"), [{ kind: "push", dir: "/w", args: ["origin", "y"] }]);
+  assert.deepEqual(gitTargets('git commit -F - <<EOF\nmsg: git push\nEOF', "/w"), [{ kind: "commit", dir: "/w", all: false }]);
+  assert.deepEqual(gitTargets(`git commit -m "$(cat <<'EOF'\nSay git push.\nEOF\n)"`, "/w"), [
+    { kind: "commit", dir: "/w", all: false },
+  ]);
+  // The script of a `bash -c` is shell.
+  assert.deepEqual(gitTargets("bash -c 'cd eng && git push origin x'", "/w"), [
+    { kind: "push", dir: "/w/eng", args: ["origin", "x"] },
+  ]);
+});
+
 test("names the nhoople repository a folder's origin points at", () => {
   const dir = mkdtempSync(join(tmpdir(), "git-targets-"));
   execFileSync("git", ["-C", dir, "init", "-q"]);
