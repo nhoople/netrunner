@@ -127,6 +127,18 @@ whose job it waits on. The heavy-nudge hook refuses a heavy job run
 directly, and refuses Stryker even through heavy.sh: mutation runs only
 in CI.
 
+Choices: <for an engine PR that opens or moves a choice; "none" otherwise>.
+Before its first push, change each setting of each choice one at a time
+(which cards are offered, how many, distinct, who chooses, may decline,
+the prompt and option labels, where the cards go and which face) and run
+the related tests; add a test for each change no test catches. A test
+reads every new prompt and option label. A log-only line's Stryker skip
+comment sits on the `log(` line itself. When a PR is split into parts,
+each test change of the original goes in the part whose code needs it.
+(FX-hidden-sweep-2: mutation rounds found untested settings one per
+round; this check found 12 of 36 on engine #1282 and 17 of 39 on #1284
+before a push.)
+
 Tests first: <for a change to engine rules behavior (engine src/): "Once the
 bug is found and before the fix, run the test-writer agent
 (.claude/agents/test-writer.md). Give it only the CR rule numbers, the card's
@@ -237,6 +249,8 @@ Mistakes that cost a round trip once. A lesson goes here the first time. The sec
 - `plan-status --check | tail -1 && git commit` commits even when the check fails. Check the exit code of the check itself.
 - "Accept recommendation" may mean the Waiting-on-you item rather than the start question. When both are open, ask which.
 - Before a hand-played check, build the game's engine and client: `npm start` serves the last build.
+- Read a slice's row before naming it the owner of a problem. TL-commit-gate's name fit the push-gate failures, but its row covers only quick checks at commit (FX-hidden-sweep-2, 2026-12-20).
+- A mutation shard running every test is no reason to cancel it: its size decides. Keep about 40 mutants a shard and cancel only when Stryker's estimate passes 150 minutes (FX-hidden-sweep-2, engine #1280, 2026-12-20).
 - Do not turn connectors off for one slice: `set_session_connector_enabled` is saved for the whole account, so it also changes the coordinator, other slices and Nathaniel's own chats, and it reaches only claude.ai connectors (GitHub, Claude Docs), not the app's own tools, the built-in browser, artifacts or plugins (TL-token-use, 2026-12-10).
 
 ## Messages to an old session
