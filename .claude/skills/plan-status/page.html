@@ -1,6 +1,6 @@
 <meta name="dash-one-writer">
 <style>
-  /* Layout: one column. The path to version 1, what waits on Nathaniel, then a card per plan with its slices as pills, then findings by area and by week, the engine's known failures by area, and open findings left in finished areas. */
+  /* Layout: one column. The path to version 1, what waits on Nathaniel, then the suggestions for other projects, then a card per plan with its slices as pills, then findings by area and by week, the engine's known failures by area, and open findings left in finished areas. */
   .ps { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
   .ps-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
   .ps-takeaway { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 70ch; }
@@ -30,6 +30,17 @@
   .ps-ask-rec { font-size: var(--cds-font-size-body); }
   .ps-ask-rec span { color: var(--color-fg-muted); }
   .ps-none { color: var(--color-fg-muted); margin: 0; }
+
+  .ps-sugs { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .ps-sug-list { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); min-width: 0; }
+  .ps-sug-list summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .ps-sug-list summary span { font-weight: 400; color: var(--color-fg-muted); }
+  .ps-sug-list ul { list-style: none; margin: var(--cds-gap-sm) 0 0; padding: 0; }
+  .ps-sug { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 2px var(--cds-gap-md); padding: var(--cds-pad-md) 0; border-top: 1px solid var(--color-border-line); }
+  .ps-sug > * { grid-column: 2; max-width: 75ch; overflow-wrap: anywhere; }
+  .ps-sug > .ps-sug-id { grid-column: 1; grid-row: 1 / span 3; font-variant-numeric: tabular-nums; color: var(--color-fg); }
+  .ps-sug-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ps-sug-meta b { color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
 
   .ps-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); list-style: none; margin: 0; padding: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .ps-legend li { display: flex; align-items: center; gap: var(--cds-gap-xs); }
@@ -91,6 +102,12 @@
     <div class="ps-asks" data-draw="waiting" data-source="waiting"></div>
   </section>
 
+  <section id="suggestions" class="ps-section">
+    <h2>Suggestions to review</h2>
+    <p class="ps-note">Fixes and ideas for projects that are not ours. Nothing is sent unless you decide to send it. To decide, tell a session "send" or "no" with the number or the rule. Each number opens the details.</p>
+    <div class="ps-sugs" data-draw="suggestions" data-source="suggestions"></div>
+  </section>
+
   <section id="plans" class="ps-section">
     <h2>Plans</h2>
     <ul class="ps-legend" aria-label="Slice status colors">
@@ -140,12 +157,12 @@
     <div data-draw="leftovers" data-source="leftovers"></div>
   </section>
 
-  <p class="ps-foot">Drawn from <code>docs/roadmap.md</code> and the plans in <code>docs/plans</code> on the meta repo's main branch by the plan-status script. Refreshed by /sync at the end of each working session.</p>
+  <p class="ps-foot">Drawn from <code>docs/roadmap.md</code>, the plans in <code>docs/plans</code> and the two suggestion lists in <code>docs</code> on the meta repo's main branch by the plan-status script. Refreshed by /sync at the end of each working session.</p>
 </div>
 
 <script>
   // Every dataset is one key of the same plan-status.json.
-  for (const key of ['plans', 'slices', 'waiting', 'findings', 'path', 'weeks', 'methods', 'known', 'leftovers']) {
+  for (const key of ['plans', 'slices', 'waiting', 'findings', 'path', 'weeks', 'methods', 'known', 'leftovers', 'suggestions']) {
     dash.loader(key, {
       description: 'Takes the "' + key + '" list out of plan-status.json.',
       fn: ({ answer }) => {
@@ -237,6 +254,33 @@
       h('span', { class: 'ps-ask-detail' }, r.detail.replace(/\s*Recommended: .+?[.!?]?(?=\s+Blocks:|\s*$)/, '').trim()),
       r.recommended ? h('span', { class: 'ps-ask-rec' }, h('span', {}, 'Recommended: '), r.recommended + '.') : null,
     )));
+  });
+
+  dash.draw('suggestions', (el) => {
+    const d = dash.data('suggestions');
+    if (d.status !== 'ok') { el.replaceChildren(d.status === 'error' ? h('p', { class: 'ps-none' }, 'The suggestions did not load.') : '—'); return; }
+    if (!d.data.length) { el.replaceChildren(h('p', { class: 'ps-none' }, 'No suggestions yet.')); return; }
+    // A redraw keeps the lists he opened or closed.
+    const was = Object.fromEntries([...el.querySelectorAll('details')].map((x) => [x.dataset.list, x.open]));
+    const rows = d.data.map((r, i) => ({ ...r, i }));
+    el.replaceChildren(...[...new Set(rows.map((r) => r.list))].map((list, n) => {
+      const mine = rows.filter((r) => r.list === list);
+      const count = (s) => mine.filter((r) => r.state === s).length;
+      const facts = [count('to review') + ' to review'];
+      if (count('send')) facts.push(count('send') + ' picked to send');
+      if (count('closed')) facts.push(count('closed') + ' closed');
+      const live = mine.filter((r) => r.state !== 'closed');
+      return h('details', { class: 'ps-sug-list', 'data-list': list, open: was[list] ?? n === 0 },
+        h('summary', {}, list + ' ', h('span', {}, '· ' + facts.join(', '))),
+        live.length ? h('ul', {}, ...live.map((r) => h('li', { class: 'ps-sug' },
+          h('a', { class: 'ps-sug-id', href: repo + r.url, target: '_blank', rel: 'noopener' }, r.id === 'none' ? 'no rule' : r.id),
+          h('span', { 'data-source': 'suggestions', 'data-field': 'text', 'data-row': r.i }, r.text),
+          r.suggestion ? h('span', { class: 'ps-ask-detail' }, 'Suggestion: ' + r.suggestion) : null,
+          h('span', { class: 'ps-sug-meta' }, [r.for, r.kind].filter(Boolean).join(' · '),
+            r.recommended ? ' · recommended: ' + r.recommended : '',
+            r.state === 'send' ? h('b', {}, ' · you chose to send this') : null))))
+          : h('p', { class: 'ps-none' }, 'Nothing left to review.'));
+    }));
   });
 
   dash.draw('plans', (el) => {

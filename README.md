@@ -25,6 +25,7 @@ Product Phase 5 (local table and `/play/`) is done. Next is **Phase 6, a Discord
 | [`docs/git-hygiene.md`](docs/git-hygiene.md) | Branches, pull requests, releases, and the end-of-session sync |
 | [`docs/plans/`](docs/plans/) | Active long-running plans; finished ones are in [`docs/plans/done/`](docs/plans/done/) |
 | [`docs/cr-suggestions.md`](docs/cr-suggestions.md) | Suggested improvements to the Comprehensive Rules, noted as the work turns them up |
+| [`docs/upstream-suggestions.md`](docs/upstream-suggestions.md) | Fixes and ideas for other projects, waiting for a decision on whether to send them |
 | [`docs/cr-removed-rules.md`](docs/cr-removed-rules.md) | Rules the Comprehensive Rules removed or reversed, and the older rulings that still rest on them |
 | [`docs/data-sources.md`](docs/data-sources.md) | Where each kind of data comes from, where our copy is, and how it is refreshed |
 | [`docs/history.md`](docs/history.md) | How the floor got here, release by release |

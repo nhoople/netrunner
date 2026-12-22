@@ -11,9 +11,9 @@ This list is only about the CR's text. An engine that breaks a clear rule is a f
 - "Turned up by" names the card, slice or PR where it mattered, so the case can be checked again.
 - Paraphrase a ruling in a few words with its card, date and whether the rules team verified it. Never paste netrunnerdb.com's ruling text here.
 - Kind is `gap` (no rule covers it), `unclear` (a rule can be read two ways), `example` (missing, wrong or dated) or `typo`.
-- Status is `noted`, `fixed` (with the CR version) or `dropped` (with why). A row stays when its status changes.
+- Status is `noted`, `send`, `sent`, `fixed` (with the CR version) or `dropped` (with why). A row stays when its status changes.
 
-This list stays here: nothing is posted to the CR's repository or any other project's (Nathaniel, 2026-12-21). When the CR pin moves to a new version, reread the rule behind each `noted` row and mark what the new version fixed.
+This list stays here: sessions post nothing to the CR's repository or any other project's (Nathaniel, 2026-12-21). He reviews it and decides what to send (2026-12-22); a row he picks becomes `send`, then `sent` with the date and a link. Suggestions for projects other than the CR are in [upstream-suggestions.md](upstream-suggestions.md). When the CR pin moves to a new version, reread the rule behind each `noted` row and mark what the new version fixed.
 
 ## Most useful to fix
 
