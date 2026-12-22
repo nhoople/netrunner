@@ -15,6 +15,7 @@
 # A README pin table behind the game's pins is a warning: a slice's done PR moves it.
 # So is a new break in the latest weekly full-game report that the engine's
 # full-game known list does not hold yet: the coordinator files it.
+# So is a Comprehensive Rules version newer than the engine's pin.
 #
 # Run it from the workspace or from a meta worktree: it finds the main checkout.
 # Test: node --test .claude/skills/sync/
@@ -218,6 +219,32 @@ if [ -d "$up" ]; then
   fi
 else
   echo "   none (no ../upstream folder)"
+fi
+
+echo "== Comprehensive Rules versions (upstream)"
+# Each CR version has a changelog in its source repository, and only the
+# changelog shows a rule that was removed. A newer version is a warning, not a
+# --final failure: its changelog is read before the pin moves (step 3), which
+# is not a sync's work.
+cr_pin="$(origin_pin netrunner-engine cr | grep -oE '[0-9]{2}\.[0-9]{2}' | head -1)"
+if ! cr_logs="$(gh api repos/rubenpieters/netrunner-comprehensive-rules/contents/data/changelogs --jq '.[].name' 2>/dev/null)"; then
+  echo "   gh failed (not logged in, or offline)"
+  warnings+=("could not list the Comprehensive Rules' changelogs with gh, so a new CR version may be missed")
+else
+  # XX.XX.yaml holds the next version's draft entries, so it is not a version.
+  cr_versions="$(grep -oE '^[0-9]{2}\.[0-9]{2}\.yaml$' <<<"$cr_logs" | sed 's/\.yaml$//' | sort)"
+  if [ -z "$cr_pin" ] || [ -z "$cr_versions" ]; then
+    echo "   could not compare (engine's pin: ${cr_pin:-not found}; versions upstream: ${cr_versions:-none found})"
+    warnings+=("could not compare the engine's CR pin with the versions upstream, so a new CR version may be missed: check that data/changelogs/ is still where the CR keeps its changelogs")
+  else
+    cr_new="$(awk -v pin="$cr_pin" '$0 > pin ""' <<<"$cr_versions" | paste -sd' ')"
+    if [ -n "$cr_new" ]; then
+      echo "   newer than the engine's pin $cr_pin: $cr_new"
+      warnings+=("the Comprehensive Rules have a version newer than the engine's pin $cr_pin: $cr_new. Tell Nathaniel; before the pin moves, read its changelog against our decisions and rulings (step 3)")
+    else
+      echo "   the engine's pin $cr_pin is the newest"
+    fi
+  fi
 fi
 
 echo "== play-check smoke (/sync runs it when the game's pins change)"

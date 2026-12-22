@@ -107,7 +107,13 @@ function workspace() {
   );
   chmodSync(join(bin, "gh"), 0o755);
   mkdirSync(join(base, "gh"));
+  crChangelogs({ gh: join(base, "gh") }, ["25.08", "26.03", "XX.XX"]);
   return { base, root, remotes, bin, gh: join(base, "gh") };
+}
+
+/** What the fake gh lists as the CR's data/changelogs/ (its only `gh api` call, which names no -R repo). */
+function crChangelogs(ws, versions) {
+  write(join(ws.gh, "api-"), versions.map((v) => `${v}.yaml\n`).join(""));
 }
 
 function status(ws, args = [], script = join(ws.root, ".claude/skills/sync/status.sh")) {
@@ -333,6 +339,30 @@ test("status.sh --final fails on an open claude/* PR with no worktree, not on a 
     assert.match(r.out, /open PR #13 claude\/lost: A slice nobody merged/);
     assert.match(r.out, /NOT LEVEL: netrunner-game: open PR #13 \(claude\/lost\) has no worktree here/);
     assert.doesNotMatch(r.out, /NOT LEVEL: .*#12/);
+  }));
+
+test("status.sh warns, without failing --final, when the Comprehensive Rules have a version newer than the engine's pin", () =>
+  inWorkspace((ws) => {
+    // The pinned version, an older one and the XX.XX draft: nothing new.
+    let r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /the engine's pin 26\.03 is the newest/);
+    assert.doesNotMatch(r.out, /warning: .*Comprehensive Rules/);
+    crChangelogs(ws, ["25.08", "26.03", "26.09", "27.01", "XX.XX"]);
+    r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: the Comprehensive Rules have a version newer than the engine's pin 26\.03: 26\.09 27\.01\. .*read its changelog/);
+  }));
+
+test("status.sh warns when it cannot tell whether the Comprehensive Rules have a new version", () =>
+  inWorkspace((ws) => {
+    crChangelogs(ws, []);
+    let r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: could not compare the engine's CR pin with the versions upstream/);
+    write(join(ws.gh, "fail"), "");
+    r = status(ws);
+    assert.match(r.out, /warning: could not list the Comprehensive Rules' changelogs with gh/);
   }));
 
 test("status.sh --final fails when gh cannot list open PRs", () =>
