@@ -52,7 +52,7 @@ Work follows the loop in `docs/how-we-work.md`: decide, plan, build, prove, sust
 Before changing engine behavior, what a seat can see, or how the table presents a zone, read the relevant nodes in `netrunner-comprehensive-rules-data` (pin `v26.03`). Card text wins on a direct contradiction (CR 1.2.1).
 
 - Cite the rule number the change follows.
-- If the CR itself is the problem (a case no rule covers, unclear wording, a missing or wrong example, a typo), record it in `docs/cr-suggestions.md`, or in the PR's "Found, not fixed" section when the work is in another repo. Never post it to the CR's own repository without Nathaniel's yes.
+- If the CR itself is the problem (a case no rule covers, unclear wording, a missing or wrong example, a typo), record it in `docs/cr-suggestions.md`, or in the PR's "Found, not fixed" section when the work is in another repo. Never post to the CR's repository or any other project's.
 - Do not hide information that rule says that seat may see, and do not reveal information it says they may not.
 - If the pinned engine disagrees with the CR, say so. Do not paper over it in the table, and do not bump the pin unless a release is intended.
 - Before committing an engine rules change, run the `cr-checker` agent on the diff and address what it reports.

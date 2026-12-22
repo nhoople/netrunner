@@ -7,19 +7,19 @@ This list is only about the CR's text. An engine that breaks a clear rule is a f
 ## Adding a row
 
 - Search this page for the rule number first. If it is here, add the new card or case to that row.
-- Read the rule and its examples at the pin (`node .claude/skills/lookup/lookup.mjs cr <number> --examples`) before saying something is missing.
+- Read the rule and its examples at the pin (`node .claude/skills/lookup/lookup.mjs cr <number> --examples`) before saying something is missing. For a `gap`, also search the CR's changelogs (`data/changelogs/` in its repository): the rule may have been removed on purpose.
 - "Turned up by" names the card, slice or PR where it mattered, so the case can be checked again.
 - Paraphrase a ruling in a few words with its card, date and whether the rules team verified it. Never paste netrunnerdb.com's ruling text here.
 - Kind is `gap` (no rule covers it), `unclear` (a rule can be read two ways), `example` (missing, wrong or dated) or `typo`.
-- Status is `noted`, `drafted`, `reported` (with the issue link), `fixed` (with the CR version) or `dropped` (with why). A row stays when its status changes.
+- Status is `noted`, `fixed` (with the CR version) or `dropped` (with why). A row stays when its status changes.
 
-Nothing here is sent anywhere by itself. An issue on the CR's repository is public, so Nathaniel reads the draft and says yes to each one before it is posted. When the CR pin moves to a new version, reread the rule behind each `noted`, `drafted` or `reported` row and mark what the new version fixed.
+This list stays here: nothing is posted to the CR's repository or any other project's (Nathaniel, 2026-12-21). When the CR pin moves to a new version, reread the rule behind each `noted` row and mark what the new version fixed.
 
-## Worth reporting first
+## Most useful to fix
 
 | CR | Kind | What is wrong or missing | Suggestion | Turned up by | Status |
 |---|---|---|---|---|---|
-| 8.6.7, 9.5.2f | gap | No rule says a card cannot be played, or an ability used, when it could not change the game state. Verified rulings on Divert Power (2022-07-08) and Mitosis (2022-10-22) depend on it | State it as a general rule, with Divert Power as the example: it needs a card it could derez or rez, but the Corp may then choose to do neither | The second reader's four `cr-open` cases; our decision of 2026-11-29 | noted |
+| 8.6.7, 9.5.2f | gap | No rule says a card cannot be played, or an ability used, when it could not change the game state | None: the CR is as its authors want it | The second reader's four `cr-open` cases; our decision of 2026-11-29 | dropped: CR 25.04 removed this requirement on purpose (its changelog's first entry). The rulings on Divert Power (2022-07-08) and Mitosis (2022-10-22) are older than that |
 | 9.9.7b | example | In the example the Runner prevents Net-Ready Eyes' damage and concludes that the Corp cannot use The Cleaners. The Runner suffers that damage from their own card, so The Cleaners never applied (10.4.1 and its Argus Security example) | Use damage the Corp does, such as Angelique Garza Correa in the example under 9.9.7f | Reading the CR's examples, 2026-12-21 | noted |
 | 1.13.2c | typo | "at step step 8.5.16a": the word is typed before a reference that already prints it | Drop the typed "step" | Reading the CR, 2026-12-21 | noted |
 
