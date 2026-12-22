@@ -7,7 +7,7 @@ This list is only about the CR's text. An engine that breaks a clear rule is a f
 ## Adding a row
 
 - Search this page for the rule number first. If it is here, add the new card or case to that row.
-- Read the rule and its examples at the pin (`node .claude/skills/lookup/lookup.mjs cr <number> --examples`) before saying something is missing. For a `gap`, also search the CR's changelogs (`data/changelogs/` in its repository): the rule may have been removed on purpose.
+- Read the rule and its examples at the pin (`node .claude/skills/lookup/lookup.mjs cr <number> --examples`) before saying something is missing. For a `gap`, also look in the [list of removed and reversed rules](cr-removed-rules.md): the rule may have been removed on purpose.
 - "Turned up by" names the card, slice or PR where it mattered, so the case can be checked again.
 - Paraphrase a ruling in a few words with its card, date and whether the rules team verified it. Never paste netrunnerdb.com's ruling text here.
 - Kind is `gap` (no rule covers it), `unclear` (a rule can be read two ways), `example` (missing, wrong or dated) or `typo`.
