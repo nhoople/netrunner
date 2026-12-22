@@ -9,6 +9,10 @@ Stage 3 (Build) and stage 4 (Prove) of the loop in [`docs/how-we-work.md`](../..
 
 A slice session starts with only `CLAUDE.md` and your brief. No persona, memory, or earlier conversation carries over. Anything it must know that `CLAUDE.md` does not say, the brief says or links.
 
+## After your conversation is summarized
+
+A coordinator's conversation is summarized every 50 steps or so, and the summary can lag the last few steps: it once called a slice still running seconds after the plan recorded it done, and the slice was never archived. Before the next step, re-read your memory notes on coordinating (the standing rules and the current state), check the plan and GitHub for anything the summary calls unfinished, and finish any list below that you were partway through. Write each of Nathaniel's decisions to the notes or the plan in the turn he makes it, not later.
+
 ## Before starting a slice
 
 1. Read only the parts of the plan you need, not the whole file: every later call re-reads what you read. `node .claude/skills/plan-status/plan-status.mjs --read <plan> --section "Where it stands" --slice <id>` prints the plan's paragraph and the slice's row with its table header; `--findings <area or slice id>` prints that area's findings rows; with no option it lists the sections and their sizes. The slice must be listed under "Slices", and every slice the plan's order puts before it must be merged.
@@ -225,6 +229,7 @@ Its report is a claim, not proof. Check each thing it claims before accepting it
 - The plan records it, in one meta PR that also moves the README pin table to the tags the slice reported, when it released: the slice's row says `done`, names its PRs and carries its usage line and the weekly-limit percentages; each filed finding is a row in the plan's Findings table marked `open`, and each it fixed is marked `fixed`; "Where it stands" is rewritten; any question for Nathaniel is a bullet under "Waiting on you" with a recommended answer. `node .claude/skills/plan-status/plan-status.mjs --check` passes.
 - Each "CR suggestion" in the slice's PRs is a row in `docs/cr-suggestions.md`, in that same PR, or is added to the row that already covers the rule.
 - Every open finding has an owner (`docs/how-we-work.md`, Findings), in that same PR. Recording a slice `done` leaves the open rows of its area, or of its last part, with no owner, and a new row may name none: move each to an existing slice that will fix it, with a "(moved from …)" note, or add a new slice and ask for it under "Waiting on you" with a recommended answer. When about 5 open Tooling rows have no slice, propose a tooling slice for the next area boundary. The `--check` above fails on a row with no owner.
+- The slice's session is archived (`archive_session`) in the same turn as that plan PR merges, once its work is merged and nothing of it is still running.
 
 Then give Nathaniel the proof to accept or reject, and put any fix-now finding to him. A gap in the list above goes back to the same session.
 
