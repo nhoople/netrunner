@@ -182,6 +182,7 @@ Once a month, a session collects these numbers and adds a dated row to [`health.
 | Engine test files and CI run time | The engine's tests and its latest CI run | Tests grow, CI time stays level |
 | Copies of a procedure the CR audit has standardized | The audit's guards | Zero |
 | Rules in `CLAUDE.md` that a check now enforces | `CLAUDE.md` against the tests and hooks | Zero, because they get deleted |
+| High- and medium-confidence findings from a prompt audit of the Claude Code instructions | `/doctor prompt-audit` (see [`health.md`](health.md)) | Zero, because they get fixed |
 
 ## What we do not do
 

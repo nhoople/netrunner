@@ -31,7 +31,7 @@ Adds a Method column after Source to each findings table that has none, and fill
 node .claude/skills/plan-status/plan-status.mjs --read cr-audit-standardization-program --section "Where it stands" --slice TL-token-use --findings 15
 ```
 
-Prints only those parts, in the order asked, each option repeatable: a `## ` section by its heading, a slice's row with its table's header and `### ` group, and the findings rows (the plan's `## Findings` and its `findings.md`) whose Area cell names that area, cut or slice id (area `5` includes 5a–5d; a row moved on counts under its new area). With no option it lists the sections and their sizes. A coordinator reads a plan this way rather than whole: the CR audit plan is about 54,000 tokens and its findings file about 68,000, and every later call re-reads what was read.
+Prints only those parts, in the order asked, each option repeatable: a `## ` section by its heading, a slice's row with its table's header and `### ` group, and the findings rows (the plan's `## Findings` and its `findings.md`) whose Area cell names that area, cut or slice id (area `5` includes 5a–5d; a row moved on counts under its new area). With no option it lists the sections and their sizes. A coordinator reads a plan this way rather than whole, because every later call re-reads what was read.
 
 ## Where things stand, in chat
 

@@ -16,3 +16,4 @@ The monthly health check from [`how-we-work.md`](how-we-work.md#monthly-health-c
 - **Largest files:** `wc -l` over `netrunner-engine/src/**/*.ts`, top five.
 - **Engine test files:** `*.test.ts` under `netrunner-engine/tests`.
 - **Engine CI time:** the latest `ci.yml` run on `master` (`gh run list -R nhoople/netrunner-engine -w ci.yml -b master -L 1`).
+- **Prompt-audit findings:** run `/doctor prompt-audit` in a session on the model in the Opus row of the "Model and effort" table, not the Sonnet this check runs on, because the audit judges the instructions against the model it runs on. Count its high- and medium-confidence findings, write the count in Notes, and ship the fixes it proposes in their own PR. Run it again whenever that model changes.
