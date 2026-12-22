@@ -57,13 +57,14 @@ watch_pr() {
   base="$(gh pr view "$n" -R "$r" --json baseRefName -q .baseRefName 2>/dev/null)" || base=""
   required="$(gh api "repos/$r/rules/branches/${base:-master}" \
     -q '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context' 2>/dev/null)"
-  echo "watch.sh: PR $r#$n; required checks: $(echo $required | tr ' ' ',' | sed 's/^$/none/')"
+  echo "watch.sh: PR $r#$n; required checks: $(paste -sd, - <<<"$required" | sed 's/^$/none/')"
   while :; do
     timed_out && finish 2 "WATCH: TIMEOUT $r#$n after $(( $(elapsed) / 60 )) min; checks: $(gh pr checks "$n" -R "$r" 2>&1 | tr '\t' ' ' | head -20 | tr '\n' ';')"
     state="$(gh pr view "$n" -R "$r" --json state -q .state 2>/dev/null)" || state=""
     # gh exits non-zero while checks run or after one fails; the JSON is still there.
     json="$(gh pr checks "$n" -R "$r" --json name,bucket,link 2>/dev/null)"
     local summary
+    # shellcheck disable=SC2016  # JavaScript: node expands the ${...}, not the shell
     summary="$(REQUIRED="$required" node -e '
       let checks = [];
       try { checks = JSON.parse(process.argv[1] || "[]"); } catch {}

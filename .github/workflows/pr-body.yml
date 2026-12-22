@@ -62,7 +62,7 @@ jobs:
           if ! grep -q . "$RUNNER_TEMP/changed-files.txt"; then
             echo "The PR's file list is empty."
             exit 1
-          elif ! grep -v '^\.claude/' "$RUNNER_TEMP/changed-files.txt" | grep -qv '\.md$' &&
+          elif ! grep -qv '\.md$' "$RUNNER_TEMP/changed-files.txt" &&
             ! grep -q '^\.claude/' "$RUNNER_TEMP/changed-files.txt"; then
             headings=("Proof")
             echo "Only docs changed (Markdown outside .claude/): only Proof is required."

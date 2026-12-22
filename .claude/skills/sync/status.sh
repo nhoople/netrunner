@@ -100,7 +100,7 @@ report() {
   local dirty
   dirty="$(git -C "$dir" status --porcelain | head -10)"
   if [ -n "$dirty" ]; then
-    printf '   uncommitted:\n%s\n' "$(sed 's/^/     /' <<<"$dirty")"
+    printf '   uncommitted:\n%s\n' "     ${dirty//$'\n'/$'\n'     }"
     unlevel+=("$repo: uncommitted changes in the main checkout")
   fi
   local inwt b
@@ -281,6 +281,7 @@ echo "== pin table (README.md on origin/main) against the game's pins on origin"
 # skill-paths.mjs --pins is the one reader of the table (the Skill check uses it).
 # The table on origin/main (fetched above), so an unpulled main checkout does not
 # show a lag the done PR already closed.
+# shellcheck disable=SC2016  # JavaScript: node expands the ${...}, not the shell
 table="$(git -C "$root" show origin/main:README.md 2>/dev/null | node --input-type=module -e '
   const { readmePins } = await import(process.argv[1]);
   const text = await new Promise((done) => { let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => done(s)); });

@@ -11,6 +11,8 @@ set -euo pipefail
 
 base="${1:?usage: check-public.sh <base-ref>}"
 
+# These are regular expressions: the backslashes and the ~ are meant literally.
+# shellcheck disable=SC1003,SC2088
 patterns=(
   '/home/[a-z_][a-z0-9_-]*/'          # Linux home folder
   '/Users/[A-Za-z][A-Za-z0-9._-]*/'   # macOS home folder
