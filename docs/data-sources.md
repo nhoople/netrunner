@@ -50,4 +50,4 @@ Other reference clones, not from Null Signal Games: jinteki.net (rules edge case
 1. Find the row above and check the **Authority** column, not only GitHub.
 2. For rulings, run `node .claude/skills/lookup/lookup.mjs card <title> --rulings`: with the local copy it prints the site's rulings first and marks where the cards pin differs.
 3. For card facts, run `nsg_catalog.py check` in the cards repo to see whether the catalog moved past our pin.
-4. If the authority itself has no answer, it is a gap in the source: a CR gap goes in [cr-suggestions.md](cr-suggestions.md); anything else goes in the current plan's findings.
+4. If the authority itself has no answer, it is a gap in the source: a CR gap goes in [cr-suggestions.md](cr-suggestions.md); a mistake in another project's data goes in [upstream-suggestions.md](upstream-suggestions.md); anything else goes in the current plan's findings.
