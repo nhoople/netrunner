@@ -92,7 +92,7 @@ worktree; then the background watcher is your only wake-up. Tag a release
 only after `gh api repos/<owner>/<repo>/pulls/<n>` shows the release PR
 merged, on its merge commit, and only when that commit's package.json
 already names the new version (the release PR bumps it): a tag is
-protected and cannot be moved (FX-host-leaks, v1.148.50). If the slice changes what a seat can see, run
+protected and cannot be moved. If the slice changes what a seat can see, run
 seat-view-checker on the engine branch before tagging, and again on the
 game pin.
 
@@ -224,7 +224,7 @@ Its report is a claim, not proof. Check each thing it claims before accepting it
 - An area's last slice cleared its known failures, deleted its `OPEN_AREAS` row in the engine's `tests/known-failures/areas.ts`, and gave every row of the area a verdict.
 - The plan records it, in one meta PR that also moves the README pin table to the tags the slice reported, when it released: the slice's row says `done`, names its PRs and carries its usage line and the weekly-limit percentages; each filed finding is a row in the plan's Findings table marked `open`, and each it fixed is marked `fixed`; "Where it stands" is rewritten; any question for Nathaniel is a bullet under "Waiting on you" with a recommended answer. `node .claude/skills/plan-status/plan-status.mjs --check` passes.
 - Each "CR suggestion" in the slice's PRs is a row in `docs/cr-suggestions.md`, in that same PR, or is added to the row that already covers the rule.
-- Every open finding has an owner (`docs/how-we-work.md`, Findings), in that same PR. Recording a slice `done` leaves the open rows of its area, or of its last part, with no owner, and a new row may name none: move each to an existing slice that will fix it, with a "(moved from …)" note, or add a new slice and ask for it under "Waiting on you" with a recommended answer. When about 5 open Tooling rows have no slice, propose a tooling slice for the next area boundary, as TL-leftovers was before area 14. The `--check` above fails on a row with no owner.
+- Every open finding has an owner (`docs/how-we-work.md`, Findings), in that same PR. Recording a slice `done` leaves the open rows of its area, or of its last part, with no owner, and a new row may name none: move each to an existing slice that will fix it, with a "(moved from …)" note, or add a new slice and ask for it under "Waiting on you" with a recommended answer. When about 5 open Tooling rows have no slice, propose a tooling slice for the next area boundary. The `--check` above fails on a row with no owner.
 
 Then give Nathaniel the proof to accept or reject, and put any fix-now finding to him. A gap in the list above goes back to the same session.
 
@@ -244,7 +244,7 @@ Mistakes that cost a round trip once. A lesson goes here the first time. The sec
 
 - Archiving a session with live background work is refused. Retry later.
 - A slice files new rows under its own area even when that area closes with it. Give each the owner it should have.
-- During a GitHub Actions outage, PR events can be lost. Once Actions recovers, re-trigger a PR with no checks (an empty commit, or close and reopen).
+- During a GitHub Actions outage, PR events can be lost. Once Actions recovers, re-trigger a PR with no checks: push an empty commit, or close and reopen it, asking Nathaniel before you close and reopen.
 - `pull_request_target` runs on public repos need a repo Actions policy naming `pr-body.yml` and the allowed actors. A new `pr-body` in the cards or CR data repo needs one too.
 - A Dependabot PR never gets a `pr-body` run on its own. To merge one Nathaniel approved, edit its body so a person's edit starts the run.
 - `plan-status --check | tail -1 && git commit` commits even when the check fails. Check the exit code of the check itself.
