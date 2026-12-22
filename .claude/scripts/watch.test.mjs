@@ -74,6 +74,59 @@ test("ends with WATCH: FAIL naming the failed check and its link", () => {
   }
 });
 
+// GitHub sometimes leaves a finished job at status in_progress with its
+// conclusion and end time set, so gh calls the check pending for good
+// (engine #1292's mutation-plan, 2026-12-22: nearly two hours lost).
+const stuck = (completedAt = "2026-12-22T13:45:07Z") => JSON.stringify([
+  { name: "test", bucket: "pass", completedAt: "2026-12-22T13:48:12Z", link: "https://github.com/o/r/actions/runs/5/job/61" },
+  { name: "mutation-plan", bucket: "pending", completedAt, link: "https://github.com/o/r/actions/runs/5/job/62" },
+]);
+
+for (const [conclusion, code, last] of [
+  ["success", 0, /^WATCH: PASS nhoople\/netrunner-engine#7: 2 checks passed \(test, mutation-plan\)/],
+  ["failure", 1, /^WATCH: FAIL nhoople\/netrunner-engine#7: failed: mutation-plan https:\/\/github\.com\/o\/r\/actions\/runs\/5\/job\/62/],
+]) {
+  test(`a finished job GitHub still shows as running counts by its conclusion: ${conclusion}`, () => {
+    const gh = fakeGh([
+      { match: "pr view 7 .*baseRefName", out: "master\n" },
+      { match: "rules/branches/master", out: "test\n" },
+      { match: "pr view 7 .*state", out: "OPEN\n" },
+      { match: "pr checks 7", out: stuck(), code: 8 },
+      { match: "actions/jobs/62", out: `${conclusion}\n` },
+    ]);
+    try {
+      const r = watch(["pr", "engine", "7"], { ...gh.env, WATCH_MAX_MINUTES: "0.5" });
+      assert.equal(r.code, code, r.out);
+      assert.match(r.last, last);
+    } finally {
+      rmSync(gh.dir, { recursive: true, force: true });
+    }
+  });
+}
+
+test("a job that is really running, or whose result cannot be read, is still waited for", () => {
+  for (const [completedAt, job] of [
+    ["0001-01-01T00:00:00Z", { out: "success\n" }], // no end time: its job is not even asked
+    ["2026-12-22T13:45:07Z", { out: "\n" }], // no conclusion yet
+    ["2026-12-22T13:45:07Z", { out: "", code: 1 }], // the lookup failed
+  ]) {
+    const gh = fakeGh([
+      { match: "pr view 7 .*baseRefName", out: "master\n" },
+      { match: "rules/branches/master", out: "test\n" },
+      { match: "pr view 7 .*state", out: "OPEN\n" },
+      { match: "pr checks 7", out: stuck(completedAt), code: 8 },
+      { match: "actions/jobs/62", ...job },
+    ]);
+    try {
+      const r = watch(["pr", "engine", "7"], { ...gh.env, WATCH_MAX_MINUTES: "0.03" });
+      assert.equal(r.code, 2, r.out);
+      assert.match(r.last, /^WATCH: TIMEOUT/);
+    } finally {
+      rmSync(gh.dir, { recursive: true, force: true });
+    }
+  }
+});
+
 test("a run that gh run watch leaves early is watched until it completes", () => {
   const gh = fakeGh([
     { match: "run watch 99", out: "", code: 1 },

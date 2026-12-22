@@ -17,12 +17,13 @@
 # starts after the others finished (pr-body after a body edit). A session
 # whose watcher had exited, or was a `sleep` loop, was never woken: B2 and
 # B3 stalled. This one waits for the checks to appear, for every check the
-# repo's ruleset requires, and for a quiet spell after the last one ends.
+# repo's ruleset requires, and for a quiet spell after the last one ends. It
+# also takes a finished job's own result when GitHub still shows it running.
 #
 # Test: node --test .claude/scripts/
 set -u
 OWNER=nhoople
-max=$(( ${WATCH_MAX_MINUTES:-180} * 60 ))
+max=$(awk -v m="${WATCH_MAX_MINUTES:-180}" 'BEGIN { printf "%d", m * 60 }')
 poll="${WATCH_POLL_SECONDS:-20}"
 settle="${WATCH_SETTLE_SECONDS:-45}"
 start=$(date +%s)
@@ -62,12 +63,25 @@ watch_pr() {
     timed_out && finish 2 "WATCH: TIMEOUT $r#$n after $(( $(elapsed) / 60 )) min; checks: $(gh pr checks "$n" -R "$r" 2>&1 | tr '\t' ' ' | head -20 | tr '\n' ';')"
     state="$(gh pr view "$n" -R "$r" --json state -q .state 2>/dev/null)" || state=""
     # gh exits non-zero while checks run or after one fails; the JSON is still there.
-    json="$(gh pr checks "$n" -R "$r" --json name,bucket,link 2>/dev/null)"
+    json="$(gh pr checks "$n" -R "$r" --json name,bucket,completedAt,link 2>/dev/null)"
     local summary
     # shellcheck disable=SC2016  # JavaScript: node expands the ${...}, not the shell
-    summary="$(REQUIRED="$required" node -e '
+    summary="$(REQUIRED="$required" REPO="$r" node -e '
       let checks = [];
       try { checks = JSON.parse(process.argv[1] || "[]"); } catch {}
+      // A check can read as pending for good after its job ended: GitHub leaves
+      // the job in_progress with its conclusion and end time set. Then take the
+      // result from the job. A running job has no end time, or no conclusion.
+      for (const c of checks) {
+        const job = /\/actions\/runs\/\d+\/job\/(\d+)/.exec(c.link || "");
+        if (c.bucket !== "pending" || !(Date.parse(c.completedAt) > 0) || !job) continue;
+        let conclusion = "";
+        try {
+          conclusion = require("node:child_process").execFileSync("gh", ["api", `repos/${process.env.REPO}/actions/jobs/${job[1]}`, "-q", ".conclusion // \"\""],
+            { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+        } catch {}
+        if (conclusion) c.bucket = ["success", "neutral", "skipped"].includes(conclusion) ? "pass" : "fail";
+      }
       const required = (process.env.REQUIRED || "").split("\n").filter(Boolean);
       const missing = required.filter((n) => !checks.some((c) => c.name === n));
       const pending = checks.filter((c) => c.bucket === "pending");
