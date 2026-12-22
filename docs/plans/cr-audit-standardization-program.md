@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-Nothing.
+- **May the Corp search R&D with Eminent Domain and say it found nothing, when R&D holds a card it could install?** The card reads "search R&D for 1 card. Install and rez that card", and the Corp may still decline to search at all. (A) No: "1 card" names no criteria, so the Corp must find one (CR 8.7.2d); that the card must be installable (CR 8.7.2b) is a rule about every such search, not a criterion the card gives. "Find nothing" is offered only when nothing in R&D can be installed. (B) Yes, as the engine does now: the install limit works like a criterion, the Runner cannot check the claim, and a search with criteria may fail to find (CR 8.7.2e). No official ruling settles it. Recommended: A, the plainer reading of the rule. FX-search-leaks prefers B, and makes the change if the answer comes while it runs. Blocks nothing.
 
 ## Why
 
