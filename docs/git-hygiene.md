@@ -56,7 +56,7 @@ Do this when the day's work stops, for each of the four repos. Pins stay on the 
 5. Leave the checkout on `master` unless a new task has already started on a branch.
 6. After a wave of merges, prune stale **local** `claude/*` branches whose remotes are gone (`git fetch --prune origin`, then delete local branches whose tips are in `master`).
 
-Then do the same for the meta repo (the `Netrunner` folder itself), with these differences: its branch is `main`; its ruleset `main-protection` requires a PR and the five checks in [Ruleset notes](#ruleset-notes), so squash-merge once they pass. Its branch is deleted on merge, as in the other four repos. Leave it on `main`.
+Then do the same for the meta repo (the `Netrunner` folder itself), with these differences: its branch is `main`; its ruleset `main-protection` requires a PR and the required checks in [Ruleset notes](#ruleset-notes), so squash-merge once they pass. Its branch is deleted on merge, as in the other four repos. Leave it on `main`.
 
 If the game's pins moved in this pass, run the `play-check` smoke (`node .claude/skills/play-check/play-check.mjs --smoke`): 30 steps of a match on the new pins, no screenshots. A failure goes to Nathaniel as a finding.
 
