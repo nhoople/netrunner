@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B. FX-hidden-sweep-1a to 1
 
 ## Waiting on you
 
-Nothing.
+- **SYNC BRE: should "access 1 fewer card" count the cards in the root of HQ and R&D?** You decided on 2026-12-06 that on HQ and R&D only the random access limit drops by 1, so the Runner still accesses every card in the root. A verified ruling (2024-05-03) that our pinned data had cut off says otherwise: the Runner chooses accesses one at a time from the server and its root, and cannot make the last one, so the card they miss can be the upgrade. The two readings differ only when HQ or R&D has a card in its root. With one upgrade there and one card to access from HQ, the engine today always gives the upgrade; under the ruling the Runner picks one of the two. No CR rule covers accessing fewer cards (7.3.5b covers only additional ones), the card's text does not mention the limit, and jinteki does what the ruling says. Recommended: follow the ruling, one fewer access in total on every server. It blocks nothing; TL-rulings-3 makes the change, with its engine release.
 
 ## Why
 
