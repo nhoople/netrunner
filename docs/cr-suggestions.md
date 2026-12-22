@@ -1,0 +1,57 @@
+# Suggestions for the Comprehensive Rules
+
+Places where the Comprehensive Rules (CR) could be clearer, noticed while building the engine: a case no rule covers, wording that misleads, a missing or wrong example, a typo, an example that would be easier to follow with a newer card. The CR's source is the public repository [`rubenpieters/netrunner-comprehensive-rules`](https://github.com/rubenpieters/netrunner-comprehensive-rules).
+
+This list is only about the CR's text. An engine that breaks a clear rule is a finding, and goes in the [CR audit findings table](plans/cr-audit-standardization-program/findings.md). One discovery can be both: how we settled an unclear rule is a decision in our plan, and the unclear rule itself is a row here.
+
+## Adding a row
+
+- Search this page for the rule number first. If it is here, add the new card or case to that row.
+- Read the rule and its examples at the pin (`node .claude/skills/lookup/lookup.mjs cr <number> --examples`) before saying something is missing.
+- "Turned up by" names the card, slice or PR where it mattered, so the case can be checked again.
+- Paraphrase a ruling in a few words with its card, date and whether the rules team verified it. Never paste netrunnerdb.com's ruling text here.
+- Kind is `gap` (no rule covers it), `unclear` (a rule can be read two ways), `example` (missing, wrong or dated) or `typo`.
+- Status is `noted`, `drafted`, `reported` (with the issue link), `fixed` (with the CR version) or `dropped` (with why). A row stays when its status changes.
+
+Nothing here is sent anywhere by itself. An issue on the CR's repository is public, so Nathaniel reads the draft and says yes to each one before it is posted. When the CR pin moves to a new version, reread the rule behind each `noted`, `drafted` or `reported` row and mark what the new version fixed.
+
+## Worth reporting first
+
+| CR | Kind | What is wrong or missing | Suggestion | Turned up by | Status |
+|---|---|---|---|---|---|
+| 8.6.7, 9.5.2f | gap | No rule says a card cannot be played, or an ability used, when it could not change the game state. Verified rulings on Divert Power (2022-07-08) and Mitosis (2022-10-22) depend on it | State it as a general rule, with Divert Power as the example: it needs a card it could derez or rez, but the Corp may then choose to do neither | The second reader's four `cr-open` cases; our decision of 2026-11-29 | noted |
+| 9.9.7b | example | In the example the Runner prevents Net-Ready Eyes' damage and concludes that the Corp cannot use The Cleaners. The Runner suffers that damage from their own card, so The Cleaners never applied (10.4.1 and its Argus Security example) | Use damage the Corp does, such as Angelique Garza Correa in the example under 9.9.7f | Reading the CR's examples, 2026-12-21 | noted |
+| 1.13.2c | typo | "at step step 8.5.16a": the word is typed before a reference that already prints it | Drop the typed "step" | Reading the CR, 2026-12-21 | noted |
+
+## Gaps and unclear rules
+
+| CR | Kind | What is wrong or missing | Suggestion | Turned up by | Status |
+|---|---|---|---|---|---|
+| 1.5.2a | unclear | Does not say whether the choice of Jinteki Biotech copy is secret. The next rule, for Méliès U, says "secretly" | Say whether the Runner learns which copy was chosen | Jinteki Biotech | noted |
+| 1.6.2 | unclear | Does not say how two start-of-game abilities that set the same thing combine, so GRNDL against Valencia Estevez could start with 1 or 2 bad publicity | Add this pair as an example with the total | GRNDL: Power Unleashed, Valencia Estevez | noted |
+| 6.2.7d | gap | Covers encountered ice that moves to another position, not one swapped to a place outside any server, which leaves the Runner with no position to continue from | Say what happens to the run, with Tāo Salonga and Awakening Center as the example | Tāo Salonga, whose verified ruling (2021-10-11) allows the swap with a rezzed bioroid | noted |
+| 6.7.4c | gap | Says when the Runner chooses to replace a breach for "If successful" effects only, not for "Whenever you make a successful run… instead of breaching" | Extend it to both wordings | Record Reconstructor | noted |
+| 6.9.2b, 6.9.4e | unclear | Not clear whether an approach window opens at a position whose ice was trashed during the window in 6.9.4e | Say so, with an example | Run timing | noted |
+| 9.1.8e | unclear | Keeps an ability active on an inactive card only for its own advancement requirement. Medical Breakthrough also lowers other copies, and says it works in the Runner's score area but not whether it works in other inactive places | Say whether an ability that lowers every copy counts | Medical Breakthrough | noted |
+| 9.10.1 | unclear | Does not say whether a lingering "+1 strength for each…" is fixed when it is created or keeps counting. An unverified ruling on Dean Lister (2017-05-02) says it keeps counting | State it, with Dean Lister as the example | Dean Lister | noted |
+| 9.12.1e | gap | Breaks a loop of dependent effects only when one source is hosted on another | Say how to order a loop with no hosted objects | Continuous effects | noted |
+| 10.2 | gap | Spectators are never mentioned, so nothing says what they may see | Say it, or say that it is left to the tournament rules | The spectator view | noted |
+| none | gap | Nothing says how to read "last turn" when that turn never happened, such as on the first turn of the game | Say that the condition is not met | Cards that check the last turn | noted |
+
+## Examples to add or renew
+
+| CR | Kind | What is wrong or missing | Suggestion | Turned up by | Status |
+|---|---|---|---|---|---|
+| 1.20.4b, 10.3.1e | example | The Bad Times example covers plain memory only, not memory that is restricted to some programs | Add a Runner who chooses which memory to lose; a verified ruling on Bad Times (2025-01-18) allows it | Bad Times | noted |
+| 6.1.4a | example | No example of a run ending during a breach | Jacking out with Karunā's first subroutine while breaching; a verified ruling (2021-10-11) covers it | Karunā | noted |
+| 8.1.4a | example | No example of what having no characteristics means in play | A facedown program has no card type, so "choose a program" cannot choose it | Facedown Runner cards | noted |
+| 1.2, 1.21, 6.9, 8.1 | example | None of these sections has an example, and our findings cite them more than almost any other | Start with the cases our findings hit most | The CR audit's findings, counted 2026-12-21 | noted |
+| 9.2, 10.2 | example | Few examples (1 and 2) for how often our findings cite them | As above | The CR audit's findings, counted 2026-12-21 | noted |
+| whole CR | example | Of 230 examples that name a card, 144 use only cards outside the current Standard pool (ban list not considered), so newer players may not know them | When an example is edited for another reason, prefer a card in Standard that shows the same thing | A count against the Vantage Point Standard pool, 2026-12-21 | noted |
+
+## Typos and layout
+
+| CR | Kind | What is wrong or missing | Suggestion | Turned up by | Status |
+|---|---|---|---|---|---|
+| 9.9.7f | typo | The example has a period inside and after a quotation: "Do 0 meat damage.". | Drop one | Reading the CR, 2026-12-21 | noted |
+| 10.2.2a, 10.2.3a | typo | Both start with a lowercase letter ("hidden information is…", "open information is…") | Capitalize them | Reading the CR, 2026-12-21 | noted |

@@ -56,6 +56,7 @@ Keep it short. The caller reads this instead of the rules.
 - **Rulings:** each ruling that bears on the change, with its card, date, source, whether it is verified, and the sentence that decides it; or "none on these cards". A change that goes against a ruling the CR does not override is `conflicts`.
 - **Decisions:** each dated decision of Nathaniel's the change touches, and whether it keeps or reverses it; or "none".
 - **Conflicts:** for `conflicts`, what the change does, what the rule requires, and the smallest change that would follow it. If the current pinned engine already disagrees with the CR (separately from this change), say so plainly as its own line; do not suggest hiding it in the table.
+- **CR suggestion:** only when the CR's own text got in the way: no rule covers the case, a rule can be read two ways, an example is missing or wrong, or there is a typo. Give the rule number and what would fix it, in one line, unless `docs/cr-suggestions.md` already has it. Otherwise leave this line out.
 - **Pin:** the CR and cards tags you read.
 
 Say `unclear` rather than guess when the rules do not settle the case, and name the nodes that came closest. Do not recommend bumping the CR or cards pin; a pin moves only for an intended release.
