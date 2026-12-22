@@ -46,6 +46,7 @@ export const NOT_REPO_PATHS = new Map([
   ["datasets/methods", "plan-status: the status page's data store, not a file"],
   ["datasets/known", "plan-status: the status page's data store, not a file"],
   ["datasets/leftovers", "plan-status: the status page's data store, not a file"],
+  ["datasets/suggestions", "plan-status: the status page's data store, not a file"],
   ["data/users/me/check", "plan-status: the status page's data store, not a file"],
   ["files/index.html", "plan-status: the status page's published file"],
   [".claude/worktrees/*", "sync: the app's local worktree folders, never tracked"],
