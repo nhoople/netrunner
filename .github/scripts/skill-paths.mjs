@@ -34,6 +34,7 @@ export const NOT_REPO_PATHS = new Map([
   ["rules/", "lookup: a folder inside vendor/cards-data"],
   ["print/printed/", "lookup: a folder inside vendor/cards-data"],
   ["rulings/rulings/", "lookup: a folder inside vendor/cards-data"],
+  ["data/changelogs/<version>.yaml", "sync: a path in the CR's source repository, which is not one of ours"],
   ["plans/<slug>.md", "plan-status: a path inside docs/"],
   ["plans/done/<slug>.md", "plan-status: a path inside docs/"],
   ["datasets/plans", "plan-status: the status page's data store, not a file"],
