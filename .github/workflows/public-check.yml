@@ -17,4 +17,4 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check added lines
-        run: bash .github/scripts/check-public.sh "origin/${{ github.base_ref }}"
+        run: bash .github/scripts/check-public.sh "origin/$GITHUB_BASE_REF"

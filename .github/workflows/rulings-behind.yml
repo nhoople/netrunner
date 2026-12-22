@@ -65,9 +65,11 @@ jobs:
             echo "No open issue: this run opens one."
           fi
       - name: Compare netrunnerdb.com's rulings with the cards data at the pin
+        env:
+          CARDS_TAG: ${{ steps.pins.outputs.cards }}
         run: |
           python3 -I .claude/skills/sync/nrdb_rulings.py --weekly \
-            --cards netrunner-cards-data/data --cards-tag "${{ steps.pins.outputs.cards }}" \
+            --cards netrunner-cards-data/data --cards-tag "$CARDS_TAG" \
             --issue-body "$RUNNER_TEMP/last-body.md" --out "$RUNNER_TEMP/rulings" \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
       - name: Open the issue, or update the open one
