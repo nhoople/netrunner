@@ -69,6 +69,8 @@ test("the fuzz, playouts, full games, jnet, browser tests and mutation runs are 
     "npm run test:browser": /browser tests/,
     "node scripts/push-gate.mjs": /engine push gate/,
     "cd netrunner-engine && node ./scripts/push-gate.mjs": /engine push gate/,
+    "npx tsx scripts/update-ability-fire.ts >/dev/null 2>&1; git status --short": /ability fire rebuild/,
+    "npx tsx scripts/update-ability-fire.ts --playouts-only": /ability fire rebuild/,
     "npm run mutate:swap": /Never run Stryker/,
     "npx stryker run stryker/swap.config.mjs": /Never run Stryker/,
   };
@@ -106,6 +108,8 @@ test("passes a heavy job that goes through heavy.sh, one engine test file or fol
     "bash ../.claude/scripts/heavy.sh --label 'engine push gate' -- node scripts/push-gate.mjs",
     "node scripts/push-gate.mjs --check",
     "node scripts/push-gate.mjs --check HEAD~1",
+    "npx tsx scripts/update-ability-fire.ts --from /tmp/fire",
+    "bash ../.claude/scripts/heavy.sh -- npx tsx scripts/update-ability-fire.ts --allow-new",
     "node .claude/hooks/push-gate.mjs < input.json",
     "npm test -- tests/state/rez/rez.test.ts",
     "npm test -- tests/helpers/",

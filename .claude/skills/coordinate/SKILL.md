@@ -87,8 +87,8 @@ with run_in_background, since Auto-fix wakes you only on a failure. Squash-merge
 checks pass. Do not turn on auto-merge. Engine master refuses a PR that is behind it, so
 rebase on origin/master first, then re-run tests/cr-citations/cr-cited-text.test.ts and
 tests/cr-citations/cr-subrule-coverage.test.ts: their baselines change when other PRs
-land. In the engine, run scripts/update-ability-fire.ts after the last test
-change, right before pushing. A PR that regenerates a baseline needs a
+land. Do not run scripts/update-ability-fire.ts yourself: without --from it
+runs the whole suite, and the push gate already rebuilds that table. A PR that regenerates a baseline needs a
 "Broken on purpose:" line under Proof. The pr-body check reads the PR body
 when it runs: after fixing the body, re-run the failed run or edit the body
 again. Auto-fix may not bind an inner-repo PR from a meta
