@@ -49,7 +49,7 @@ Work follows the loop in `docs/how-we-work.md`: decide, plan, build, prove, sust
 
 ## Check the Comprehensive Rules
 
-Before changing engine behavior, what a seat can see, or how the table presents a zone, read the relevant nodes in `netrunner-comprehensive-rules-data` (pin `v26.03`). Card text wins on a direct contradiction (CR 1.2.1).
+Before changing engine behavior, what a seat can see, or how the table presents a zone, read the relevant nodes in `netrunner-comprehensive-rules-data` (at the pin in `netrunner-engine/data/cr-pin.json`). Card text wins on a direct contradiction (CR 1.2.1).
 
 - Cite the rule number the change follows.
 - If the CR itself is the problem (a case no rule covers, unclear wording, a missing or wrong example, a typo), record it in `docs/cr-suggestions.md`, or in the PR's "Found, not fixed" section when the work is in another repo. Never post to the CR's repository or any other project's.
@@ -87,7 +87,7 @@ Kinds are snake_case. A kind names the procedure: verb, then object (`trash_prog
 - `_resolve`, `_pick`, and `_continue` are follow-ups the engine builds during an open choice. They are not the name of the printed ability.
 - Fields are camelCase. `choose_card` fills `$chosen` into `then`.
 
-Cards `v1.145.0` writes the procedure names. A new kind that skips the verb rule fails `tests/effects/effect-ir-names.test.ts`. Do not bump the cards pin unless a release is intended.
+Card data writes the procedure names. A new kind that skips the verb rule fails `tests/effects/effect-ir-names.test.ts`. Do not bump the cards pin unless a release is intended.
 
 ## End-of-session sync
 
