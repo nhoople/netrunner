@@ -19,10 +19,10 @@ A slice session starts with only `CLAUDE.md` and your brief. No persona, memory,
 
 ## Starting the session
 
-- Start it in the turn where Nathaniel says go. The app refuses `start_session` in a turn that a background job, another session's note, or a scheduled check woke up: such a turn can only propose a card he has to click. So keep the chain in his turn: open the plan PR, wait on its checks in the foreground (`gh pr checks <n> --watch`; the meta checks take seconds), merge it, then start the session. Do not wait on the plan PR with `run_in_background`. If a woken turn must start a session anyway, propose it as a card and say in one line that it needs his click.
+- Start it in the turn where Nathaniel says go. The app refuses `start_session` in a turn that a background job, another session's note, or a scheduled check woke up: such a turn can only propose a card he has to click. So keep the chain in his turn: open the plan PR, wait on its CI run in the foreground (`gh run watch <id> --exit-status`, not `gh pr checks --watch`, which exits early while the run is only queued; the meta checks take seconds), merge it, then start the session. Do not wait on the plan PR with `run_in_background`. If a woken turn must start a session anyway, propose it as a card and say in one line that it needs his click.
 - One fresh session per slice: `start_session` with `context: "fresh"`. Never fork for a slice, and never send a new slice to a session that ran an earlier one.
 - Always pass `model` and `effort` from the "Model and effort" table under Build in `docs/how-we-work.md`. Do not rely on the session inheriting yours.
-- Check the model took: `get_session` right after the start. `start_session` has ignored `model` for Fable 5.2. When it does, start the session with a prompt that only asks it to reply with its model and stop, switch it with `set_session_model`, then send the brief with `SendMessage`, and check `get_session` again.
+- Check the model took: `get_session` right after the start. If it did not, stop that session, start a new one with a prompt that only asks it to reply with its model and stop, switch it with `set_session_model`, then send the brief with `SendMessage`, and check `get_session` again.
 - The brief follows the template below, every heading filled. Write "none" rather than leaving a heading out, so a missing item is visible.
 
 ## Brief template
@@ -135,9 +135,6 @@ the related tests; add a test for each change no test catches. A test
 reads every new prompt and option label. A log-only line's Stryker skip
 comment sits on the `log(` line itself. When a PR is split into parts,
 each test change of the original goes in the part whose code needs it.
-(FX-hidden-sweep-2: mutation rounds found untested settings one per
-round; this check found 12 of 36 on engine #1282 and 17 of 39 on #1284
-before a push.)
 
 Tests first: <for a change to engine rules behavior (engine src/): "Once the
 bug is found and before the fix, run the test-writer agent
