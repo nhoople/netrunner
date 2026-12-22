@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-- **Does Tri-maf Contact deal its damage when trashed from the grip or stack?** (A) No: the card is not active there (CR 9.1.8b, 9.1.8g). (B) Yes, as the engine does now: a verified 2023 Nanuq ruling treats a card's own trash trigger as active in more zones. Recommended: A. Cards meant to work from there say so (Strike Fund, Steelskin Scarring: "trashed from your grip or stack"), and that ruling is about a card that was installed. Blocks nothing until area 10.
+Nothing.
 
 ## Why
 
@@ -833,6 +833,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-22 | SYNC BRE's "access 1 fewer card" takes one access off the breach's total on every server, root cards included, and the Runner chooses which card they miss. This replaces the HQ and R&D half of the 2026-12-06 decision, which lowered only the random access limit and left every root card accessed; its remote server and Archives half stands. TL-rulings-3 makes the engine change | Nathaniel ("Yes, follow the ruling"). A verified ruling (2024-05-03) says so; the pinned cards `v1.148.9` had cut its answer off, so the earlier decision was made without it. No CR rule covers accessing fewer cards (7.3.5b covers only additional ones), the card's text does not name the limit, and jinteki does the same |
 | 2026-12-22 | The two hidden-card leaks from TL-gate-fixes' field check (Eminent Domain and Off the Books; Titanium Ribs) are fixed in a slice of their own, FX-search-leaks, right after FX-hidden-sweep-2's engine release and TL-gate-fixes' merges, and before TL-rulings-3 | Nathaniel ("Use recommendations"). They show hidden cards, so they are fix-now, but two engine slices are already running and a third would collide with them. A slice of its own also checks every other optional search for the same mistake |
 | 2026-12-22 | TL-rulings-3 is split into three slices in its place in the order. TL-rulings-3 moves the cards pin, fixes SYNC BRE and checks the rulings already tested; TL-rulings-3b and TL-rulings-3c each test half of the new ones | Nathaniel ("1 yes"). With 775 new rulings to test and 681 to check, it was too much for one session |
+| 2026-12-22 | A Tri-maf Contact trashed from the grip or stack deals no meat damage. Area 10 changes the engine, which deals it today | Nathaniel ("Use recommendation"). The card is not active there: its ability neither says it works in those zones nor could only meet its condition there (CR 9.1.8b), and only an active card keeps its trash trigger into its new zone (CR 9.1.8g). Cards meant to work from there say so (Strike Fund, Steelskin Scarring). The verified 2023 Nanuq ruling is about an uninstall ability, which needs an installed card; no official ruling on Tri-maf itself was found |
 
 ## Not yet decided
 
