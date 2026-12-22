@@ -26,9 +26,9 @@ If every repo is on its default branch, level with origin, clean, with no extra 
 Meta (`netrunner`, branch `main`, the workspace folder itself), then cards, CR, engine, game. Cards and engine come before the game so a pin bump can follow in the same pass.
 
 - **Uncommitted changes:** do not commit them blind. Show the files. Commit only what this session made for a task Nathaniel asked for, after that repo's tests pass (CLAUDE.md: a test for the behavior, and the repo's suite). Anything else: ask.
-- **Local commits on the default branch not on origin:** move them to a new `claude/<descriptive-name>` branch (`git switch -c claude/x`, then reset the default branch to `origin/<base>`), push, and open a PR. Never push `master` or `main` directly; never force-push.
+- **Local commits on the default branch not on origin:** move them to a new `claude/<descriptive-name>` branch (`git switch -c claude/x`, then, from that branch, `git branch -f <base> origin/<base>`), push, and open a PR. Never push `master` or `main` directly; never force-push.
 - **A pushed `claude/*` branch without a PR:** open one. Commit and PR text follow the conventions in the repo's recent history.
-- **Open `claude/*` PR:** watch its CI run (`gh run watch <id> --exit-status`), not `gh pr checks --watch`, which exits early while the run is only queued. When the required checks are green (`test` and `pr-body` for engine and game, `validate` for cards, `transform-validate` for CR), squash-merge with `--match-head-commit`. The meta repo requires `public-check`, `pr-body`, `hook-check`, `plan-check`, `skill-check` and `workflow-lint`: merge once they pass. Every repo deletes the branch on merge.
+- **Open `claude/*` PR:** read its checks with the `ccd_pr` tools (`get_status`, after `bind_pr` if it is not bound). If a run is still pending, wait on it with `gh run watch <id> --exit-status` and `run_in_background`, not `gh pr checks --watch`, which exits early while the run is only queued. Before merging, read `gh pr checks <n> --required` once, because the `ccd_pr` status can lag GitHub. When the required checks are green (`test` and `pr-body` for engine and game, `validate` for cards, `transform-validate` for CR), squash-merge with `--match-head-commit`. The meta repo requires `public-check`, `pr-body`, `hook-check`, `plan-check`, `skill-check` and `workflow-lint`: merge once they pass. Every repo deletes the branch on merge.
 - **A run stuck in "queued":** check githubstatus.com for an Actions incident. Once Actions is healthy, if `gh run cancel`/`rerun` refuse, close and reopen the PR to start a fresh run; ask Nathaniel before doing that.
 - **Red CI:** stop on that repo and report the failing step. Do not merge, and per the CI gate do not start new pack or release work while engine or cards `master` is red.
 - **Open PRs that are not `claude/*`** (Dependabot, others): list them; do not merge or close them in a sync.
@@ -63,7 +63,7 @@ The status report's upstream section (`upstream_report.py`) says what the clones
 
 ## 5. Plan status page
 
-After the meta repo is level with origin, refresh Nathaniel's pinned plan status page from the plans on `main`, as the [`plan-status` skill](../plan-status/SKILL.md) says under "Refresh the page". Its address is in `notes.md`. If the page can't be updated (no `notes.md` entry, or the Artifact tools refuse), say so in the report and go on.
+After the meta repo is level with origin, refresh Nathaniel's pinned plan status page from the plans on `main`, as the [`plan-status` skill](../plan-status/SKILL.md) says under "Refresh the page". Its address is in `notes.md`. If the page can't be updated (no `notes.md` entry, or the artifact tools refuse), say so in the report and go on.
 
 ## 6. Finish
 
