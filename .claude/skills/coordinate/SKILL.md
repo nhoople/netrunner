@@ -258,7 +258,7 @@ Mistakes that cost a round trip once. A lesson goes here the first time. The sec
 - "Accept recommendation" may mean the Waiting-on-you item rather than the start question. When both are open, ask which.
 - Before a hand-played check, build the game's engine and client: `npm start` serves the last build.
 - Read a slice's row before naming it the owner of a problem. TL-commit-gate's name fit the push-gate failures, but its row covers only quick checks at commit (FX-hidden-sweep-2, 2026-12-20).
-- A mutation shard running every test is no reason to cancel it: its size decides. Keep about 40 mutants a shard and cancel only when Stryker's estimate passes 150 minutes (FX-hidden-sweep-2, engine #1280, 2026-12-20).
+- A mutation shard running every test is no reason to cancel it: its size decides. Keep about 40 mutants a shard and do not cancel on Stryker's early estimate, which is unreliable (one said 79 hours and the shard took 76 minutes). GitHub ends a PR shard at 180 minutes (the engine's `ci.yml`), and a cancelled shard keeps no results, so a shard that times out twice means split the PR (FX-hidden-sweep-2, engine #1280 and #1285, 2026-12-22).
 - Do not turn connectors off for one slice: `set_session_connector_enabled` is saved for the whole account, so it also changes the coordinator, other slices and Nathaniel's own chats, and it reaches only claude.ai connectors (GitHub, Claude Docs), not the app's own tools, the built-in browser, artifacts or plugins (TL-token-use, 2026-12-10).
 
 ## Messages to an old session
