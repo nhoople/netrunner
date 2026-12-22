@@ -6,17 +6,17 @@ The Comprehensive Rules (CR) have their own list, because there are many small o
 
 ## To review
 
-| # | For | Kind | In short | Sure? | Decision |
-|---|---|---|---|---|---|
-| [1](#1-rulings-that-rest-on-a-rule-the-cr-removed) | Null Signal's rules team | fix | Verified rulings still say "cannot" because of a rule CR 25.04 removed | Sure for the ones that name the rule; the page marks our inferences | to review |
-| [2](#2-follow-up-answers-lost-in-the-card-catalog) | netrunner-cards-json | fix | The script that copies rulings keeps only the first answer of each | Sure: read in the script and seen in the data | to review |
-| [3](#3-the-public-api-serves-rulings-from-2023) | netrunner-cards-json, netrunnerdb-api-server | fix | The v3 API's rulings stopped in 2023 | Sure (counted 2026-12-21) | to review |
-| [4](#4-old-rule-numbers-in-rulings) | Null Signal's rules team | fix | Rulings on 12 cards point to rule numbers that are gone or now mean something else | Sure | to review |
-| [5](#5-show-which-rules-a-ruling-rests-on) | Null Signal's rules team, netrunnerdb | idea | Record the CR version and rule numbers with each ruling | An idea; they may already track this | to review |
-| [6](#6-sabotage-puts-a-known-card-in-archives-faceup) | jinteki.net | fix | A sabotaged card the Runner has seen goes to Archives faceup; the rule says facedown | Sure of the rule; it may be deliberate on their side | to review |
-| [7](#7-an-empty-ruling-on-cold-read) | Null Signal's rules team | fix | Cold Read shows a verified ruling with no text | Sure | to review |
+| # | For | Kind | In short | Sure? | Recommended | Decision |
+|---|---|---|---|---|---|---|
+| [1](#1-rulings-that-rest-on-a-rule-the-cr-removed) | Null Signal's rules team | fix | Verified rulings still say "cannot" because of a rule CR 25.04 removed | Sure for the ones that name the rule; the page marks our inferences | send, with 4 and 7 | to review |
+| [2](#2-follow-up-answers-lost-in-the-card-catalog) | netrunner-cards-json | fix | The script that copies rulings keeps only the first answer of each | Sure: read in the script and seen in the data | send first, with 3 | to review |
+| [3](#3-the-public-api-serves-rulings-from-2023) | netrunner-cards-json, netrunnerdb-api-server | fix | The v3 API's rulings stopped in 2023 | Sure (counted 2026-12-21) | send first, with 2 | to review |
+| [4](#4-old-rule-numbers-in-rulings) | Null Signal's rules team | fix | Rulings on 12 cards point to rule numbers that are gone or now mean something else | Sure | send, with 1 and 7 | to review |
+| [5](#5-show-which-rules-a-ruling-rests-on) | Null Signal's rules team, netrunnerdb | idea | Record the CR version and rule numbers with each ruling | An idea; they may already track this | send, as a question with 1, 4 and 7 | to review |
+| [6](#6-sabotage-puts-a-known-card-in-archives-faceup) | jinteki.net | fix | A sabotaged card the Runner has seen goes to Archives faceup; the rule says facedown | Sure of the rule; it may be deliberate on their side | hold: may be deliberate | to review |
+| [7](#7-an-empty-ruling-on-cold-read) | Null Signal's rules team | fix | Cold Read shows a verified ruling with no text | Sure | send, with 1 and 4 | to review |
 
-**Decision** is `to review`, `send` (Nathaniel wants it sent), `sent` (with the date and a link), `no` (with why, if he gave a reason) or `fixed` (they fixed it first). Only Nathaniel sets `send` or `no`.
+**Recommended** is what the session that filed it would do. **Decision** is `to review`, `send` (Nathaniel wants it sent), `sent` (with the date and a link), `no` (with why, if he gave a reason) or `fixed` (they fixed it first). Only Nathaniel sets `send` or `no`. The plan status page draws this table and the CR's, so a Decision starts with one of those words.
 
 ## The suggestions
 

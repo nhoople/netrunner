@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import {
   readPlan, readPlans, readRoadmap, readParts, areaId, findingGroup, findingsByWeek, findingFlows, findingsByMethod, findingOrigin,
   methodFromSource, fillMethod, readKnownFailures, report, weekOf, FIXED_BEFORE_CHECK,
+  readSuggestions, SUGGESTION_LISTS,
 } from './plan-status.mjs';
 
 const GOOD = `# A plan
@@ -558,4 +559,57 @@ test('--fill-method adds the column after Source and fills only empty cells, lea
   assert.match(filled.text, /\| ID \| Slice \| Status \| PR \| What it does \|\n\|---\|---\|---\|---\|---\|/);
   // Two "## Findings" sections: left alone (the check reports the duplicate).
   assert.deepEqual(fillMethod(inPlan + '\n## Findings\n\n| Finding | Source | Status |\n|---|---|---|\n| B | fuzz | open |\n', true), { text: inPlan + '\n## Findings\n\n| Finding | Source | Status |\n|---|---|---|\n| B | fuzz | open |\n', set: [] });
+});
+
+const [UPSTREAM, CR] = SUGGESTION_LISTS;
+const OTHERS = `# Suggestions
+
+## To review
+
+| # | For | Kind | In short | Sure? | Recommended | Decision |
+|---|---|---|---|---|---|---|
+| [1](#1-a-lost-answer) | A project | fix | An answer is lost | Sure | send | to review |
+| [2](#2-an-idea) | A project | idea | Show the version | An idea | hold | no: not worth it |
+
+## The suggestions
+
+### 1. A lost answer
+
+### 2. An idea
+`;
+const RULES = `# Suggestions
+
+## Gaps and unclear rules
+
+| CR | Kind | What is wrong or missing | Suggestion | Turned up by | Status |
+|---|---|---|---|---|---|
+| 1.6.2 | unclear | Two readings | Say which | A card | noted |
+| 9.9.7 | typo | A period | Drop it | Reading | sent 2026-12-30 |
+`;
+
+test('the suggestion lists reach the page, each with where it stands and a link to its details', () => {
+  const others = readSuggestions(OTHERS, UPSTREAM);
+  assert.deepEqual(others.problems, []);
+  assert.deepEqual(others.rows.map((r) => [r.id, r.state, r.recommended, r.url]), [
+    ['1', 'to review', 'send', 'docs/upstream-suggestions.md#1-a-lost-answer'],
+    ['2', 'closed', 'hold', 'docs/upstream-suggestions.md#2-an-idea'],
+  ]);
+  const rules = readSuggestions(RULES, CR);
+  assert.deepEqual(rules.problems, []);
+  assert.deepEqual(rules.rows.map((r) => [r.id, r.state, r.text, r.url]), [
+    ['1.6.2', 'to review', 'Two readings', 'docs/cr-suggestions.md#gaps-and-unclear-rules'],
+    ['9.9.7', 'closed', 'A period', 'docs/cr-suggestions.md#gaps-and-unclear-rules'],
+  ]);
+  assert.equal(readSuggestions(RULES.replace('| noted |', '| send |'), CR).rows[0].state, 'send');
+});
+
+test('a suggestion the page could not draw fails the check instead of going missing', () => {
+  const bad = (text, spec) => readSuggestions(text, spec).problems.join('\n');
+  assert.match(bad(OTHERS.replace('| to review |', '| maybe |'), UPSTREAM), /row "1" under "To review" has decision "maybe"/);
+  assert.match(bad(OTHERS.replace('| no: not worth it |', '| noted |'), UPSTREAM), /has decision "noted"/);
+  assert.match(bad(OTHERS.replace('| Sure | send |', '| send |'), UPSTREAM), /row "1" under "To review" has 6 cells, and its table's header 7/);
+  assert.match(bad(OTHERS.replace('### 1. A lost answer', '### 1. A missing answer'), UPSTREAM), /links "#1-a-lost-answer", and no heading/);
+  assert.match(bad(OTHERS.replace('[2](#2', '[1](#2'), UPSTREAM), /two rows are numbered 1/);
+  assert.match(bad(RULES.replace('| Status |', '| State |'), CR), /no column named Status/);
+  assert.match(bad(RULES.replace('| 9.9.7 |', 'A line.\n| 9.9.7 |'), CR), /cut off from its header/);
 });

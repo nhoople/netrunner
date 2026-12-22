@@ -8,7 +8,7 @@
 //   node .claude/skills/plan-status/plan-status.mjs           JSON on stdout
 //   node .claude/skills/plan-status/plan-status.mjs --check   fail on format problems
 //   node .claude/skills/plan-status/plan-status.mjs --out DIR write DIR/plan-status.json
-//        (plans, slices, waiting, findings, path, weeks, methods, known, leftovers) for the status page
+//        (plans, slices, waiting, findings, path, weeks, methods, known, leftovers, suggestions) for the status page
 //   node .claude/skills/plan-status/plan-status.mjs --report   the known failures by area,
 //        the open findings in finished areas, the findings by week and by method, as text
 //   node .claude/skills/plan-status/plan-status.mjs --fill-method
@@ -809,6 +809,87 @@ export function readRoadmap(file, plans = []) {
   return { file, status, updated, summary, waiting, path, problems };
 }
 
+// The two lists of suggestions for projects that are not ours, for the page's
+// "Suggestions to review". `states` maps the word a Decision or Status cell
+// starts with to where the row stands: to review, send (picked, not sent yet)
+// or closed.
+export const SUGGESTION_LISTS = [
+  {
+    file: 'upstream-suggestions.md', list: 'Other projects', id: '#', decision: 'Decision',
+    columns: { for: 'For', kind: 'Kind', text: 'In short', recommended: 'Recommended' },
+    states: { 'to review': 'to review', send: 'send', sent: 'closed', no: 'closed', fixed: 'closed' },
+  },
+  {
+    file: 'cr-suggestions.md', list: 'Comprehensive Rules', id: 'CR', decision: 'Status',
+    columns: { kind: 'Kind', text: 'What is wrong or missing', suggestion: 'Suggestion' },
+    states: { noted: 'to review', send: 'send', sent: 'closed', fixed: 'closed', dropped: 'closed' },
+  },
+];
+
+// A heading's anchor on GitHub.
+const anchor = (heading) => heading.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-');
+
+// One list's rows, from every table that has its id and decision columns.
+export function readSuggestions(text, spec) {
+  const rows = [];
+  const problems = [];
+  const headings = new Set([...text.matchAll(/^#{2,3} (.+?)\s*$/gm)].map((m) => anchor(m[1])));
+  const seen = new Set();
+  for (const [group, lines] of sections(text)) {
+    const found = tables(lines, group);
+    for (const i of found.stray) problems.push(`a table row under "${group}" is cut off from its header: ${lines[i].slice(0, 60)}`);
+    for (const t of found) {
+      const at = (name) => t.header.indexOf(name);
+      const needed = [spec.id, spec.decision, ...Object.values(spec.columns)];
+      const missing = needed.filter((name) => at(name) < 0);
+      if (missing.length) {
+        problems.push(`the table under "${group}" has no column named ${missing.join(', ')}`);
+        continue;
+      }
+      for (const { cells } of t.rows) {
+        const id = plain(cells[at(spec.id)]);
+        if (cells.length !== t.header.length) {
+          problems.push(`row "${id}" under "${group}" has ${cells.length} cells, and its table's header ${t.header.length}`);
+          continue;
+        }
+        const decision = plain(cells[at(spec.decision)]);
+        const word = Object.keys(spec.states).find((w) => new RegExp(`^${w}(?![\\w-])`).test(decision));
+        if (!word) {
+          problems.push(`row "${id}" under "${group}" has ${spec.decision.toLowerCase()} "${decision}", which starts with none of: ${Object.keys(spec.states).join(', ')}`);
+          continue;
+        }
+        // A numbered row links its own section; the CR's rows link their table.
+        const link = /\]\(#([^)]+)\)/.exec(cells[at(spec.id)]);
+        if (link && !headings.has(link[1])) problems.push(`row "${id}" links "#${link[1]}", and no heading has that anchor`);
+        if (spec.id === '#') {
+          if (seen.has(id)) problems.push(`two rows are numbered ${id}`);
+          seen.add(id);
+        }
+        const row = { list: spec.list, group, id, state: spec.states[word], decision };
+        for (const [key, name] of Object.entries(spec.columns)) row[key] = plain(cells[at(name)]);
+        row.url = `docs/${spec.file}#${link ? link[1] : anchor(group)}`;
+        rows.push(row);
+      }
+    }
+  }
+  return { rows, problems };
+}
+
+function readSuggestionLists(docs) {
+  const all = { rows: [], problems: [] };
+  for (const spec of SUGGESTION_LISTS) {
+    const file = join(docs, spec.file);
+    if (!existsSync(file)) {
+      all.problems.push({ file: `docs/${spec.file}`, msg: 'missing: the status page draws "Suggestions to review" from it' });
+      continue;
+    }
+    const { rows, problems } = readSuggestions(readFileSync(file, 'utf8'), spec);
+    all.rows.push(...rows);
+    all.problems.push(...problems.map((msg) => ({ file: `docs/${spec.file}`, msg })));
+  }
+  return all;
+}
+
 function main() {
   const args = process.argv.slice(2);
   for (const flag of ['--plans', '--out', '--engine']) {
@@ -872,6 +953,8 @@ function main() {
   const roadmapFile = join(dir, '..', 'roadmap.md');
   const roadmap = readRoadmap(roadmapFile, plans);
   roadmap.file = 'docs/roadmap.md';
+  // Only beside the real plans: a --plans folder has no suggestion lists.
+  const suggestions = pi < 0 ? readSuggestionLists(join(dir, '..')) : { rows: [], problems: [] };
 
   if (args.includes('--check')) {
     let bad = 0;
@@ -880,6 +963,10 @@ function main() {
         console.log(`${p.file}: ${msg}`);
         bad++;
       }
+    }
+    for (const { file, msg } of suggestions.problems) {
+      console.log(`${file}: ${msg}`);
+      bad++;
     }
     if (bad) {
       console.log(`\n${bad} problem(s). The plan format is in docs/how-we-work.md, under Plan.`);
@@ -906,7 +993,7 @@ function main() {
     const source = readFileSync(fileURLToPath(import.meta.url), 'utf8');
     const meta = [
       { label: 'plan-status.mjs', value: source, type: 'code', lang: 'javascript' },
-      { label: 'Input', value: 'docs/roadmap.md and docs/plans/*.md in nhoople/netrunner' },
+      { label: 'Input', value: 'docs/roadmap.md, docs/plans/*.md and the two suggestion lists in docs/ in nhoople/netrunner' },
       { label: 'Known failures', value: known ? `tests/generated/known-failures-by-area.json in ${known.source}` : 'no netrunner-engine checkout' },
       { label: 'Generated', value: new Date().toISOString() },
     ];
@@ -935,9 +1022,10 @@ function main() {
       methods,
       known: known ? known.rows : [],
       leftovers,
+      suggestions: suggestions.rows,
       knownProblems: known ? known.problems.map((problem) => ({ problem })) : [],
     };
-    // One file, so a refresh is one upload. The page splits it into five datasets.
+    // One file, so a refresh is one upload. The page splits it into its datasets.
     const file = join(out, 'plan-status.json');
     writeFileSync(file, JSON.stringify({ ...rows, meta }, null, 1));
     console.log(`Wrote ${file}: ${Object.entries(rows).map(([n, r]) => `${r.length} ${n}`).join(', ')}`);
@@ -945,7 +1033,7 @@ function main() {
   }
 
   const { problems: _, ...road } = roadmap;
-  console.log(JSON.stringify({ roadmap: road, plans: plans.map(({ problems, rows, finished, ...p }) => p), knownFailures: known, findingsByWeek: weeks, findingsByMethod: methods }, null, 1));
+  console.log(JSON.stringify({ roadmap: road, plans: plans.map(({ problems, rows, finished, ...p }) => p), knownFailures: known, findingsByWeek: weeks, findingsByMethod: methods, suggestions: suggestions.rows }, null, 1));
 }
 
 // The --report text: known failures by area, leftovers in finished areas,
