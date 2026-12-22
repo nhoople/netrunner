@@ -25,6 +25,7 @@ Product Phase 5 (local table and `/play/`) is done. Next is **Phase 6, a Discord
 | [`docs/git-hygiene.md`](docs/git-hygiene.md) | Branches, pull requests, releases, and the end-of-session sync |
 | [`docs/plans/`](docs/plans/) | Active long-running plans; finished ones are in [`docs/plans/done/`](docs/plans/done/) |
 | [`docs/cr-suggestions.md`](docs/cr-suggestions.md) | Suggested improvements to the Comprehensive Rules, noted as the work turns them up |
+| [`docs/cr-removed-rules.md`](docs/cr-removed-rules.md) | Rules the Comprehensive Rules removed or reversed, and the older rulings that still rest on them |
 | [`docs/history.md`](docs/history.md) | How the floor got here, release by release |
 | [`docs/format-coverage-audit.md`](docs/format-coverage-audit.md) | Which formats the card corpus covers |
 | [`CLAUDE.md`](CLAUDE.md), [`.claude/`](.claude/) | Instructions, agents, skills, and settings for Claude Code sessions |

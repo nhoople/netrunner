@@ -44,6 +44,7 @@ From the status report's pins section:
   - our recorded decisions (the CR audit plan's "Decisions for a human" and slice answers, and its `findings.md`), for any that rest on the old rule;
   - the rulings older than that version that our engine tests, passing or skipped, and second-reader cases rest on;
   - the rows in `docs/cr-suggestions.md`, and mark what the new version fixed.
+  Then add what the new version removed or reversed to `docs/cr-removed-rules.md`, and update the version it says it covers.
   Bring him each conflict with both sides and a recommendation, and name in the pin PR what was read and what it changed.
 - Never move a pin to `master`; pins name release tags.
 - **The game's pins changed** (this sync pulled a pin bump into `netrunner-game`, or the report says the smoke is due): in the game, `npm run fetch-engine`, `npm install`, `npm run build:engine`, then from the workspace root run `node .claude/skills/play-check/play-check.mjs --smoke` (about 20 seconds). It plays 30 steps of a match on the new pins and fails unless the match keeps going. A failure is a finding for Nathaniel: say where it stopped (the `detail` in its `summary.json`); do not move the pin back.
