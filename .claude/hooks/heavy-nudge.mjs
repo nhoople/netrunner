@@ -15,7 +15,8 @@
 // the engine; any npm test in the game, whose script runs every test file
 // even when given one; npm run test:jnet and test:browser; the visibility
 // fuzz; playouts and full games; the engine push gate run
-// (scripts/push-gate.mjs; its `--check` is light); Stryker. A command that already goes
+// (scripts/push-gate.mjs; its `--check` is light); the ability fire rebuild
+// (scripts/update-ability-fire.ts; its `--from` is light); Stryker. A command that already goes
 // through heavy.sh, including `watch.sh -- bash heavy.sh -- ...`, passes.
 //
 // Stryker is refused even through heavy.sh: it never runs on this machine
@@ -171,6 +172,10 @@ function heavyJob(words, dir, depth) {
     if (file && HEAVY_FILES[basename(file)]) return HEAVY_FILES[basename(file)];
     if (file && /(?:^|\/)scripts\/push-gate\.mjs$/.test(file) && !rest.includes("--check"))
       return "the engine push gate (the full suite, the generated tables and the repo checks)";
+    // Without --from it runs the whole suite. Run beside a push gate, it slowed
+    // the gate into five test timeouts (engine #1290, 2026-12-22).
+    if (isScript(file, "update-ability-fire.ts") && !rest.includes("--from"))
+      return "the ability fire rebuild (the full suite; the engine push gate already does it)";
     if (file && /^stryker(\.js)?$/.test(basename(file))) return MUTATION;
     // The game's npm test script; the meta repo's `node --test` runs are light.
     if (tool === "tsx" && rest.includes("--test") && rest.some((a) => a.includes("**"))) return "the full test suite";

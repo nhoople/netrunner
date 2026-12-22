@@ -87,8 +87,8 @@ with run_in_background, since Auto-fix wakes you only on a failure. Squash-merge
 checks pass. Do not turn on auto-merge. Engine master refuses a PR that is behind it, so
 rebase on origin/master first, then re-run tests/cr-citations/cr-cited-text.test.ts and
 tests/cr-citations/cr-subrule-coverage.test.ts: their baselines change when other PRs
-land. In the engine, run scripts/update-ability-fire.ts after the last test
-change, right before pushing. A PR that regenerates a baseline needs a
+land. Do not run scripts/update-ability-fire.ts yourself: without --from it
+runs the whole suite, and the push gate already rebuilds that table. A PR that regenerates a baseline needs a
 "Broken on purpose:" line under Proof. The pr-body check reads the PR body
 when it runs: after fixing the body, re-run the failed run or edit the body
 again. Auto-fix may not bind an inner-repo PR from a meta
@@ -132,11 +132,13 @@ directly, and refuses Stryker even through heavy.sh: mutation runs only
 in CI.
 
 Choices: <for an engine PR that opens or moves a choice; "none" otherwise>.
-Before its first push, change each setting of each choice one at a time
-(which cards are offered, how many, distinct, who chooses, may decline,
-the prompt and option labels, where the cards go and which face) and run
-the related tests; add a test for each change no test catches. A test
-reads every new prompt and option label. A log-only line's Stryker skip
+Before the push gate, run the field check from the engine worktree:
+`bash ../.claude/scripts/heavy.sh --label 'field check' -- npx tsx
+scripts/field-check.ts` (the engine's docs/field-check.md says how to read
+it). It changes each setting of each choice the branch opens or moves and
+lists each change no test catches: add a test for each one that matters to
+a player, and say in the PR which you left and why. A test reads every new
+prompt and option label. A log-only line's Stryker skip
 comment sits on the `log(` line itself. When a PR is split into parts,
 each test change of the original goes in the part whose code needs it.
 
