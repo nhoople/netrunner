@@ -10,7 +10,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -150,7 +150,7 @@ test("--rulings prints the netrunnerdb.com copy's rulings first, then the pin's,
     const { out, said } = lookupWith({ LOOKUP_RULINGS_COPY: copy }, root, "card", "simulchip", "--rulings");
     assert.match(out, /^netrunnerdb\.com rulings, the current ones \(local copy of https:\/\/netrunnerdb\.com\/en\/rulings, fetched 2026-12-01\) \(1\):$/m, said);
     assert.ok(out.indexOf("netrunnerdb.com rulings, the current ones") < out.indexOf("Cards pin rulings"), `the site's rulings come first\n${said}`);
-    assert.match(out, /^Cards pin rulings \(cards v0\.0\.0; NSG's 2023 catalog snapshot, read beside the site's above\) \(2\):$/m, said);
+    assert.match(out, /^Cards pin rulings \(cards v0\.0\.0; cards' last rulings import, read beside the site's above\) \(2\):$/m, said);
     assert.match(out, /^ {2}1\. 2024-01-01 .*\n {5}! no netrunnerdb\.com ruling matches it \(replaced, removed, or worded too differently to match\)/m, said);
     assert.match(out, /^ {2}2\. 2020-03-09 .*\n {5}! changed on netrunnerdb\.com: changed answer, verified only on the site; site ruling 1 above is current$/m, said);
     assert.match(out, /^ {2}1\. 2026-11-02 · Team \[Rules Team Update\] · verified on netrunnerdb\.com$/m, said);
@@ -176,7 +176,7 @@ test("--rulings without a local copy says the pin's rulings may be stale and nam
     const env = { LOOKUP_RULINGS_COPY: join(root, "no-copy"), LOOKUP_RULINGS_FLAGS: withFlags(root, { simulchip: { rulings: { 2: ["changed", "verified"] }, new: 1 } }) };
     const { out, err, said } = lookupWith(env, root, "card", "simulchip", "--rulings");
     const named = /netrunnerdb\.com differs for Simulchip \(flag list of 2026-12-01, cards v0\.0\.0\): ruling 2 \(changed answer, verified only on the site\); 1 question on the site the pin lacks/;
-    assert.match(err, /no local copy of netrunnerdb\.com's rulings .* NSG's 2023 catalog snapshot and may be stale/, said);
+    assert.match(err, /no local copy of netrunnerdb\.com's rulings .* copy from cards' last rulings import and may be stale/, said);
     assert.match(err, named, said);
     assert.match(out, /^Rulings: no local copy of netrunnerdb\.com's rulings on this computer/m, said);
     assert.match(out, named, said);
@@ -193,11 +193,40 @@ test("--rulings without a local copy says the pin's rulings may be stale and nam
   }
 });
 
-// The real flag list against the real pin. Daruma's one pin ruling is the one
-// netrunnerdb.com changed in the 2023-09-01 rules team update. When
-// TL-rulings-3 imports it, Daruma leaves the list: pick another flagged card.
-test("--rulings without a local copy names Daruma's flagged pin ruling from the committed flag list", () => {
-  const { out, err, said } = lookupWith({ LOOKUP_RULINGS_COPY: join(tmpdir(), "lookup-no-such-copy") }, engine, "card", "Daruma", "--rulings");
-  assert.match(err, /netrunnerdb\.com differs for Daruma \(flag list of \d{4}-\d\d-\d\d, cards v\S+\): ruling 1 \(changed answer/, said);
-  assert.match(out, /^ {2}1\. .*\n {5}! flagged: changed answer/m, said);
+// The real flag list against the real pin: the first card the list flags a
+// ruling of, so a rewritten list needs no edit here.
+test("--rulings without a local copy names a flagged pin ruling from the committed flag list", (t) => {
+  const { cards } = JSON.parse(readFileSync(join(here, "pin-rulings-flags.json"), "utf8"));
+  const flagged = Object.entries(cards).find(([, c]) => c.rulings);
+  if (!flagged) return t.skip("the list flags no ruling");
+  const n = Object.keys(flagged[1].rulings)[0];
+  const { out, err, said } = lookupWith({ LOOKUP_RULINGS_COPY: join(tmpdir(), "lookup-no-such-copy") }, engine, "card", flagged[0], "--rulings");
+  assert.match(err, new RegExp(`netrunnerdb\\.com differs for .+ \\(flag list of \\d{4}-\\d\\d-\\d\\d, cards v[^)]+\\):.* ruling ${n} \\(`), said);
+  assert.match(out, new RegExp(`^ {2}${n}\\. .*\\n {5}! flagged: `, "m"), said);
+});
+
+// Cards keeps a ruling the site replaced in its place, marked `supersededBy`,
+// so the numbers the engine cites never move.
+test("--rulings names the ruling that replaced a superseded one, with and without the local copy", () => {
+  const root = mkdtempSync(join(tmpdir(), "lookup-superseded-"));
+  try {
+    madeUpEngine(root);
+    const file = join(root, "vendor", "cards-data", "rulings", "rulings", "simulchip.json");
+    const data = JSON.parse(readFileSync(file, "utf8"));
+    data.rulings[0].supersededBy = 3;
+    data.rulings.push({ dateUpdate: "2026-01-01", rulesTeamVerified: true, source: "rules_team", sourceIds: ["nsg_rules_team"], text: "It still does." });
+    writeFileSync(file, JSON.stringify(data));
+    const label = /^ {2}1\. 2024-01-01 .*\n {5}! superseded by ruling 3 below: do not rely on this one\n {5}It does\.$/m;
+    const bare = lookupWith({ LOOKUP_RULINGS_COPY: join(root, "no-copy"), LOOKUP_RULINGS_FLAGS: withFlags(root, {}) }, root, "card", "simulchip", "--rulings");
+    assert.match(bare.out, label, bare.said);
+    assert.equal(bare.out.match(/superseded by/g).length, 1, bare.said);
+    const copy = join(root, "copy");
+    mkdirSync(copy);
+    writeFileSync(join(copy, "rulings-page.json"), JSON.stringify({ fetched: "2026-12-01", cardsTag: "v0.0.0", titles: {} }));
+    const beside = lookupWith({ LOOKUP_RULINGS_COPY: copy }, root, "card", "simulchip", "--rulings");
+    assert.match(beside.out, label, beside.said);
+    assert.equal(beside.out.match(/no netrunnerdb\.com ruling matches it/g).length, 2, `only the rulings still in force are matched\n${beside.said}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

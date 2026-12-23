@@ -12,9 +12,9 @@ name: Rulings behind netrunnerdb.com
 # one short hash per question and answer, never ruling text, to tell what
 # changed since last week. No ruling text goes into the issue, a comment, the
 # log or an artifact: Nathaniel's rule (2026-12-20) is that it enters a repo
-# only through TL-rulings-3's import. A stop (the site refuses, robots.txt
-# disallows, or the page no longer parses) fails the run and says so in the
-# issue.
+# only through the cards repo's import step. A stop (the site refuses,
+# robots.txt disallows, or the page no longer parses) fails the run and says
+# so in the issue.
 
 on:
   schedule:
