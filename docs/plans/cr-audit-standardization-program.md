@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-- **Does Perfect Recall stop the Runner from trashing a copy they cannot see?** After the Corp reveals a card with it, the Runner cannot trash copies of that card for the rest of the run. Clan Vengeance trashes cards from HQ at random, and Light the Fire! trashes unrezzed cards in a server's root, so either could hit a hidden copy. The printed text with CR 1.2.2 ("cannot" wins) protects the copy. The rules team's verified ruling, dated 2026-04-10 and newer than CR v26.03, says that it is trashed as usual, because the ban does not reach a card the Runner cannot recognize. No CR rule covers a hidden card, and no other ruling on netrunnerdb.com settles it. Recommended: follow the ruling; protecting the copy would also tell the Runner what the hidden card is. A copy the Runner can see stays protected either way. Blocks two tests in TL-rulings-3b (`clan-vengeance#1`, `light-the-fire#9`), not the slice.
+Nothing.
 
 ## Why
 
@@ -848,6 +848,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-23 | Parasite follows its ruling: derezzed ice has no strength, so Parasite cannot trash its host ice until that ice is rezzed again. The engine trashes it today; area 11 fixes it, with the skipped test already filed there | Nathaniel ("Use recommendations for both"). The rules team updated the ruling on 2026-09-18, after CR v26.03, which leans the other way without naming strength (CR 1.8.4b, 3.4.4) |
 | 2026-12-23 | SYNC BRE's total is set when the breach begins and rises by one for each card that enters, so an upgrade that goes from the root back to HQ mid-breach counts as a new card and the Runner may miss nothing. This adds to the 2026-12-22 decision; TL-rulings-3's fix already does it | Nathaniel ("Use recommendations for both"). A card that enters HQ mid-breach can be accessed (CR 7.4.6b), and both earlier decisions count this way. The ruling (2024-05-03) does not consider a card that moves, and no CR rule covers accessing fewer cards |
 | 2026-12-23 | TL-rulings-3b starts now, beside TL-rulings-3, an exception to one session writing a repo at a time. TL-rulings-3c and FX-run-card-ids start after release `v1.148.62` | Nathaniel ("Start TL-rulings-3b now, the others after the release"). Weekly usage was at 11%, a day before its reset, and the list is ready. TL-rulings-3b mostly adds new test files and merges nothing before that release. TL-rulings-3c waits because this computer is busy, and FX-run-card-ids because it changes engine code |
+| 2026-12-23 | Perfect Recall follows its ruling: its ban on trashing copies does not reach a copy the Runner cannot see, such as a random card in HQ (Clan Vengeance) or an unrezzed card in a root (Light the Fire!), so that copy is trashed as usual. A copy the Runner can see stays protected (CR 1.2.2). It applies to `clan-vengeance#1` and `light-the-fire#9` in TL-rulings-3b and to the same ruling under Perfect Recall in TL-rulings-3c | Nathaniel ("Use recommendation for perfect recall"). The rules team verified the ruling on 2026-04-10, after CR v26.03, whose "cannot" rule (CR 1.2.2) read literally protects the copy. No CR rule covers a card the player cannot see, and protecting it would tell the Runner what it is |
 
 ## Not yet decided
 
