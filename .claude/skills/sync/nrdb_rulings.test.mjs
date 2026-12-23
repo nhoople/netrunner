@@ -141,7 +141,7 @@ test("nrdb_rulings.py reports a changed answer, a new ruling, a new verified mar
     assert.match(r.out, /- new ruling · Wobble Fish \(wobble-fish\) · 2026-11-11/);
     assert.match(r.out, /- newly verified · Wobble Fish/);
     assert.match(r.out, /- gone from the site · Paper Lantern \(paper-lantern\)/);
-    assert.match(r.out, /becomes a findings row|is a findings row/);
+    assert.match(r.out, /one "rulings update" findings row/);
     assert.ok(existsSync(join(t.copy, "rulings-page.prev.json")), "the copy before the fetch is kept");
   } finally {
     t.done();
@@ -323,6 +323,49 @@ test("nrdb_rulings.py flags a pin ruling the site no longer has as gone", () => 
   } finally {
     t.done();
   }
+});
+
+// Cards' import keeps a replaced ruling in its place with `supersededBy`, and
+// adds the site's ruling after it.
+test("nrdb_rulings.py skips a superseded pin ruling and matches the site with the one that replaced it", () => {
+  const t = setup();
+  try {
+    writeFileSync(
+      join(t.dir, "engine", "vendor", "cards-data", "rulings", "rulings", "wobble-fish.json"),
+      JSON.stringify({
+        cardId: "wobble-fish",
+        rulings: [
+          { rulesTeamVerified: false, question: Q1, answer: "No. The run ends before the loss.", supersededBy: 3 },
+          // Still in force, but it ends in a cut-off question that ruling 3 answers.
+          { rulesTeamVerified: false, question: Q2, answer: `${A2}\n\n${Q1}`, followUpCut: true },
+          { rulesTeamVerified: true, question: Q1, answer: A1 },
+        ],
+      }),
+    );
+    const r = t.run("--from-html", t.html("a.html", basePage()), "--against-pin");
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /0 answers differ, 0 answers the pin cuts, 0 marked verified only on the site/);
+    assert.equal(state(t.copy).titles["wobble-fish"].rulings[0].pairs[0].pinMatch.pin, "wobble-fish#3");
+    assert.deepEqual(JSON.parse(readFileSync(t.flags, "utf8")).cards, { "paper-lantern": { new: 1 } });
+  } finally {
+    t.done();
+  }
+});
+
+// High-Stakes Job's one ruling: its only answer line is a statement the site
+// ends in a question mark.
+test("nrdb_rulings.py reads an only answer line that ends in '?' as the answer, in the pin and on the site", () => {
+  const code = [
+    "import sys, json",
+    `sys.path.insert(0, ${JSON.stringify(dirname(SCRIPT))})`,
+    "import nrdb_rulings as N",
+    "q, a = sys.argv[1:]",
+    "print(json.dumps([N.ours_pairs({'question': q, 'answer': a}), N.pairs(f'{q}\\n> {a}')[1]]))",
+  ].join("\n");
+  const pair = ["When does Wobble Fish trigger?", "Wobble Fish triggers at once, much like Paper Lantern?"];
+  const r = spawnSync("python3", ["-I", "-c", code, ...pair], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), [[pair], [pair]]);
 });
 
 test("nrdb_rulings.py stops without writing when the verified marks or answers thin out, or unanswered questions grow", () => {

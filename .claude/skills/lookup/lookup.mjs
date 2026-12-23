@@ -11,9 +11,10 @@
 // --engine <dir> reads another engine checkout's vendor/ (a worktree, say).
 // card --rulings prints netrunnerdb.com's rulings first, from the local copy
 // /sync keeps beside the workspace, as the current ones, then the cards pin's,
-// each marked where the site differs. Without the copy it says the pin's are
-// NSG's 2023 catalog snapshot and names the card's pin rulings the site
-// changed, from pin-rulings-flags.json beside this file.
+// each marked where the site differs. Without the copy it says the pin's may be
+// behind the site and names the card's pin rulings the site changed, from
+// pin-rulings-flags.json beside this file. A pin ruling the site has replaced
+// (`supersededBy`) is labeled with the ruling that replaced it.
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -232,7 +233,7 @@ function rulingsCopy() {
 
 const FLAGS = process.env.LOOKUP_RULINGS_FLAGS || join(dirname(fileURLToPath(import.meta.url)), "pin-rulings-flags.json");
 const FLAG_WORDS = { changed: "changed answer", cut: "answer cut in the pin", verified: "verified only on the site", gone: "gone (no site ruling matches it)" };
-const SNAPSHOT = "The cards pin's rulings are NSG's 2023 catalog snapshot and may be stale.";
+const MAY_BE_STALE = "The cards pin's rulings are a copy from cards' last rulings import and may be stale.";
 
 function printRulings(card, rulings, db) {
   const file = join(rulingsCopy(), "rulings-page.json");
@@ -266,17 +267,18 @@ function withCopy(card, rulings, db, copy) {
     }
     console.log("");
   });
-  console.log(`Cards pin rulings (cards ${db.tag}; NSG's 2023 catalog snapshot, read beside the site's above) (${rulings.length}):`);
+  console.log(`Cards pin rulings (cards ${db.tag}; cards' last rulings import, read beside the site's above) (${rulings.length}):`);
   rulings.forEach((r, i) => {
     const m = marks.get(String(i + 1));
     const at = [...new Set((m ?? []).map((x) => x.at))].join(", ");
     const kinds = [...new Set((m ?? []).flatMap((x) => x.kinds))].sort();
     let mark;
-    if (!m) mark = "! no netrunnerdb.com ruling matches it (replaced, removed, or worded too differently to match): the site's above are current";
+    if (r.supersededBy) mark = null; // its own line already says so
+    else if (!m) mark = "! no netrunnerdb.com ruling matches it (replaced, removed, or worded too differently to match): the site's above are current";
     else if (kinds.length) mark = `! changed on netrunnerdb.com: ${kinds.map((k) => FLAG_WORDS[k]).join(", ")}; site ruling ${at} above is current`;
     else mark = `= same as netrunnerdb.com ruling ${at} above`;
     const text = formatRuling(r, i + 1, db.sources).split("\n");
-    console.log([text[0], `     ${mark}`, ...text.slice(1)].join("\n"));
+    console.log((mark ? [text[0], `     ${mark}`, ...text.slice(1)] : text).join("\n"));
   });
 }
 
@@ -285,12 +287,12 @@ function withCopy(card, rulings, db, copy) {
 // flag list nrdb_rulings.py writes into this repo.
 function withoutCopy(card, rulings, db) {
   const list = existsSync(FLAGS) ? readJson(FLAGS) : null;
-  const notice = [`no local copy of netrunnerdb.com's rulings on this computer (/sync step 4 keeps one). ${SNAPSHOT}`];
+  const notice = [`no local copy of netrunnerdb.com's rulings on this computer (/sync step 4 keeps one). ${MAY_BE_STALE}`];
   if (!list) notice.push("The flag list (pin-rulings-flags.json) is missing, so this cannot say which of them the site changed.");
   else {
     const f = list.cards?.[card.id];
     const of = `flag list of ${list.asOf}, cards ${list.cardsTag}${list.cardsTag !== db.tag ? `, not ${db.tag}: ruling numbers may have moved` : ""}`;
-    if (!f) notice.push(`netrunnerdb.com matched all of ${card.title}'s pin rulings (${of}).`);
+    if (!f) notice.push(`netrunnerdb.com matched all of ${card.title}'s pin rulings not marked superseded (${of}).`);
     else {
       const rs = Object.entries(f.rulings ?? {}).map(([n, ks]) => `ruling ${n} (${ks.map((k) => FLAG_WORDS[k] ?? k).join(", ")})`);
       const nw = f.new ? `${f.new} question${f.new === 1 ? "" : "s"} on the site the pin lacks` : null;
@@ -309,8 +311,9 @@ function withoutCopy(card, rulings, db) {
 }
 
 // One ruling, numbered as the engine cites it (`card#n`, `(ruling n)`), with
-// its date, source, whether the NSG rules team verified it, and a cut
-// follow-up. Cards before TL-rulings-2 carry no source; only the verified mark.
+// its date, source, whether the NSG rules team verified it, a cut follow-up,
+// and, first, the ruling of the same card that replaced it. Cards before
+// TL-rulings-2 carry no source; only the verified mark.
 const SOURCE_KIND = { rules_team: "rules team", release_notes: "release notes", faq: "FAQ", mwl: "MWL", unattributed: "no source named" };
 function formatRuling(r, n, sources) {
   const clean = (s) => String(s ?? "").replace(/<[^>]+>/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^#+.*\n/, "").trim();
@@ -324,6 +327,7 @@ function formatRuling(r, n, sources) {
   ].filter(Boolean);
   const indent = (s) => clean(s).replace(/\s*\n\s*/g, "\n     ");
   const lines = [`  ${n}. ${head.join(" · ")}`];
+  if (r.supersededBy) lines.push(`     ! superseded by ruling ${r.supersededBy} below: do not rely on this one`);
   if (r.text !== undefined) lines.push(`     ${indent(r.text)}`);
   else lines.push(`     Q: ${indent(r.question)}`, `     A: ${indent(r.answer)}`);
   const urls = (r.sourceIds ?? []).map((id) => sources.get(id)?.url).filter(Boolean);

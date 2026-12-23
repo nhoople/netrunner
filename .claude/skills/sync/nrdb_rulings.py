@@ -11,8 +11,8 @@ The copy lives in ../upstream/netrunnerdb-rulings beside the workspace folder
 (the main meta checkout's folder, found through git, so this works from a meta
 worktree too). It is local only: the rulings' text belongs to Fantasy Flight
 Games and Null Signal Games, so it never goes into a repo, a PR, an artifact or
-the status page. Ruling text enters a repo only through TL-rulings-3's import
-step in the cards repo. Findings and tests paraphrase.
+the status page. Ruling text enters a repo only through the cards repo's import
+step, scripts/import_rulings.py. Findings and tests paraphrase.
 
 One request fetches https://netrunnerdb.com/en/rulings, which holds every
 ruling the card pages do (checked 2026-12-20), after robots.txt is read and
@@ -398,27 +398,37 @@ class Engine:
         f = self.rulings_dir / f"{cid}.json"
         return json.loads(f.read_text(encoding="utf-8")).get("rulings", []) if f.exists() else []
 
+    def current_rulings(self, cid: str | None) -> list[tuple[int, dict]]:
+        """(n, ruling) for the pin's rulings still in force. The cards import
+        keeps a ruling the site replaced in its place, with `supersededBy`, so
+        `card#n` never moves: skip it here, and the site is compared with the
+        ruling that replaced it."""
+        return [(n, r) for n, r in enumerate(self.pin_rulings(cid), 1) if "supersededBy" not in r]
+
 
 def match_pin(engine: Engine, cid: str | None, q: str, a: str, verified: bool) -> dict:
     """How one site pair stands against the cards pin, by TL-rulings-2's
     thresholds: `same`, `answer differs`, `answer cut in the pin`, or `not in
     the pin`; with the pin's ruling (`card#n`) and whether only the site marks
-    it verified."""
+    it verified. Where two pin rulings ask the same question, the one that
+    answers it wins: an old ruling often ends in a cut-off question that a
+    later ruling answers."""
     best = None
-    for n, r in enumerate(engine.pin_rulings(cid), 1):
+    for n, r in engine.current_rulings(cid):
         ops = ours_pairs(r)
         if not ops and r.get("text"):
             t = plain(r["text"]).strip()
             s = sim(t, f"{q} {a}")
-            if s >= 0.4 and (best is None or s > best[0]):
-                best = (s, n, "same", r)
+            if s >= 0.4 and (best is None or (s, True) > best[0]):
+                best = ((s, True), n, "same", r)
             continue
         for oq, oa in ops:
             s = sim(oq, q)
-            if s < 0.6 or (best is not None and s <= best[0]):
+            rank = (s, oa is not None)
+            if s < 0.6 or (best is not None and rank <= best[0]):
                 continue
             kind = "answer cut in the pin" if oa is None else ("same" if sim(oa, a) >= 0.5 else "answer differs")
-            best = (s, n, kind, r)
+            best = (rank, n, kind, r)
     if best is None:
         return {"pin": None, "kind": "not in the pin", "verifiedOnlyOnSite": verified}
     _, n, kind, r = best
@@ -546,8 +556,8 @@ def report_changes(changes: list[dict], engine: Engine) -> None:
         for t in tests:
             print(f"         {t}")
     if changes:
-        print("   Each change above is a findings row: owned by the CR audit area of its rule (the card's abilities name"
-              " the rules they model), paraphrased, naming the tests listed. Quote no ruling text into a repo, PR or page.")
+        print("   Report these together as one \"rulings update\" findings row (the sync skill's step 4 says how):"
+              " the cards, the tests listed, and each change paraphrased. Quote no ruling text into a repo, PR or page.")
 
 
 def plural(n: int, word: str) -> str:
@@ -561,7 +571,7 @@ def report_pin(titles: dict, engine: Engine, detail: bool) -> None:
     print(f"   Against the cards pin ({engine.tag or 'no engine vendor/'}): {len(kinds['not in the pin'])} question-and-answer pairs not in it"
           f" ({plural(len({x[0]['title'] for x in kinds['not in the pin']}), 'title')}), {len(kinds['answer differs'])} answers differ,"
           f" {len(kinds['answer cut in the pin'])} answers the pin cuts, {len(ver)} marked verified only on the site."
-          f" TL-rulings-3 imports them.{'' if detail else ' (--against-pin lists them)'}")
+          f" The cards repo's scripts/import_rulings.py brings them in.{'' if detail else ' (--against-pin lists them)'}")
     if not detail:
         return
     for name, xs in (*kinds.items(), ("verified only on the site", ver)):
@@ -583,7 +593,8 @@ def pin_flags(titles: dict, engine: Engine) -> dict:
     `cut` (the pin cut an answer the site gives), `verified` (only the site
     marks it rules-team verified), `gone` (no site question matches it:
     replaced, removed, or worded too differently for the 0.6 match), and
-    `new`, the site's questions the pin lacks. Ids, numbers and kinds only."""
+    `new`, the site's questions the pin lacks. A pin ruling marked
+    `supersededBy` is never flagged. Ids, numbers and kinds only."""
     site: dict[str, dict[str, set]] = {}
     new: dict[str, int] = {}
     for rec in titles.values():
@@ -606,7 +617,7 @@ def pin_flags(titles: dict, engine: Engine) -> dict:
     out: dict[str, dict] = {}
     for cid in sorted(set(engine.ruled_cards()) | set(new)):
         rulings = {}
-        for n in range(1, len(engine.pin_rulings(cid)) + 1):
+        for n, _ in engine.current_rulings(cid):
             ks = site.get(cid, {}).get(str(n))
             if ks is None:
                 rulings[str(n)] = ["gone"]
@@ -748,7 +759,7 @@ def issue_body(flags: dict, counts: dict, changes: list[dict] | None, engine: En
         f"The weekly comparison of {PAGE} with the cards data at the README pin (cards {engine.tag}),"
         " by `.github/workflows/rulings-behind.yml`. It names card ids, cards pin ruling numbers and kinds of"
         " change only, never ruling text: read the rulings on the site, or with"
-        " `lookup card <id> --rulings` on a computer with the local copy. TL-rulings-3 imports them into the cards data.",
+        " `lookup card <id> --rulings` on a computer with the local copy. The cards repo's `scripts/import_rulings.py` brings them in.",
         "",
         f"<!-- status -->**Last run:** {when}, [run]({run_url}): {status}<!-- /status -->",
         "",
