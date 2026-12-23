@@ -16,6 +16,8 @@ The Comprehensive Rules (CR) have their own list, because there are many small o
 | [6](#6-sabotage-puts-a-known-card-in-archives-faceup) | jinteki.net | fix | A sabotaged card the Runner has seen goes to Archives faceup; the rule says facedown | Sure of the rule; it may be deliberate on their side | hold: may be deliberate | to review |
 | [7](#7-an-empty-ruling-on-cold-read) | Null Signal's rules team | fix | Cold Read shows a verified ruling with no text | Sure | send, with 1 and 4 | to review |
 | [8](#8-two-net-shields-and-one-damage) | Null Signal's rules team | fix | A new verified ruling says that a second Net Shield cannot prevent more of the same damage; we find no rule for that | Not sure: it is newer than the CR we follow, so the CR may be about to change | send, as a question with 1 and 4: our game follows the ruling | to review |
+| [9](#9-eru-ayase-pessoa-and-divide-and-conquer) | Null Signal's rules team | fix | A verified ruling gives Eru Ayase-Pessoa's extra access when Divide and Conquer breaches HQ; the card gives it for R&D only | Sure: read on the printed card | send, with 1 and 4 | to review |
+| [10](#10-maxwell-james-in-any-window) | Null Signal's rules team | fix | A ruling lets Maxwell James be used all turn; the card now allows only the next paid ability window | Sure: read on the printed card. The ruling is not verified | send, with 1 and 4 | to review |
 
 **Recommended** is what the session that filed it would do. **Decision** is `to review`, `send` (Nathaniel wants it sent), `sent` (with the date and a link), `no` (with why, if he gave a reason) or `fixed` (they fixed it first). Only Nathaniel sets `send` or `no`. The plan status page draws this table and the CR's, so a Decision starts with one of those words.
 
@@ -83,6 +85,20 @@ Each one was checked on 2026-12-22 against the project's own source or our copy 
 - **How we know:** two separate readings of the CR at 26.03 came to the same answer, and neither found a rule that makes one copy use up the other's condition. The ruling is seven months newer than that version. Our game follows the ruling (Nathaniel, 2026-12-23).
 - **What to suggest:** name the rule the ruling rests on, or add one.
 - **Draft:** "The new ruling on Net Shield says two copies cannot both prevent damage from the same source. Which CR rule stops the second copy? 9.9.5a seems to let each copy meet its own condition."
+
+### 9. Eru Ayase-Pessoa and Divide and Conquer
+
+- **What is wrong:** a verified ruling on Divide and Conquer (2023-10-01) says Eru Ayase-Pessoa gives an additional access when that event breaches HQ. Eru's printed ability names only a breach of R&D during a run on Archives.
+- **How we know:** the card's text, and Eru's own ruling (2023-10-09), which asks the same question about R&D. "HQ" may be a slip for "R&D".
+- **What to suggest:** change HQ to R&D in the question, or change the answer to no.
+- **Draft:** "The Divide and Conquer ruling dated 2023-10-01 says Eru Ayase-Pessoa adds an access when breaching HQ. Eru's text names only R&D. Should the question say R&D, as the ruling on Eru's own page does?"
+
+### 10. Maxwell James in any window
+
+- **What is wrong:** a ruling on Maxwell James (2017-05-02, not verified) allows its ability in any paid ability window of a turn with a successful run on HQ. The current text allows it only during the next paid ability window after such a run ends.
+- **How we know:** the card's text in the current catalog.
+- **What to suggest:** replace or remove the ruling.
+- **Draft:** "The Maxwell James ruling dated 2017-05-02 describes older wording. The current text limits the ability to the next paid ability window after a successful run on HQ ends. Could the ruling be removed or updated?"
 
 ## Adding one
 
