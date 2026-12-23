@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-Nothing.
+- **Does Perfect Recall stop the Runner from trashing a copy they cannot see?** After the Corp reveals a card with it, the Runner cannot trash copies of that card for the rest of the run. Clan Vengeance trashes cards from HQ at random, and Light the Fire! trashes unrezzed cards in a server's root, so either could hit a hidden copy. The printed text with CR 1.2.2 ("cannot" wins) protects the copy. The rules team's verified ruling, dated 2026-04-10 and newer than CR v26.03, says that it is trashed as usual, because the ban does not reach a card the Runner cannot recognize. No CR rule covers a hidden card, and no other ruling on netrunnerdb.com settles it. Recommended: follow the ruling; protecting the copy would also tell the Runner what the hidden card is. A copy the Runner can see stays protected either way. Blocks two tests in TL-rulings-3b (`clan-vengeance#1`, `light-the-fire#9`), not the slice.
 
 ## Why
 
