@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-Nothing.
+- **Parasite: can it trash its host ice after that ice is derezzed?** (TL-rulings-3; nothing waits on it.) The ruling says no: derezzed ice has no strength, so Parasite keeps gaining virus counters but cannot trash the ice until it is rezzed again. The rules team updated it on 2026-09-18, after CR v26.03, with the same answer as the 2017 FAQ. The CR leans the other way: an inactive card keeps its printed characteristics, so derezzed ice would keep its strength and Parasite could trash it (CR 1.8.4b, 3.4.4). It is not clear, though: that rule's list does not name strength, and of the two checkers one called it a gap and the other a conflict. (A) Follow the ruling: the engine, which trashes the ice today, changes in area 11, where it is already filed with a skipped test. (B) Follow the CR: the engine stays as it is, and the skipped test and its findings row go. Recommended: A. The rules team confirmed it this September, and the CR does not settle it.
 
 ## Why
 
