@@ -24,6 +24,7 @@ Added by this guide:
 - **One shape each.** Every faction owns one shape (table below). A scene must be recognisable in greyscale and at phone size from that shape alone.
 - **Not all neon and rain.** The setting includes sunny parks, oceans, the Moon, and orbit. Rain and neon belong to Criminal.
 - **A future that could happen.** One of the artists who shaped the original look [says](https://web.archive.org/web/20161011085853/https://www.fantasyflightgames.com/en/ffg_blog/20790/original_content) designs should be believable as a later version of our own world, and that small details tell the story.
+- **Null Signal for the look, Fantasy Flight for the character.** Null Signal's art is the current game, so follow it for how things look. Use Fantasy Flight's older articles for who a faction is.
 
 ## At a glance
 
@@ -39,7 +40,7 @@ Added by this guide:
 | Shaper | curious, playful, skilled | hand-drawn curve | workbench and light drawings | `#4FDB62` | mixed soft colours | strong |
 | Adam | built, bound, waking | riveted plate | repaired plating | `#BDB14C` | cyan from inside | medium |
 | Apex | hungry, alien, relentless | tendril | growth closing in | `#F0404A` | burning orange core | medium |
-| Sunny Lebeau | professional, prepared, warm | shield and sweep | security console floor | `#B6A9CF` | teal screens | medium |
+| Sunny Lebeau | professional, prepared, warm | shield and sweep | high office at night | `#B6A9CF` | teal screens | medium |
 | Neutral Runner | open, unclaimed, ready | hexagon | bare grid | `#D3DCE6` | none | thin |
 
 Evidence is **strong** where many cards and Null Signal's own writing agree, **medium** where it rests on a dozen or so cards, and **thin** where there is little to go on. The accents are the ones in the current mock.
@@ -52,7 +53,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A violet frame around pictures of large, smooth, exactly made things: a [great round machine glowing gold](https://netrunnerdb.com/en/card/30035), a [white spherical station](https://netrunnerdb.com/en/card/35035), an [undersea base](https://netrunnerdb.com/en/card/33095). Interiors are clean, bright, and staffed ([Wage Workers](https://netrunnerdb.com/en/card/34033)). There is glamour too, in the [Poétrï fashion house](https://netrunnerdb.com/en/card/35036). Its netspace is rings and ripples of sound ([Echo](https://netrunnerdb.com/en/card/33035), [Wave](https://netrunnerdb.com/en/card/33037), [Pulse](https://netrunnerdb.com/en/card/33099)).
 
-**From Fantasy Flight's era.** The setting's co-creator [describes](https://web.archive.org/web/20151022043231/https://www.fantasyflightgames.com/en/products/the-worlds-of-android/) a company of cold steel and numbers, invented as the opposite of Jinteki. Its own expansion [stresses](https://web.archive.org/web/20161012090930/https://www.fantasyflightgames.com/en/ffg_blog/23809/original_content) efficiency above all. That is colder than the glamour in recent cards.
+**From Fantasy Flight's era.** The setting's co-creator [describes](https://web.archive.org/web/20151022043231/https://www.fantasyflightgames.com/en/products/the-worlds-of-android/) a company of cold steel and numbers, invented as the opposite of Jinteki. Its own expansion [stresses](https://web.archive.org/web/20161012090930/https://www.fantasyflightgames.com/en/ffg_blog/23809/original_content) efficiency above all. That is colder than recent cards, so we keep the warm copper light: it matches the gold on those cards and helps tell this scene from Criminal's.
 
 **Draw.** A skyline of round hulls and spheres at different sizes, joined by straight walkways. Tight panel seams, evenly spaced. Small copper lights in exact rows, and one large ring lit from within.
 
@@ -166,7 +167,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **From Fantasy Flight's era.** His designer [explains](https://web.archive.org/web/20150916073700/https://www.fantasyflightgames.com/en/news/2015/9/15/adam/) that he does not know who made him or why he must run. His three directives are a normal bioroid's, tampered with: two are twisted, and the third, reporting back to Haas-Bioroid, has been replaced entirely.
 
-**Draw.** Worn metal plates with rivets and weld seams, in olive and brass. Three plates are marked out and still sealed, for the three directives he starts with. A fourth has been pried open, and cyan light comes from inside.
+**Draw.** Worn metal plates with rivets and weld seams, in olive and brass. Three plates are marked out, for the three directives he starts with. All three have been tampered with: two were cut open and welded shut again, and the third was swapped for a plate that does not match. A fourth has been pried open, and cyan light comes from inside.
 
 **Card back and effects.** Overlapping plates around a cog. Movement is mechanical and stepped, with one small hesitation.
 
@@ -194,11 +195,11 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **From Fantasy Flight's era.** Her designer [describes](https://web.archive.org/web/20150902080202/https://www.fantasyflightgames.com/en/news/2015/9/1/sunny-lebeau/) someone driven by duty to her two children, her partner, and her employer. She attacks: she is explicitly not the defender who sits at a console in a server room. She works high up in the Globalsec tower, and has a little pink in her nails and hair.
 
-**Draw.** A dark, tidy control-room floor with a slow radar sweep and a few tracked points. Violet edge lighting, teal readouts. One warm lamp in a corner, left on for her.
+**Draw.** The floor of a dark, tidy office high in the Globalsec tower at night, with the city faint and far below the windows. A slow radar sweep with a few tracked points crosses the floor. Violet edge lighting, teal readouts. One warm lamp in a corner, left on for her.
 
 **Card back and effects.** A shield outline with one sweep line. Movement is steady and regular, like equipment that is maintained.
 
-**Avoid.** Police or military insignia, camouflage, and grey so plain that it reads as neutral.
+**Avoid.** Rows of consoles, which belong to the defender she is not. Avoid police or military insignia, camouflage, and grey so plain that it reads as neutral.
 
 ### Neutral Runner
 
@@ -236,10 +237,6 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 
 - **Haas-Bioroid against Criminal.** Keep both accents and rely on shape, or move one of them. Recommended: draw both scenes first, then decide.
 - **Apex as netspace.** It breaks the "backgrounds are places" rule on purpose.
-- **Sunny's floor.** The guide draws a control room, but her designer says she is not the person at the console. Recommended: a high office at night in the Globalsec tower, keeping the violet edge light, the teal readouts, and the one warm lamp.
-- **Adam's plates.** The guide seals three plates for his three directives. In the story all three have been tampered with. Recommended: show two re-welded and one swapped for a plate that does not match, and keep the fourth pried open.
-- **Haas-Bioroid's warmth.** Fantasy Flight's version is cold steel, and ours has warm copper as its second light. Recommended: keep the copper, because it matches the gold light on recent cards and helps tell this scene from Criminal's.
-- **When the two eras disagree.** Recommended: follow Null Signal for how things look, because its art is the current game, and use Fantasy Flight's articles for who a faction is.
 - **The second lights** are described in words. Their exact colours are chosen when each scene is drawn.
 
 ## Where this comes from
