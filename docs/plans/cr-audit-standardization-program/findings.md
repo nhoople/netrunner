@@ -1403,7 +1403,7 @@ Area 11 was added on 2026-11-14. It takes the two jnet findings that had no area
 | 11 Turn structure | Deuces Wild: the second mode is not chosen after the first resolves. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
 | 11 Turn structure | Warden Fatuma: the subroutine order is wrong. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
 | 11 Turn structure | Encore: two Encores give one additional turn. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
-| 11 Turn structure | Climactic Showdown: with no server chosen the Runner still gets the 2 extra accesses on HQ. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
+| 11 Turn structure | Climactic Showdown: with no server chosen the Runner still gets the 2 extra accesses on HQ. 1 skipped test (ruling). The fix follows the ruling over CR 1.2.4 and 1.16.11b (decision 2026-12-23) | TL-rulings-2 (engine #1276) | rulings | 1.2.1 | open |
 | 11 Turn structure | Building Blocks: 419 never lets the barrier be exposed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.21.4 | open |
 | 11 Turn structure | Kill Switch: an agenda accessed in R&D is not revealed. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 1.21.7 | open |
 | 11 Turn structure | Disrupter: it is not offered when the trace initiates. 1 skipped test (ruling) | TL-rulings-2 (engine #1276) | rulings | 10.8.6a | open |
