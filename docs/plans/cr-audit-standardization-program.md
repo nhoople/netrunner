@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-Nothing.
+- **Add 44 tests to the engine's list of known problems, or skip them?** TL-survivors-3a's new tests hit a bug area 13 already owns: while a player looks at cards from a deck, the engine lists those cards in no zone (CR 4.1.2b). (A) Add an entry for each test, tagged area 13: the tests run and guard everything else they check, and area 13 removes the entries with the fix, as you accepted for Accelerated Beta Test on 2026-11-21. (B) Skip the 44 tests, which then check nothing until area 13. Recommended: A. Blocks TL-survivors-3a's first PR.
 
 ## Why
 
