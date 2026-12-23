@@ -4,9 +4,9 @@
 
 ## Where it stands
 
-**Status:** paused. Updated 2026-12-07.
+**Status:** paused. Updated 2026-12-23.
 
-U0 (game #302) and the automatic-passing leak fix (engine #934, game #304) are done, and the plan was grilled on 2026-11-23. It waits for the [repository layout plan](done/repo-layout.md) and then the whole [CR audit program](cr-audit-standardization-program.md). U1, play from the board, is next when they are done. It starts by playing clickable layout prototypes before the layout is fixed (see [Not yet decided](#not-yet-decided)). Sound came back into the plan on 2026-12-07 as slice U8, after U7.
+U0 (game #302) and the automatic-passing leak fix (engine #934, game #304) are done, and the plan was grilled on 2026-11-23. It waits for the [repository layout plan](done/repo-layout.md) and then the whole [CR audit program](cr-audit-standardization-program.md). U1, play from the board, is next when they are done. It starts by playing clickable layout prototypes before the layout is fixed (see [Not yet decided](#not-yet-decided)). Sound came back into the plan on 2026-12-07 as slice U8, after U7. Faction themes joined U7 on 2026-12-23 (see [Decisions](#decisions-for-a-human)).
 
 ## Waiting on you
 
@@ -108,7 +108,7 @@ Not adopted:
 | Main button | The step's default action, the "Waiting for Corp" or "Waiting for Runner" state, and the space bar, in one place | U2, U3, U5 |
 | Step names | One table that turns rule step ids into plain words | U2, U3, U6 |
 | Card text | Printed text fetched once per card by its code and cached in the client | U4, U5, U6 |
-| Design tokens | Palette, spacing, radii, and motion timing as custom properties on `:root` | All; settled in U7 |
+| Design tokens | Palette, spacing, radii, and motion timing as custom properties on `:root`. The faction colours are one set per side, chosen by that side's identity | All; settled in U7 |
 
 ## Slices
 
@@ -124,7 +124,7 @@ Sizes: **S** ≈ half a session, **M** ≈ one session, **L** ≈ two or three. 
 | U4 | **Every zone, and card detail** | to do |  | M | Identity panels with credits, clicks, tags, and agenda points. The opposing hand as a fan of backs with a count. R&D, the stack, Archives, and the heap as piles that open to show what that seat may see, with a facedown count for Archives. Score areas, set-aside and removed-from-game cards, hosted cards on their host, counters and advancement on cards. Card backs for hidden cards. A zoom view with the printed text, which the client fetches once per card and caches instead of receiving it in every update. A spectator layout: the Corp at the top, the Runner at the bottom, both hands as backs with counts (CR 10.2.2a), and no primary button, stops, or targets. The run view, pending column, log, and motion show for a spectator as they do for a player | 9, 10, 11 |
 | U5 | **Choices and targets** | to do |  | M | Pending abilities and the open choice sit in a column of source cards at the side, newest on top, and simultaneous triggers are ordered there. A trace, a cost choice, and a "choose a card" each get a prompt that names the source card. Legal targets light up on the board and are chosen by clicking them | Rest of 1 |
 | U6 | **Log and motion** | to do |  | M | A log in plain sentences, in a side drawer that can be closed, naming only cards that seat may see. Cards move between zones with short transitions, so a draw, install, trash, or access is seen. The last change on the board is marked | 8, 13 |
-| U7 | **Fit the frame, and our look** | to do |  | M | The final fit from a sideways phone frame to a desktop one without scrolling, with touch-sized targets; every earlier slice already works at both sizes. This is the layout the Discord Activity frame will use. The project's own visual pass lands here: palette, card backs, panel style. The Discord SDK itself stays in Phase 6 | 12 |
+| U7 | **Fit the frame, and our look** | to do |  | M | The final fit from a sideways phone frame to a desktop one without scrolling, with touch-sized targets; every earlier slice already works at both sizes. This is the layout the Discord Activity frame will use. The project's own visual pass lands here: palette, card backs, panel style, and the faction themes: each side's colours and background follow its identity's faction (see [Decisions](#decisions-for-a-human)). A menu holds an "About and licences" panel. The Discord SDK itself stays in Phase 6 | 12 |
 | U8 | **Sound** | to do |  | M | Short sounds for the events U6 animates: draw, install, rez, play, run start, ice encountered, access, score, steal, trash, damage, and the turn passing. A sound plays only for an event that seat may see, and never tells two hidden things apart: a facedown install sounds the same whatever the card is (CR 10.2.2a). A spectator hears what its view shows. Volume and mute in one control, kept per device. Sound is never the only cue: each event is also seen on the board or in the log (WCAG 1.3.3). Our own sounds, not Arena's | None; new |
 
 Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7 → U8. U1 starts after the repository layout plan and the CR audit program are done. U1 and U2 together are the first point at which a turn is playable without the list. U4 can move ahead of U3 if a played match shows missing zones hurt more than the run view.
@@ -172,6 +172,9 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7 → U8. U1 sta
 - **Printed text.** *Decided 2026-11-23.* Fetched once per card by its code and cached, in U4. U0 measured it at about 9% of each seat update, repeated for every copy. It reveals nothing new, because a seat only asks for cards it has already been shown (CR 10.2.2a).
 - **Design plugins.** *Decided 2026-11-23; accessibility changed 2026-11-27.* frontend-design sets visual direction while each slice builds. UI Design Review reviews each slice's `play-check` screenshots before its PR, and the slice fixes what it ranks highest. Accessibility is checked by axe-core, the open-source engine behind the Axe plugin, which `play-check` runs on every seat's page at every screenshot (WCAG 2.2 A and AA, including target size). It needs no account; the Axe plugin needs a Deque account, which the project does not have. axe-core does not judge keyboard play, so U1 and U2 add keyboard browser tests. Design is used only for wording (plain step names in U2, log sentences in U6) and for design tokens in U7.
 - **Card images.** The host sends each visible card's link on Null Signal Games' image host (`card-images.netrunnerdb.com`), and clients load and cache the image from there. The game does not store or serve image files. A link names the card, so it is sent only where the title is (CR 10.2.2a).
+- **Faction themes.** *Decided 2026-12-23, from a mock.* In U7, each side's colours and background follow the faction of its identity, so a match looks like its matchup. The Corp's background is a skyline and the Runner's is the ground under the rig, both our own drawings. Neutral is grey on both sides, so colour always means a faction. A theme shows only the identity's faction, which both players can see, and a facedown card's back takes its owner's theme, never the card's own faction (CR 10.2.2a). Colour is never the only cue, and every theme meets the same contrast checks. The player does not pick a theme.
+- **Null Signal Games' symbols and logos.** *Decided 2026-12-23.* The board may use Null Signal's game symbols and faction logos (CC BY-ND 4.0) in its panels, buttons, and labels, on the same screen as card images from either publisher. Their [terms](https://nullsignal.games/about/nsg-visual-assets/) bar using the symbols "in combination" with card art and do not define it. Nathaniel reads that as making one piece out of both, or making custom cards. So: never draw a symbol or logo over card art, never build a card face or card back from them, never redraw them (recolouring is fine), and credit them in About. jinteki.net does the same: symbols in its player panels beside card images from both publishers. That is precedent, not permission, and Null Signal has not been asked. If they object, the symbols are swapped for our own.
+- **About and licences.** *Decided 2026-12-23.* The menu has an "About and licences" panel, on desktop and phone, in U7. It carries what the repos' `NOTICE` files say: the game is unofficial and not endorsed by Null Signal Games, Fantasy Flight Games, R. Talsorian Games, or Wizards of the Coast; the Netrunner and Android trademarks; and that card text, rules text, and card images are not relicensed. It credits each borrowed asset with its source, its licence, a link, and what we changed: symbols, logos, fonts, and the sounds from U8. It names our own MIT licence and links the full licence texts of the open-source packages shipped to the browser, taken from the build and not typed by hand. A test fails if a shipped asset or package has no entry. Phase 6 adds a privacy notice there when sign-in arrives.
 
 ## Not yet decided
 
@@ -195,7 +198,7 @@ Order: U0 → AP → U1 → U2 → U3 → U4 → U5 → U6 → U7 → U8. U1 sta
 
 - Discord sign-in, the embedded app SDK, matchmaking, the deck library, and deployment. Those are Phase 6.
 - A deck builder. Decks come from NetrunnerDB, per the Phase 6 design.
-- Themes, cosmetics, emotes, music, and a turn timer.
+- Themes other than the faction themes in U7, cosmetics, emotes, music, and a turn timer.
 - Arena's art, card frames, fonts, effects, sounds, and exact layout. The reference is how it plays.
 - Changes to the verification table. Those are in the [verification table plan](done/verification-table.md).
 - A second layout, or letting the player choose one. Revisit after Done if playing shows a need.
