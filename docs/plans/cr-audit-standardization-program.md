@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-- **Add 44 tests to the engine's list of known problems, or skip them?** TL-survivors-3a's new tests hit a bug area 13 already owns: while a player looks at cards from a deck, the engine lists those cards in no zone (CR 4.1.2b). (A) Add an entry for each test, tagged area 13: the tests run and guard everything else they check, and area 13 removes the entries with the fix, as you accepted for Accelerated Beta Test on 2026-11-21. (B) Skip the 44 tests, which then check nothing until area 13. Recommended: A. Blocks TL-survivors-3a's first PR.
+Nothing.
 
 ## Why
 
@@ -855,6 +855,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-23 | DJ Fenris keeps the 2026-12-07 decision: the hosted identity returns to the pile outside the game (CR 1.5.4b), and the restored ruling that removes it from the game is saved as outdated | Nathaniel ("Use recommendations", in the TL-rulings-3 session). The same ruling lets a reinstalled DJ Fenris host that identity again, so play comes out the same |
 | 2026-12-23 | Drop TL-commit-gate | Nathaniel ("Yes to both"). Since 2026-12-19, 30 of 89 engine PR check runs failed and only one on a quick check, a Dependabot type error that a commit hook here would not catch. None of the 73 recorded push gate runs failed on a quick check alone, and none of the 11 PR check runs in the game, cards and CR data repos failed |
 | 2026-12-23 | Run a first batch of TL-survivors-3 (17 files) now as TL-survivors-3a, ahead of area 15 and beside FX-run-card-ids | Nathaniel ("Yes to both"). Most of the weekly limit was unused the day before its reset, the batch only adds tests, and it takes files FX-run-card-ids does not change |
+| 2026-12-23 | TL-survivors-3a adds its 44 tests that hit area 13's no-zone bug to the engine's list of known problems (`tests/baselines/invariants.json`), one entry each, tagged area 13, rather than skipping them | Nathaniel ("Use recommendations"). While a player looks at cards from a deck, the engine lists those cards in no zone (CR 4.1.2b). With an entry, each test still runs and guards everything else it checks, and area 13 removes the entries with the fix, as for Accelerated Beta Test (2026-11-21) |
 
 ## Not yet decided
 
