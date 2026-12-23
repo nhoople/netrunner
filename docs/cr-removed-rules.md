@@ -22,7 +22,7 @@ The last column paraphrases only the outdated part of each ruling; the rest of i
 | 26.03 | Bad publicity credits went into the Runner's credit pool | They go to the bad publicity fund, which is not part of the credit pool (6.3.3, 10.6.2) | Nasir Meidan loses bad publicity credits when his ability resolves (2025-01-18) |
 | 26.03 | Only swaps were stopped from putting a second region in a server's root | Any effect that moves an installed card between servers is stopped too (3.6.5e) | None found |
 | 26.03 | The Illicit subtype | Removed. Cards that can give the Corp bad publicity have Liability instead (2.16.7) | None found |
-| 25.04 | When the ice at the Runner's position was uninstalled or moved, that position was gone at once and the run's timing step changed | The position stays until the Runner leaves it (6.2.4, 10.3.1i) | None found |
+| 25.04 | When the ice at the Runner's position was uninstalled or moved, that position was gone at once and the run's timing step changed | The position stays until the Runner leaves it (6.2.4, 10.3.1i) | ZATO City Grid (2023-03-25): it is still right that the new ice is not approached, but not that the Runner's position moves inward |
 | 25.04 | No paid ability window before the Runner approached the outermost ice | There is one in the Initiation Phase (6.9.1e) | None found |
 | 25.04 | A static ability could prevent an effect | Those cards were reworded as interrupts, and the rule was removed (9.9.5) | None found |
 | 24.02 | A card that entered the root of a breached server had to be accessed | The Runner decides whether it becomes a candidate (7.4.6a) | Toshiyuki Sakai's old answer, dated 2017-04-09 and not verified. The current one (2025-06-06) follows the new rule |
