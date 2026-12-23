@@ -1,0 +1,225 @@
+# Faction art and theme guide
+
+What each faction should look and feel like on our table, so that every background, card back, panel, and effect is drawn from the same page. It serves the faction themes in slice U7 of the [product UI plan](plans/product-ui.md), and does not change what that plan decided.
+
+**Status: approved as the direction, 2026-12-23.** "What the art shows" is research, and "Draw" is what to make from it. The questions under [Not yet decided](#not-yet-decided) are still open.
+
+## Rules for every faction
+
+Already decided in the [plan](plans/product-ui.md#decisions-for-a-human):
+
+- The Corp's background is a **skyline**. The Runner's is **the ground under the rig**.
+- Everything is our own drawing. Neutral is grey on both sides, so colour always means a faction.
+- A facedown card's back takes its **owner's** theme, never the card's own faction (CR 10.2.2a).
+- Colour is never the only cue, and every theme passes the same contrast checks.
+- Null Signal's symbols are never drawn over card art, never redrawn, and never part of a card face or back.
+
+Added by this guide:
+
+- **Cards are for mood, not for copying.** The links below show what a faction feels like. Do not trace them, reuse their composition, or embed them. If someone could name the card a scene came from, change the scene.
+- **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace belongs to effects: runs, ice, and card backs.
+- **Corps are places, Runners are people.** Corp identities mostly show buildings and landscapes, and Runner identities show a person. We draw no people, so a Runner's ground should look as if that person had just been there.
+- **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. Keep the scene close to the dark table (`#07090E`) and let the accent light a few things in it.
+- **Quiet in the middle.** Cards cover the centre. Put detail along the horizon and the edges, and keep small bright points away from text.
+- **One shape each.** Every faction owns one shape (table below). A scene must be recognisable in greyscale and at phone size from that shape alone.
+- **Not all neon and rain.** The setting includes sunny parks, oceans, the Moon, and orbit. Rain and neon belong to Criminal.
+
+## At a glance
+
+| Faction | In three words | Its shape | Scene | Accent | Second light | Evidence |
+|---|---|---|---|---|---|---|
+| Haas-Bioroid | exact, polished, uncanny | circle and sphere | smooth round hulls | `#A58CFF` | warm copper | strong |
+| Jinteki | serene, living, dangerous | ribbed dome and branch | gardens under glass | `#FF5B68` | leaf green | strong |
+| NBN | dazzling, watchful, false | mast and beam | broadcast towers and screens | `#FFC83D` | cold white | strong |
+| Weyland Consortium | massive, blunt, permanent | long diagonal girder | elevated structure and traffic | `#6DBE94` | work-light orange | strong |
+| Neutral Corp | anonymous, orderly, closed | square block | walled city at night | `#BDB6AD` | pale amber windows | medium |
+| Anarch | furious, handmade, together | jagged crack | broken ground and embers | `#FF7F36` | ember red | strong |
+| Criminal | sleek, cool, for hire | vertical streak | wet street at night | `#5AA3FE` | one magenta sign | strong |
+| Shaper | curious, playful, skilled | hand-drawn curve | workbench and light drawings | `#4FDB62` | mixed soft colours | strong |
+| Adam | built, bound, waking | riveted plate | repaired plating | `#BDB14C` | cyan from inside | medium |
+| Apex | hungry, alien, relentless | tendril | growth closing in | `#F0404A` | burning orange core | medium |
+| Sunny Lebeau | professional, prepared, warm | shield and sweep | security console floor | `#B6A9CF` | teal screens | medium |
+| Neutral Runner | open, unclaimed, ready | hexagon | bare grid | `#D3DCE6` | none | thin |
+
+Evidence is **strong** where many cards and Null Signal's own writing agree, **medium** where it rests on a dozen or so cards, and **thin** where there is little to go on. The accents are the ones in the current mock.
+
+## Corps
+
+### Haas-Bioroid
+
+**Who they are.** The leader in artificial intelligence, cybernetics, and bioroids, the androids that seem almost human. They sell precision and reliability. The unease comes from how perfect it all is, and from who does the work.
+
+**What the art shows.** A violet frame around pictures of large, smooth, exactly made things: a [great round machine glowing gold](https://netrunnerdb.com/en/card/30035), a [white spherical station](https://netrunnerdb.com/en/card/35035), an [undersea base](https://netrunnerdb.com/en/card/33095). Interiors are clean, bright, and staffed ([Wage Workers](https://netrunnerdb.com/en/card/34033)). There is glamour too, in the [Poétrï fashion house](https://netrunnerdb.com/en/card/35036). Its netspace is rings and ripples of sound ([Echo](https://netrunnerdb.com/en/card/33035), [Wave](https://netrunnerdb.com/en/card/33037), [Pulse](https://netrunnerdb.com/en/card/33099)).
+
+**Draw.** A skyline of round hulls and spheres at different sizes, joined by straight walkways. Tight panel seams, evenly spaced. Small copper lights in exact rows, and one large ring lit from within.
+
+**Card back and effects.** Concentric machined rings. Movement is smooth, even, and stops exactly.
+
+**Avoid.** Rows of office towers. They do appear on older cards ([Cybernetics Division](https://netrunnerdb.com/en/card/08050)), but they could be any company. Also avoid dirt, damage, and anything uneven.
+
+### Jinteki
+
+**Who they are.** Biotech and clones, with a secretive streak. They present themselves as healing and nature, and defend themselves with traps that kill.
+
+**What the art shows.** A red frame around mostly green and white pictures: a [formal garden under a dome](https://netrunnerdb.com/en/card/30043), [ribbed white shells among plants](https://netrunnerdb.com/en/card/35047), a [golden patterned dome](https://netrunnerdb.com/en/card/35046), a [domed Moon campus](https://netrunnerdb.com/en/card/36036). Labs glow teal and hold bodies in tanks ([Moon Pool](https://netrunnerdb.com/en/card/33042)). Its netspace is alive: [a deep-sea creature](https://netrunnerdb.com/en/card/33044), [insects](https://netrunnerdb.com/en/card/34042), [forest](https://netrunnerdb.com/en/card/35054).
+
+**Draw.** Ribbed glass domes with trees inside pressing against the glass, one twisting old tree in silhouette, still water in front. Green light inside the domes; red only in blossom, lanterns, and the sky's edge. Lovely first, unsettling second.
+
+**Card back and effects.** Branches or veins growing from one point. Movement is slow growth, then one sudden strike.
+
+**Avoid.** Empty domes: the plants are the point. Avoid stock "Japanese" decoration. The company is worldwide, and recent cards place it in Southeast Asia, Brazil, the Arctic, and on the Moon.
+
+### NBN
+
+**Who they are.** News, entertainment, advertising, and the network everyone uses. They know everything about you, and decide what happened.
+
+**What the art shows.** A yellow frame and two moods. The loud one is show business: a [broadcast tower over neon gardens](https://netrunnerdb.com/en/card/30051), a [tower ringed by searchlights](https://netrunnerdb.com/en/card/35057), [giant holographic stars](https://netrunnerdb.com/en/card/35060). The quiet one is censorship: the [Editorial Division](https://netrunnerdb.com/en/card/36046) hangs upside-down pyramids over the Moon in black, white, and a little yellow. Null Signal [says](https://nullsignal.games/blog/visuals-of-nbn-in-vantage-point/) that starkness is meant to feel remote and illicit, with Soviet photo censorship behind the idea.
+
+**Draw.** Tall masts with dishes, beams crossing the sky, and blank glowing screens facing the viewer. Yellow is the brightest accent, so use less of it: a few hot points against black and cold white.
+
+**Card back and effects.** Broadcast arcs and scan lines. Movement is a sweep, a cut, or a flicker, as if the picture had been edited.
+
+**Avoid.** Readable words or logos on screens, rainbow neon everywhere, and flashing.
+
+### Weyland Consortium
+
+**Who they are.** Money, construction, mining, security, and arms, plus the space elevator. Rivals have accidents. In [BANGUN](https://nullsignal.games/blog/masters-of-disaster-introducing-bangun/), even a rescue service became an armed force.
+
+**What the art shows.** A dark green frame around things too big for people: [girders and streaking traffic](https://netrunnerdb.com/en/card/30059), a [cargo ship](https://netrunnerdb.com/en/card/33057), a [stone tower](https://netrunnerdb.com/en/card/34123), a [flying headquarters over a street](https://netrunnerdb.com/en/card/35068), a [vast excavation](https://netrunnerdb.com/en/card/35072). [Hostile Architecture](https://netrunnerdb.com/en/card/33122) is based on [real buildings designed to keep people away](https://nullsignal.games/blog/illuminating-netrunner-the-art-brief/). Its netspace is walls, mazes, and heavy tools ([Maskirovka](https://netrunnerdb.com/en/card/33061), [Anvil](https://netrunnerdb.com/en/card/33124)).
+
+**Draw.** Heavy girders running diagonally out of the frame, cranes, and one cable rising straight off the top. Long traffic trails beneath. Orange work lights are tiny, to show the scale.
+
+**Card back and effects.** Cross-braced beams. Movement is heavy: slow to start, and it lands hard.
+
+**Avoid.** Bright or leafy green, which reads as Shaper. Avoid elegance and curves, which read as Haas-Bioroid.
+
+### Neutral Corp
+
+**Who they are.** No one in particular, which is the threat. In the starter game it is the Syndicate, an unnamed power that already employs you.
+
+**What the art shows.** A grey frame and little agreement between pictures: a [walled city on the Moon at night](https://netrunnerdb.com/en/card/30077), a [sunny public plaza](https://netrunnerdb.com/en/card/33128), a [city seen from an office](https://netrunnerdb.com/en/card/30067).
+
+**Draw.** A regular grid of plain blocks behind a wall, on bare ground under a black sky. Windows are pale and few.
+
+**Card back and effects.** A plain square grid. Movement is the table's default.
+
+**Avoid.** Any tint strong enough to look like a faction, and any landmark.
+
+## Runners
+
+### Anarch
+
+**Who they are.** People who have had enough: punks, organisers, eco-rebels, saboteurs. They break things because they think the world can be different. They look after each other as well.
+
+**What the art shows.** A burnt orange frame, with [explosions](https://netrunnerdb.com/en/card/33069), [strikes](https://netrunnerdb.com/en/card/30002), viruses, and [music as a weapon](https://netrunnerdb.com/en/card/35005). It also has [shelters](https://netrunnerdb.com/en/card/34009) and a cluttered, shared [hackerspace](https://netrunnerdb.com/en/card/36006). One Null Signal artist [describes](https://nullsignal.games/blog/su21-anarch-art-blog/) a do-it-yourself, anti-prison approach, with a raccoon raiding a dumpster and a prison wall dissolving.
+
+**Draw.** Cracked concrete with light coming up through the cracks, layers of torn posters and stencilled shapes, patched cable, a few embers. Someone made repairs here with tape.
+
+**Card back and effects.** A crack spreading from one corner. Movement is abrupt and uneven, with sparks that burn out.
+
+**Avoid.** Plain destruction with no sign of people. Avoid lava, and avoid red as the main light, which reads as Apex.
+
+### Criminal
+
+**Who they are.** Professionals: thieves, smugglers, grifters, brokers. They run for money, and look good doing it.
+
+**What the art shows.** A clear blue frame, with [well-cut clothes and careful hands](https://netrunnerdb.com/en/card/30013), [neon alleys](https://netrunnerdb.com/en/card/33079), [speeding lights](https://netrunnerdb.com/en/card/33020), and [stolen goods in a glass case](https://netrunnerdb.com/en/card/36013). Null Signal's art director [names](https://nullsignal.games/blog/vantage-point-and-cybernoir/) *Blade Runner* and film noir as sources: hard light and shadow, neon on wet streets, high collars.
+
+**Draw.** Wet asphalt at night with long vertical reflections. One slatted bar of light falls across it, as if through a blind. Mostly blue and black, with a single magenta sign reflected at the edge.
+
+**Card back and effects.** Fine vertical streaks. Movement is quick and quiet: gone before you notice.
+
+**Avoid.** Clutter and grime, more than one or two sign colours, and readable signs.
+
+### Shaper
+
+**Who they are.** Makers who run for the joy of it: tinkerers, artists, scientists, teachers. The craft matters more than the loot.
+
+**What the art shows.** A true green frame and the widest range of colour of any faction. There are [crowded workshops](https://netrunnerdb.com/en/card/33024), [old devices on a wooden desk](https://netrunnerdb.com/en/card/36021), [drawings made of light](https://netrunnerdb.com/en/card/34024), and [street art](https://netrunnerdb.com/en/card/34091). Null Signal [explains](https://nullsignal.games/blog/shadows-on-a-screen-the-visuals-of-shaper-in-elevation/) two recent Shapers through a real craft each: Javanese shadow puppetry, and architecture.
+
+**Draw.** A dark workbench from above: a cutting mat, tool marks, a few parts laid out with care. Glowing hand-drawn curves rise off it, with construction lines left in and one shape half finished.
+
+**Card back and effects.** One continuous drawn line that closes into a shape. Movement draws itself, then settles with a small bounce.
+
+**Avoid.** A cold mesh of triangles, which is what "digital" looks like when nobody made it. Avoid matrix-style falling code.
+
+### Adam
+
+**Who he is.** A Haas-Bioroid android who runs. Built-in directives steer him, and his cards are about following them and then breaking them. The cards call him "he".
+
+**What the art shows.** An olive and mustard frame with a cog-like emblem. He wears [a hood, a scarf, and worn leather](https://netrunnerdb.com/en/card/09037). Around him are [hand tools and an opened panel](https://netrunnerdb.com/en/card/09039), a [hammer](https://netrunnerdb.com/en/card/09038), a [repair by arc welder](https://netrunnerdb.com/en/card/09042). His inner life is [cool blue light](https://netrunnerdb.com/en/card/09041).
+
+**Draw.** Worn metal plates with rivets and weld seams, in olive and brass. Three plates are marked out and still sealed, for the three directives he starts with. A fourth has been pried open, and cyan light comes from inside.
+
+**Card back and effects.** Overlapping plates around a cog. Movement is mechanical and stepped, with one small hesitation.
+
+**Avoid.** Haas-Bioroid's polish: he has left it behind. Avoid bright yellow, which reads as NBN.
+
+### Apex
+
+**What it is.** Not a person. Something loose in the network that eats data and turns it into more of itself. Cards describe analysts who watch it and cannot explain it.
+
+**What the art shows.** Deep red and black. [Dark tendrils around a burning core](https://netrunnerdb.com/en/card/09029) appear again and again ([Hunting Grounds](https://netrunnerdb.com/en/card/09035), [Reboot](https://netrunnerdb.com/en/card/22023)), sometimes with [cold blue data being eaten](https://netrunnerdb.com/en/card/09031).
+
+**Draw.** An ordinary grid floor being overgrown. Ribbed tendrils come in from every edge towards the middle, thinning to nothing before they reach the cards. One ember-orange core sits off to a side. This is the one Runner ground that is netspace rather than a place, because Apex has no body.
+
+**Card back and effects.** Tendrils around a small core. It suits the faction, which plays its own cards facedown. Movement is a slow pulse, and things are pulled in rather than broken.
+
+**Avoid.** Gore, faces, teeth, and eyes. Avoid a red so even that it reads as Jinteki.
+
+### Sunny Lebeau
+
+**Who she is.** A security specialist with a corporate employer, Globalsec, and a family at home. She breaks into servers legally, for a living.
+
+**What the art shows.** A dark grey frame with violet trim and a shield emblem. She wears [a smart jacket, with goggles pushed up](https://netrunnerdb.com/en/card/09045). Her tools are [clean blue-teal displays](https://netrunnerdb.com/en/card/09047) and [heavy military-grade programs](https://netrunnerdb.com/en/card/09048). The other half is ordinary life: [her children](https://netrunnerdb.com/en/card/11007), [doughnuts at the office](https://netrunnerdb.com/en/card/22024).
+
+**Draw.** A dark, tidy control-room floor with a slow radar sweep and a few tracked points. Violet edge lighting, teal readouts. One warm lamp in a corner, left on for her.
+
+**Card back and effects.** A shield outline with one sweep line. Movement is steady and regular, like equipment that is maintained.
+
+**Avoid.** Police or military insignia, camouflage, and grey so plain that it reads as neutral.
+
+### Neutral Runner
+
+**Who they are.** Someone who has not picked a side. In the starter game it is the Catalyst, a newcomer about to begin.
+
+**What the art shows.** A plain grey frame with a [hexagon pattern](https://netrunnerdb.com/en/card/30076). The other neutral cards are everyday things from every corner of the setting, so they give little direction.
+
+**Draw.** An open floor of faint hexagons running to a dark horizon, lit evenly. It should feel like a place where something is about to happen.
+
+**Card back and effects.** One hexagon, outlined. Movement is the table's default.
+
+**Avoid.** Colour, and square blocks, which belong to Neutral Corp.
+
+## Colours that need care
+
+Measured on 2026-12-23 against the table's dark background and between every Corp and Runner that can meet:
+
+- **Every accent is readable as text.** The lowest is Apex at 5.3:1, and the usual minimum is 4.5:1. This covers the plain dark background only. Text over a finished scene has not been measured.
+- **Haas-Bioroid and Criminal look the same** to someone with the most common kind of red-green colour blindness (simulated).
+- **Jinteki and Apex look close to everyone.**
+- **The two neutrals are close**, as intended.
+
+So in those matches the shapes have to do the work: circles against streaks, branches and domes against tendrils, blocks against hexagons.
+
+## Checks for a finished scene
+
+1. In greyscale and at phone width, can you still name the faction?
+2. With cards on top, does anything behind them pull the eye?
+3. Does the text over it still meet the contrast check, at its brightest spot?
+4. Next to each of its look-alikes above, is it clearly different?
+5. Could anyone point to the card it was copied from?
+6. Is it free of people, readable words, logos, and flashing?
+
+## Not yet decided
+
+- **Haas-Bioroid against Criminal.** Keep both accents and rely on shape, or move one of them. Recommended: draw both scenes first, then decide.
+- **Apex as netspace.** It breaks the "backgrounds are places" rule on purpose.
+- **The second lights** are described in words. Their exact colours are chosen when each scene is drawn.
+
+## Where this comes from
+
+- **Cards.** About 350 cards looked at by eye: 28 from each main faction and 28 neutral ones, the Null Signal identities from System Gateway onward, all 36 cards for Adam, Apex, and Sunny, and a selection of older identities. Flavour text and subtypes come from the [card catalog](data-sources.md).
+- **Null Signal Games' own writing.** Their beginner guides for the [Corp](https://nullsignal.games/players/learn-to-play/learn-to-play-corp/) and the [Runner](https://nullsignal.games/players/learn-to-play/learn-to-play-runner/), [the art of Elevation](https://nullsignal.games/blog/laying-the-foundations-the-art-of-elevation/), [Weyland art notes](https://nullsignal.games/blog/su21-weyland-art-blog/), and the posts linked above.
+- **Fantasy Flight Games' era.** Null Signal has printed no identities for Adam, Apex, or Sunny, so those three rest on Fantasy Flight's cards from 2015 to 2018. Its articles about them are no longer online at their old addresses and were not read in full.
+- **Gaps.** No Null Signal article was found about the look of Haas-Bioroid as a whole, so its section rests on the cards.
