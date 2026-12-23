@@ -23,6 +23,8 @@ Added by this guide:
 - **Quiet in the middle.** Cards cover the centre. Put detail along the horizon and the edges, and keep small bright points away from text.
 - **One shape each.** Every faction owns one shape (table below). A scene must be recognisable in greyscale and at phone size from that shape alone.
 - **Not all neon and rain.** The setting includes sunny parks, oceans, the Moon, and orbit. Rain and neon belong to Criminal.
+- **A future that could happen.** One of the artists who shaped the original look [says](https://web.archive.org/web/20161011085853/https://www.fantasyflightgames.com/en/ffg_blog/20790/original_content) designs should be believable as a later version of our own world, and that small details tell the story.
+- **Null Signal for the look, Fantasy Flight for the character.** Null Signal's art is the current game, so follow it for how things look. Use Fantasy Flight's older articles for who a faction is.
 
 ## At a glance
 
@@ -38,7 +40,7 @@ Added by this guide:
 | Shaper | curious, playful, skilled | hand-drawn curve | workbench and light drawings | `#4FDB62` | mixed soft colours | strong |
 | Adam | built, bound, waking | riveted plate | repaired plating | `#BDB14C` | cyan from inside | medium |
 | Apex | hungry, alien, relentless | tendril | growth closing in | `#F0404A` | burning orange core | medium |
-| Sunny Lebeau | professional, prepared, warm | shield and sweep | security console floor | `#B6A9CF` | teal screens | medium |
+| Sunny Lebeau | professional, prepared, warm | shield and sweep | high office at night | `#B6A9CF` | teal screens | medium |
 | Neutral Runner | open, unclaimed, ready | hexagon | bare grid | `#D3DCE6` | none | thin |
 
 Evidence is **strong** where many cards and Null Signal's own writing agree, **medium** where it rests on a dozen or so cards, and **thin** where there is little to go on. The accents are the ones in the current mock.
@@ -50,6 +52,8 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 **Who they are.** The leader in artificial intelligence, cybernetics, and bioroids, the androids that seem almost human. They sell precision and reliability. The unease comes from how perfect it all is, and from who does the work.
 
 **What the art shows.** A violet frame around pictures of large, smooth, exactly made things: a [great round machine glowing gold](https://netrunnerdb.com/en/card/30035), a [white spherical station](https://netrunnerdb.com/en/card/35035), an [undersea base](https://netrunnerdb.com/en/card/33095). Interiors are clean, bright, and staffed ([Wage Workers](https://netrunnerdb.com/en/card/34033)). There is glamour too, in the [Poétrï fashion house](https://netrunnerdb.com/en/card/35036). Its netspace is rings and ripples of sound ([Echo](https://netrunnerdb.com/en/card/33035), [Wave](https://netrunnerdb.com/en/card/33037), [Pulse](https://netrunnerdb.com/en/card/33099)).
+
+**From Fantasy Flight's era.** The setting's co-creator [describes](https://web.archive.org/web/20151022043231/https://www.fantasyflightgames.com/en/products/the-worlds-of-android/) a company of cold steel and numbers, invented as the opposite of Jinteki. Its own expansion [stresses](https://web.archive.org/web/20161012090930/https://www.fantasyflightgames.com/en/ffg_blog/23809/original_content) efficiency above all. That is colder than recent cards, so we keep the warm copper light: it matches the gold on those cards and helps tell this scene from Criminal's.
 
 **Draw.** A skyline of round hulls and spheres at different sizes, joined by straight walkways. Tight panel seams, evenly spaced. Small copper lights in exact rows, and one large ring lit from within.
 
@@ -63,6 +67,8 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A red frame around mostly green and white pictures: a [formal garden under a dome](https://netrunnerdb.com/en/card/30043), [ribbed white shells among plants](https://netrunnerdb.com/en/card/35047), a [golden patterned dome](https://netrunnerdb.com/en/card/35046), a [domed Moon campus](https://netrunnerdb.com/en/card/36036). Labs glow teal and hold bodies in tanks ([Moon Pool](https://netrunnerdb.com/en/card/33042)). Its netspace is alive: [a deep-sea creature](https://netrunnerdb.com/en/card/33044), [insects](https://netrunnerdb.com/en/card/34042), [forest](https://netrunnerdb.com/en/card/35054).
 
+**From Fantasy Flight's era.** The logo is a bonsai, [chosen](https://web.archive.org/web/20151022043231/https://www.fantasyflightgames.com/en/products/the-worlds-of-android/) because its growth is stunted on purpose, by careful pruning, for the sake of beauty. The company [pursues perfection](https://web.archive.org/web/20180930111230/https://www.fantasyflightgames.com/en/ffg_blog/23108/original_content), and it is left open whether its traditional style is sincere or there to reassure investors.
+
 **Draw.** Ribbed glass domes with trees inside pressing against the glass, one twisting old tree in silhouette, still water in front. Green light inside the domes; red only in blossom, lanterns, and the sky's edge. Lovely first, unsettling second.
 
 **Card back and effects.** Branches or veins growing from one point. Movement is slow growth, then one sudden strike.
@@ -75,6 +81,8 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A yellow frame and two moods. The loud one is show business: a [broadcast tower over neon gardens](https://netrunnerdb.com/en/card/30051), a [tower ringed by searchlights](https://netrunnerdb.com/en/card/35057), [giant holographic stars](https://netrunnerdb.com/en/card/35060). The quiet one is censorship: the [Editorial Division](https://netrunnerdb.com/en/card/36046) hangs upside-down pyramids over the Moon in black, white, and a little yellow. Null Signal [says](https://nullsignal.games/blog/visuals-of-nbn-in-vantage-point/) that starkness is meant to feel remote and illicit, with Soviet photo censorship behind the idea.
 
+**From Fantasy Flight's era.** NBN also [runs the Network itself](https://web.archive.org/web/20190720154325/https://www.fantasyflightgames.com/en/news/2015/9/21/sync/), which ties together transit, shops, homes, and street cameras. It can [turn any camera](https://web.archive.org/web/20190722072619/https://www.fantasyflightgames.com/en/news/2017/12/5/five-years-on/) into a way to watch you.
+
 **Draw.** Tall masts with dishes, beams crossing the sky, and blank glowing screens facing the viewer. Yellow is the brightest accent, so use less of it: a few hot points against black and cold white.
 
 **Card back and effects.** Broadcast arcs and scan lines. Movement is a sweep, a cut, or a flicker, as if the picture had been edited.
@@ -86,6 +94,8 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 **Who they are.** Money, construction, mining, security, and arms, plus the space elevator. Rivals have accidents. In [BANGUN](https://nullsignal.games/blog/masters-of-disaster-introducing-bangun/), even a rescue service became an armed force.
 
 **What the art shows.** A dark green frame around things too big for people: [girders and streaking traffic](https://netrunnerdb.com/en/card/30059), a [cargo ship](https://netrunnerdb.com/en/card/33057), a [stone tower](https://netrunnerdb.com/en/card/34123), a [flying headquarters over a street](https://netrunnerdb.com/en/card/35068), a [vast excavation](https://netrunnerdb.com/en/card/35072). [Hostile Architecture](https://netrunnerdb.com/en/card/33122) is based on [real buildings designed to keep people away](https://nullsignal.games/blog/illuminating-netrunner-the-art-brief/). Its netspace is walls, mazes, and heavy tools ([Maskirovka](https://netrunnerdb.com/en/card/33061), [Anvil](https://netrunnerdb.com/en/card/33124)).
+
+**From Fantasy Flight's era.** Weyland has [changed the landscape](https://web.archive.org/web/20160404110701/https://www.fantasyflightgames.com/en/news/2015/10/21/the-worlds-of-android/) more visibly than any other corporation, above all with the space elevator, the "Beanstalk". It rises to an asteroid 70,000 km up, and [poor districts](https://web.archive.org/web/20161012105255/https://www.fantasyflightgames.com/en/ffg_blog/23648/original_content) live in its shadow.
 
 **Draw.** Heavy girders running diagonally out of the frame, cranes, and one cable rising straight off the top. Long traffic trails beneath. Orange work lights are tiny, to show the scale.
 
@@ -113,6 +123,8 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A burnt orange frame, with [explosions](https://netrunnerdb.com/en/card/33069), [strikes](https://netrunnerdb.com/en/card/30002), viruses, and [music as a weapon](https://netrunnerdb.com/en/card/35005). It also has [shelters](https://netrunnerdb.com/en/card/34009) and a cluttered, shared [hackerspace](https://netrunnerdb.com/en/card/36006). One Null Signal artist [describes](https://nullsignal.games/blog/su21-anarch-art-blog/) a do-it-yourself, anti-prison approach, with a raccoon raiding a dumpster and a prison wall dissolving.
 
+**From Fantasy Flight's era.** The three Anarchs of *Order and Chaos* [share anger and talent](https://web.archive.org/web/20161012105255/https://www.fantasyflightgames.com/en/ffg_blog/23648/original_content) and little else. One runs the way a punk band plays, loud and stripped down. Another runs as an act of mercy, for people who never had a first chance.
+
 **Draw.** Cracked concrete with light coming up through the cracks, layers of torn posters and stencilled shapes, patched cable, a few embers. Someone made repairs here with tape.
 
 **Card back and effects.** A crack spreading from one corner. Movement is abrupt and uneven, with sparks that burn out.
@@ -124,6 +136,8 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 **Who they are.** Professionals: thieves, smugglers, grifters, brokers. They run for money, and look good doing it.
 
 **What the art shows.** A clear blue frame, with [well-cut clothes and careful hands](https://netrunnerdb.com/en/card/30013), [neon alleys](https://netrunnerdb.com/en/card/33079), [speeding lights](https://netrunnerdb.com/en/card/33020), and [stolen goods in a glass case](https://netrunnerdb.com/en/card/36013). Null Signal's art director [names](https://nullsignal.games/blog/vantage-point-and-cybernoir/) *Blade Runner* and film noir as sources: hard light and shadow, neon on wet streets, high collars.
+
+**From Fantasy Flight's era.** Criminals are [professionals](https://web.archive.org/web/20161010091221/https://www.fantasyflightgames.com/en/ffg_blog/23121/original_content) who rely on speed and surprise, and would rather not be seen at all.
 
 **Draw.** Wet asphalt at night with long vertical reflections. One slatted bar of light falls across it, as if through a blind. Mostly blue and black, with a single magenta sign reflected at the edge.
 
@@ -137,6 +151,8 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A true green frame and the widest range of colour of any faction. There are [crowded workshops](https://netrunnerdb.com/en/card/33024), [old devices on a wooden desk](https://netrunnerdb.com/en/card/36021), [drawings made of light](https://netrunnerdb.com/en/card/34024), and [street art](https://netrunnerdb.com/en/card/34091). Null Signal [explains](https://nullsignal.games/blog/shadows-on-a-screen-the-visuals-of-shaper-in-elevation/) two recent Shapers through a real craft each: Javanese shadow puppetry, and architecture.
 
+**From Fantasy Flight's era.** A Shaper's program is [treated as a work of art](https://web.archive.org/web/20161012090930/https://www.fantasyflightgames.com/en/ffg_blog/23809/original_content), elegant as well as useful, and the network looks to them like puzzle pieces waiting to be rearranged.
+
 **Draw.** A dark workbench from above: a cutting mat, tool marks, a few parts laid out with care. Glowing hand-drawn curves rise off it, with construction lines left in and one shape half finished.
 
 **Card back and effects.** One continuous drawn line that closes into a shape. Movement draws itself, then settles with a small bounce.
@@ -149,7 +165,9 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** An olive and mustard frame with a cog-like emblem. He wears [a hood, a scarf, and worn leather](https://netrunnerdb.com/en/card/09037). Around him are [hand tools and an opened panel](https://netrunnerdb.com/en/card/09039), a [hammer](https://netrunnerdb.com/en/card/09038), a [repair by arc welder](https://netrunnerdb.com/en/card/09042). His inner life is [cool blue light](https://netrunnerdb.com/en/card/09041).
 
-**Draw.** Worn metal plates with rivets and weld seams, in olive and brass. Three plates are marked out and still sealed, for the three directives he starts with. A fourth has been pried open, and cyan light comes from inside.
+**From Fantasy Flight's era.** His designer [explains](https://web.archive.org/web/20150916073700/https://www.fantasyflightgames.com/en/news/2015/9/15/adam/) that he does not know who made him or why he must run. His three directives are a normal bioroid's, tampered with: two are twisted, and the third, reporting back to Haas-Bioroid, has been replaced entirely.
+
+**Draw.** Worn metal plates with rivets and weld seams, in olive and brass. Three plates are marked out, for the three directives he starts with. All three have been tampered with: two were cut open and welded shut again, and the third was swapped for a plate that does not match. A fourth has been pried open, and cyan light comes from inside.
 
 **Card back and effects.** Overlapping plates around a cog. Movement is mechanical and stepped, with one small hesitation.
 
@@ -157,11 +175,13 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 ### Apex
 
-**What it is.** Not a person. Something loose in the network that eats data and turns it into more of itself. Cards describe analysts who watch it and cannot explain it.
+**What it is.** Nobody knows, and that is the point. Something loose in the network eats data and turns it into more of itself. Cards describe analysts who watch it and cannot explain it.
 
 **What the art shows.** Deep red and black. [Dark tendrils around a burning core](https://netrunnerdb.com/en/card/09029) appear again and again ([Hunting Grounds](https://netrunnerdb.com/en/card/09035), [Reboot](https://netrunnerdb.com/en/card/22023)), sometimes with [cold blue data being eaten](https://netrunnerdb.com/en/card/09031).
 
-**Draw.** An ordinary grid floor being overgrown. Ribbed tendrils come in from every edge towards the middle, thinning to nothing before they reach the cards. One ember-orange core sits off to a side. This is the one Runner ground that is netspace rather than a place, because Apex has no body.
+**From Fantasy Flight's era.** One of the setting's creators [says](https://web.archive.org/web/20150902080907/https://www.fantasyflightgames.com/en/news/2015/8/3/apex/) its nature is hidden on purpose. It may be an AI, an animal's brain, or a human who has forgotten having a body. Rumour describes a tentacled monster that devours corners of the net.
+
+**Draw.** An ordinary grid floor being overgrown. Ribbed tendrils come in from every edge towards the middle, thinning to nothing before they reach the cards. One ember-orange core sits off to a side. This is the one Runner ground that is netspace rather than a place, because Apex is only known from the net.
 
 **Card back and effects.** Tendrils around a small core. It suits the faction, which plays its own cards facedown. Movement is a slow pulse, and things are pulled in rather than broken.
 
@@ -173,11 +193,13 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A dark grey frame with violet trim and a shield emblem. She wears [a smart jacket, with goggles pushed up](https://netrunnerdb.com/en/card/09045). Her tools are [clean blue-teal displays](https://netrunnerdb.com/en/card/09047) and [heavy military-grade programs](https://netrunnerdb.com/en/card/09048). The other half is ordinary life: [her children](https://netrunnerdb.com/en/card/11007), [doughnuts at the office](https://netrunnerdb.com/en/card/22024).
 
-**Draw.** A dark, tidy control-room floor with a slow radar sweep and a few tracked points. Violet edge lighting, teal readouts. One warm lamp in a corner, left on for her.
+**From Fantasy Flight's era.** Her designer [describes](https://web.archive.org/web/20150902080202/https://www.fantasyflightgames.com/en/news/2015/9/1/sunny-lebeau/) someone driven by duty to her two children, her partner, and her employer. She attacks: she is explicitly not the defender who sits at a console in a server room. She works high up in the Globalsec tower, and has a little pink in her nails and hair.
+
+**Draw.** The floor of a dark, tidy office high in the Globalsec tower at night, with the city faint and far below the windows. A slow radar sweep with a few tracked points crosses the floor. Violet edge lighting, teal readouts. One warm lamp in a corner, left on for her.
 
 **Card back and effects.** A shield outline with one sweep line. Movement is steady and regular, like equipment that is maintained.
 
-**Avoid.** Police or military insignia, camouflage, and grey so plain that it reads as neutral.
+**Avoid.** Rows of consoles, which belong to the defender she is not. Avoid police or military insignia, camouflage, and grey so plain that it reads as neutral.
 
 ### Neutral Runner
 
@@ -221,5 +243,5 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 
 - **Cards.** About 350 cards looked at by eye: 28 from each main faction and 28 neutral ones, the Null Signal identities from System Gateway onward, all 36 cards for Adam, Apex, and Sunny, and a selection of older identities. Flavour text and subtypes come from the [card catalog](data-sources.md).
 - **Null Signal Games' own writing.** Their beginner guides for the [Corp](https://nullsignal.games/players/learn-to-play/learn-to-play-corp/) and the [Runner](https://nullsignal.games/players/learn-to-play/learn-to-play-runner/), [the art of Elevation](https://nullsignal.games/blog/laying-the-foundations-the-art-of-elevation/), [Weyland art notes](https://nullsignal.games/blog/su21-weyland-art-blog/), and the posts linked above.
-- **Fantasy Flight Games' era.** Null Signal has printed no identities for Adam, Apex, or Sunny, so those three rest on Fantasy Flight's cards from 2015 to 2018. Its articles about them are no longer online at their old addresses and were not read in full.
-- **Gaps.** No Null Signal article was found about the look of Haas-Bioroid as a whole, so its section rests on the cards.
+- **Fantasy Flight Games' era.** Null Signal has printed no identities for Adam, Apex, or Sunny, so those three rest on Fantasy Flight's cards from 2015 to 2018 and on its three designer articles, linked above. The [announcement](https://web.archive.org/web/20161012172724/https://www.fantasyflightgames.com/en/news/2015/6/1/data-and-destiny/) says each was given its own card design on purpose. The three designer articles were read in full, and the others linked from each faction in part, as saved copies on the [Internet Archive](https://web.archive.org/).
+- **Gaps.** No Null Signal article was found about the look of Haas-Bioroid as a whole, so its section rests on the cards. The Internet Archive's index was offline on 2026-12-23, so its full list of Fantasy Flight's 2015 and 2018 news, blog posts, and news before 2014 was not searched. The articles used here were found by web search, and there may be others.
