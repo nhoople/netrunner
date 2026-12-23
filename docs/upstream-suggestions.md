@@ -15,6 +15,7 @@ The Comprehensive Rules (CR) have their own list, because there are many small o
 | [5](#5-show-which-rules-a-ruling-rests-on) | Null Signal's rules team, netrunnerdb | idea | Record the CR version and rule numbers with each ruling | An idea; they may already track this | send, as a question with 1, 4 and 7 | to review |
 | [6](#6-sabotage-puts-a-known-card-in-archives-faceup) | jinteki.net | fix | A sabotaged card the Runner has seen goes to Archives faceup; the rule says facedown | Sure of the rule; it may be deliberate on their side | hold: may be deliberate | to review |
 | [7](#7-an-empty-ruling-on-cold-read) | Null Signal's rules team | fix | Cold Read shows a verified ruling with no text | Sure | send, with 1 and 4 | to review |
+| [8](#8-two-net-shields-and-one-damage) | Null Signal's rules team | fix | A new verified ruling says that a second Net Shield cannot prevent more of the same damage; we find no rule for that | Not sure: it is newer than the CR we follow, so the CR may be about to change | send, as a question with 1 and 4: our game follows the ruling | to review |
 
 **Recommended** is what the session that filed it would do. **Decision** is `to review`, `send` (Nathaniel wants it sent), `sent` (with the date and a link), `no` (with why, if he gave a reason) or `fixed` (they fixed it first). Only Nathaniel sets `send` or `no`. The plan status page draws this table and the CR's, so a Decision starts with one of those words.
 
@@ -75,6 +76,13 @@ Each one was checked on 2026-12-22 against the project's own source or our copy 
 - **What is wrong:** netrunnerdb.com lists two rulings for Cold Read. The one dated 2023-12-08 is marked verified and has no text.
 - **What to suggest:** restore its text or delete it.
 - **Draft:** "Cold Read has a verified ruling dated 2023-12-08 with no text."
+
+### 8. Two Net Shields and one damage
+
+- **What is wrong:** a verified ruling on Net Shield (2026-10-21) says that a second copy cannot prevent more of the damage the first copy already worked on. We read CR 9.9.4c, 9.9.5a and 9.9.6b the other way: each copy waits for its own "first time each turn", and the same damage meets both.
+- **How we know:** two separate readings of the CR at 26.03 came to the same answer, and neither found a rule that makes one copy use up the other's condition. The ruling is seven months newer than that version. Our game follows the ruling (Nathaniel, 2026-12-23).
+- **What to suggest:** name the rule the ruling rests on, or add one.
+- **Draft:** "The new ruling on Net Shield says two copies cannot both prevent damage from the same source. Which CR rule stops the second copy? 9.9.5a seems to let each copy meet its own condition."
 
 ## Adding one
 
