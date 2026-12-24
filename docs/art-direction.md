@@ -316,6 +316,23 @@ The Runner's side keeps its own style: an Anarch's break cracks the rings, and a
 - **More than one type:** use the movement of the type the Runner is breaking. **None of the three:** the faction's material with a plain, simple movement.
 - **Short, with no flashing.** The card's art and text stay the main thing.
 
+## How the art is made
+
+Decided 2026-12-24: places are made in Blender, and netspace is drawn in code. It follows the "two worlds" [rule](#rules-for-every-faction).
+
+| What | Made with | Why |
+|---|---|---|
+| Places: skylines, the Runner's ground, server rooms | [Blender](https://www.blender.org), a free 3D program, as finished pictures | Real light, materials, and depth. The game only shows them, or fades between versions of one. |
+| Netspace: the band, runs, ice effects, card backs | SVG, shapes described in code that the browser draws | Sharp at any size, takes each faction's accent, and can follow the cards during a run. |
+
+- **Both in one scene.** The Shaper's workbench is a place, and the glowing curves that rise off it are drawn over it in SVG.
+- **Apex's ground is the exception.** It is netspace, but it is a still picture of thick, ribbed tendrils, so it is made in Blender.
+- **A scene that changes** is the same Blender scene made more than once, such as a skyline with more windows lit. The pictures line up exactly, so the game can fade from one to the next.
+- **If SVG falls short**, most likely when the grid bends or many points of light cross it during a run, those few effects can use a graphics layer under the board. The [plan](plans/product-ui.md) allows one only when it is needed.
+- **Keep each Blender scene as a script**, so that it can be changed and made again.
+
+**What has been tried.** Only Haas-Bioroid has been remade in Blender. It looked clearly richer on its own, but only a little better under cards. So the scenes already drawn for the mock can stay until there is a reason to remake one. The scenes that depend most on materials and light should gain the most: Jinteki's glass, Criminal's wet street, Adam's metal, and Anarch's concrete. That is a guess from their descriptions, not a test.
+
 ## Colours that need care
 
 Measured on 2026-12-23 against the table's dark background and between every Corp and Runner that can meet:
