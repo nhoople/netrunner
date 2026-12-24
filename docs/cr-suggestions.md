@@ -79,3 +79,7 @@ This list stays here: sessions post nothing to the CR's repository or any other 
 |---|---|---|---|---|---|
 | 9.9.7f | typo | The example has a period inside and after a quotation: "Do 0 meat damage.". | Drop one | Reading the CR, 2026-12-21 | noted |
 | 10.2.2a, 10.2.3a | typo | Both start with a lowercase letter ("hidden information is…", "open information is…") | Capitalize them | Reading the CR, 2026-12-21 | noted |
+| 1.16.2b | typo | It points to "additional costs (section 1.16.11)", but additional costs are section 1.16.10 | Point to 1.16.10 | TL-survivors-3a (engine #1310), 2026-12-23 | noted |
+| 1.16.10a | gap | It does not say whether a player may decline an additional cost worked out as 0. We play it as yes | Say that an additional cost of 0 may be declined, with an example | Utopia Fragment and an agenda with no advancement counters, TL-survivors-3a (engine #1310) | noted |
+| 5.1.4, 5.6.1d | gap | No rule says at which step an effect that lasts "until your next turn begins" ends. We read it as 5.6.1d, when the turn formally begins | Say that it ends when the turn formally begins | Dedication Ceremony, TL-survivors-3a (engine #1310) | noted |
+| 1.2.4 | gap | No rule says whether a player told to choose "up to X" or "any number" may choose 0 | Add a rule that 0 may be chosen, with an example | Ramujan-reliant 550 BMI and Brain Rewiring, TL-survivors-3a (engine #1310) | noted |
