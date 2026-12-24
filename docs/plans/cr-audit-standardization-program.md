@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, FX-hidden-sweep and TL-
 
 ## Waiting on you
 
-Nothing.
+- **Fix the Tenma Line leak in FX-facedown-upgrades?** While the Corp picks two ice to swap with Tenma Line, the Runner and spectators are told how many ice it can choose from. With facedown ice on Awakening Center, which holds only bioroid ice, that number shows whether other facedown ice are bioroids (CR 10.2.2a, 10.2.2b). A blind second reading agrees. TL-survivors-3a wrote five skipped tests for it (engine #1310). Recommended: yes, FX-facedown-upgrades fixes it in the same release, since it also stops a leak about facedown Corp cards and waits for #1310 anyway. Blocks nothing; the other choice is a session of its own.
 
 ## Why
 
