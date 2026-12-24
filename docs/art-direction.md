@@ -17,7 +17,7 @@ Already decided in the [plan](plans/product-ui.md#decisions-for-a-human):
 Added by this guide:
 
 - **Cards are for mood, not for copying.** The links below show what a faction feels like. Do not trace them, reuse their composition, or embed them. If someone could name the card a scene came from, change the scene.
-- **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace belongs to effects: runs, ice, and card backs. The split goes back to the start of the game: a [2012 article](https://web.archive.org/web/20161007121416/https://www.fantasyflightgames.com/en/ffg_blog/23052/original_content) credits the artists with making the physical world and the abstract look of programs distinct.
+- **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace is the band [between the two sides](#the-netspace-band), and it belongs to effects: runs, ice, and card backs. The split goes back to the start of the game: a [2012 article](https://web.archive.org/web/20161007121416/https://www.fantasyflightgames.com/en/ffg_blog/23052/original_content) credits the artists with making the physical world and the abstract look of programs distinct.
 - **Corps are places, Runners are people.** Corp identities mostly show buildings and landscapes, and Runner identities show a person. We draw no people, so a Runner's ground should look as if that person had just been there.
 - **A run looks like its Runner.** Two Runners can see the same program in quite different ways: a chess piece to one, a smell of burning wires to another (*Worlds of Android*, p. 257). So a run's effects take the Runner's own style: cracked for an Anarch, hand-drawn for a Shaper.
 - **Each kind of ice acts differently.** A barrier stops you, a code gate questions you, and a sentry hunts you. The [ice effects](#ice-effects) section says how. A code gate checks credentials and a sentry traces where the Runner is in *Worlds of Android* (p. 262); the barrier is our own idea. It may also help new players tell them apart. Show it only once the ice is rezzed, so a facedown card gives nothing away.
@@ -228,6 +228,17 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 - **Backgrounds follow the match.** More of the Corp's skyline lights up as it scores, and a searchlight crosses the Runner's ground while they are tagged. Both players can already see scores and tags, so this gives nothing away.
 - **Each central server has its own look**, in the Corp's faction style: HQ an office, R&D a lab, Archives a dim storeroom.
 - **Big moments take the winner's style.** A scored agenda finishes in the Corp's style, and a stolen one in the Runner's.
+
+## The netspace band
+
+Decided 2026-12-24: netspace is always on the table, as a band between the Corp's side and the Runner's. The other choice was to show it only during runs.
+
+- **It is where a run crosses.** The Corp's skyline is on one side of it and the Runner's ground is on the other, so a run has somewhere to travel through on its way to a server.
+- **Glowing lines on near-black.** It is a flat grid, not a place, with no buildings or objects in it.
+- **Half of it belongs to each side.** The lines nearest each side take that side's accent, and the two meet in the middle.
+- **Quiet until a run.** With no run it is only a backdrop, and it must not pull the eye from the cards. During a run, the path in the [Runner's own style](#rules-for-every-faction) crosses it to the server.
+- **In every view.** The Corp, the Runner, and spectators all see it. A phone shows one side at a time, so there the band runs along the edge where the other side would begin.
+- **It gives nothing away.** It shows only what everyone at the table can already see.
 
 ## Ice effects
 
