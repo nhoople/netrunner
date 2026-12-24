@@ -14,7 +14,7 @@ node .claude/skills/play-check/play-check.mjs --out <dir> --seats runner --width
 node .claude/skills/play-check/play-check.mjs --policy default    # always take the primary button's intent
 ```
 
-Options: `--steps` (most intents to submit, default 400), `--seed` (the script's choices; the host shuffles the decks itself, so two runs are not the same match), `--turns`, `--runs`, `--accesses` (how many of each to photograph, defaults 6, 3, 3), `--policy weighted|default|random`, `--build` (rebuild `/play/` first; on its own it runs the game's `scripts/fresh-builds.mjs`, which builds the engine copy and `/play/` when they are missing or older than their sources), `--a11y off` (skip the accessibility pass), `--self-test drop-snapshot` (checks the script itself: one seat loses a broadcast at step 3, so the run must end `snapshot_desync`), `--smoke` (below).
+Options: `--steps` (most intents to submit, default 400), `--seed` (the script's choices; the host shuffles the decks itself, so two runs are not the same match), `--turns`, `--runs`, `--accesses` (how many of each to photograph, defaults 6, 3, 3), `--policy weighted|default|random`, `--build` (rebuild `/play/` first; on its own it runs the game's `scripts/fresh-builds.mjs`, which builds the engine copy and `/play/` when they are missing or older than their sources), `--a11y off` (skip the accessibility pass), `--self-test drop-snapshot` (checks the script itself: the seat that did not act loses the next snapshot the host sends it after step 3, so the run must end `snapshot_desync`), `--smoke` (below).
 
 A run takes about two minutes with the accessibility pass (about half a minute with `--a11y off`). Run it with `run_in_background` if you have other work to do meanwhile.
 
@@ -30,9 +30,9 @@ One short match (`--seed 1`, 30 steps unless `--steps` says otherwise) over the 
 
 1. Starts the game host on a free port with an empty match folder, the way `tests/browser/fixture.ts` does, and creates a match with `POST /matches`.
 2. Opens `/play/` for each seat in Chromium. The pages only watch.
-3. Plays the match over the host's WebSocket protocol, sending only intents from a seat's own `legal` list. The `weighted` policy favors the default entry, runs, installs, and plays, so a short match still shows runs and accesses. After each accepted intent it waits for both seats' sockets to receive the host's new snapshot before reading either `legal` list. It counts snapshots, not `logPosition`: a seat's log position leaves out passes and the other seat's private lines, so it can stay put across an intent.
+3. Plays the match over the host's WebSocket protocol, sending only intents from a seat's own `legal` list. The `weighted` policy favors the default entry, runs, installs, and plays, so a short match still shows runs and accesses. After each accepted intent it makes sure both seats hold the host's current snapshot before reading either `legal` list. The host leaves out a snapshot equal to the last one it sent that seat, so a seat may rightly get none. When one seat has its snapshot and the other has none, the script pings the other's socket: the answer comes in behind any snapshot on its way, so an answer alone means the host sent nothing. It then opens new sockets and compares what the host has now with what each seat kept: the same means nothing new (`nothingNew` in the summary counts these for each seat), different means a missed snapshot. It counts snapshots, not `logPosition`: a seat's log position leaves out passes and the other seat's private lines, so it can stay put across an intent.
 4. At each checkpoint it screenshots every seat at every width, and runs axe-core on that page with the WCAG 2.2 A and AA rules (contrast, names and labels, roles, target size). axe-core is open source and needs no account; it comes from the game's `@axe-core/playwright` dev dependency.
-5. Writes `index.html` (contact sheet, with an accessibility table above the pictures), `summary.json` (result, steps, page errors, `accessibility`, checkpoints), `shots/`, and `match/` (the stored match) under the out folder. The default out folder is `netrunner-game/test-results/play-check/`, which is gitignored.
+5. Writes `index.html` (contact sheet, with an accessibility table above the pictures), `summary.json` (result, steps, `nothingNew`, page errors, `accessibility`, checkpoints), `shots/`, and `match/` (the stored match) under the out folder. The default out folder is `netrunner-game/test-results/play-check/`, which is gitignored.
 
 `summary.json`'s `ended` is one of these, with `detail` saying where for all but `done` and `budget`:
 
@@ -42,8 +42,8 @@ One short match (`--seed 1`, 30 steps unless `--steps` says otherwise) over the 
 | `budget` | It used all `--steps` before the match ended |
 | `no_legal_action` | The host offers neither seat anything. Checked on new sockets for both seats first, so this is the host's or engine's finding |
 | `too_many_rejections` | The host refused more than 20 intents from its own legal lists. A host or engine finding |
-| `snapshot_desync` | A seat's socket missed a snapshot: it got none in 5 s after an intent, or the host offered moves its kept snapshot did not show. The script lost track, not the host; the pictures prove nothing |
-| `crash` | The script or host threw (`detail` has the stack) |
+| `snapshot_desync` | A seat's socket missed a snapshot: after an intent its kept snapshot was not the one the host had, its socket gave no answer in 5 s, or the host offered moves its kept snapshot did not show. The script lost track, not the host; the pictures prove nothing |
+| `crash` | The script or host threw, or the host answered an intent with nothing for either seat in 15 s (`detail` has the stack) |
 
 It exits 1 on `crash`, `snapshot_desync`, or any page error or console error.
 
@@ -54,6 +54,8 @@ It exits 1 on `crash`, `snapshot_desync`, or any page error or console error.
 - **"Accessibility pass skipped"**: the game checkout lacks `@axe-core/playwright`. Run `npm install` in `netrunner-game` (or the worktree). The rest of the run is unaffected.
 - **`no_legal_action` or `too_many_rejections`**: the host offered nothing or kept refusing what it offered. That is a host or engine finding; say so with the step label from the summary.
 - **`snapshot_desync`**: the script's view of a seat fell behind the host. Rerun once; if it repeats, it is a play-check bug (or the host stopped sending a seat its broadcast, a game finding). Do not use that run as proof.
+
+The script's own tests are `play-check.test.mjs`, which plays it against a small stand-in host, offline: `node --test .claude/skills/play-check/`. The `Skill check` workflow runs them.
 
 ## Using the result
 
