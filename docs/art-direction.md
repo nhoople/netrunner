@@ -20,7 +20,7 @@ Added by this guide:
 - **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace is the band [between the two sides](#the-netspace-band), and it belongs to effects: runs, ice, and card backs. The split goes back to the start of the game: a [2012 article](https://web.archive.org/web/20161007121416/https://www.fantasyflightgames.com/en/ffg_blog/23052/original_content) credits the artists with making the physical world and the abstract look of programs distinct.
 - **Corps are places, Runners are people.** Corp identities mostly show buildings and landscapes, and Runner identities show a person. We draw no people, so a Runner's ground should look as if that person had just been there.
 - **A run looks like its Runner.** Two Runners can see the same program in quite different ways: a chess piece to one, a smell of burning wires to another (*Worlds of Android*, p. 257). So a run's effects take the Runner's own style: cracked for an Anarch, hand-drawn for a Shaper.
-- **Each kind of ice acts differently.** A barrier stops you, a code gate questions you, and a sentry hunts you. The [ice effects](#ice-effects) section says how. A code gate checks credentials and a sentry traces where the Runner is in *Worlds of Android* (p. 262); the barrier is our own idea. It may also help new players tell them apart. Show it only once the ice is rezzed, so a facedown card gives nothing away.
+- **Each kind of ice acts differently.** A barrier stops you, a code gate questions you, and a sentry hunts you. The [ice effects](#ice-effects) section says how. A code gate checks credentials and a sentry traces where the Runner is in *Worlds of Android* (p. 262). The same page has barriers that hide a server, tell a Runner from normal traffic, or trap them in endless loops; a solid wall is our own simpler picture of that. It may also help new players tell them apart. Show it only once the ice is rezzed, so a facedown card gives nothing away.
 - **Corps above, Runners below.** New Angeles is stacked: bright plazas and towers for the rich, and a dark, crowded undercity underneath (*Worlds of Android*, p. 119). That is the story behind giving Corps a skyline and Runners the ground. Sunny's high office is the exception.
 - **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. Keep the scene close to the dark table (`#07090E`) and let the accent light a few things in it.
 - **Quiet in the middle.** Cards cover the centre. Put detail along the horizon and the edges, and keep small bright points away from text.
@@ -229,6 +229,45 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 - **Each central server has its own look**, in the Corp's faction style: HQ an office, R&D a lab, Archives a dim storeroom.
 - **Big moments take the winner's style.** A scored agenda finishes in the Corp's style, and a stolen one in the Runner's.
 
+### Suggested effects for match moments
+
+Suggestions from *Worlds of Android*, not decisions. Each one is settled when its effect is built, and follows the rules above: a still version, no flashing, and nothing shown that a player may not see.
+
+| Moment | In the book | Draw |
+|---|---|---|
+| Trace | Runners hide by passing through many networks, so a trace may find only a rough area (p. 89). | A line hopping from point to point, and a circle that tightens around the Runner. |
+| Net damage | Deadly ice sends a signal that is the reverse of the Runner's brainwaves and cancels them out (p. 86). | Two waves meet, and the Runner's line goes flat for a moment. |
+| Jacking out | Leaving safely takes steps in a set order, and being cut off is dangerous (p. 88). | When the Runner chooses to leave, the path folds up neatly. When ice ends the run, it snaps to dark. |
+| After a run | Every run leaves small traces behind (p. 88). | The path fades slowly instead of vanishing. |
+| Rezzing ice | The person guarding a server can shift its power to one defence during an attack (p. 263). | Light flows from the Corp's side into that piece of ice. |
+| Virus counters | The virus behind the great Blackout only wanted to grow, and used each network it took to do so (p. 78). | Growth that spreads from point to point. |
+| Credits | Credits have no physical form (p. 81). | Points of light, not coins. |
+
+**What a run leaves behind.** In a chat between hackers, one insists on leaving a signature (p. 260). An Anarch's run could leave a mark. By our own extension, a Criminal's leaves nothing, and a Shaper's leaves something well made.
+
+## What netspace is like
+
+This is research, all from *Worlds of Android*, which calls it "cyberspace" or "the Net". The last part says how to use it. It does not change what was decided for [the band](#the-netspace-band).
+
+- **A vivid dream, not a screen.** A Runner sees the data in their mind's eye, in place of their normal sight. Raw data is a flood of coloured light, strange sounds, and sudden feelings, and even experienced Runners find it unsettling (p. 87).
+- **Everyone sees their own version.** Programs turn the flood into pictures the Runner can read, built from their own memories and symbols (pp. 85 and 257). One Runner logs in by swimming up to the surface of an ocean, and another inside a cocoon of light (p. 86).
+- **Most people never see it.** Ordinary users get a polished version, made by companies such as NBN. Runners see behind it, and can reshape it (p. 256).
+- **A deep black sea.** The public Net is one of many networks that run into it. Others are hidden, such as the Shadow Net (p. 83). Some parts are abandoned, and Runners tell stories of ghosts there, and of powerful AIs that rule their own corners (p. 90).
+- **Time stretches.** What feels like minutes inside takes seconds outside (p. 86).
+
+**What the book shows.**
+
+- **One run, told as a story** (pp. 252–253). Darkness with thin bands of light at its edges. Falling crystal shards. A sentry that shoots past, trailing rings. A tunnel of slowly turning rings. Then the data: a great field of lights like stars, and each one opens like a puzzle box.
+- **Another Runner's run** (pp. 264–265). A black waterfall, ice as white water lilies, and more ice as a huge red phoenix against the stars.
+- **Two pictures.** Pale light fading down into black water where eyes glow (p. 83), and a grid of glowing orange and blue tiles that bends like cloth (p. 87).
+
+**Using it.**
+
+- **The still band is our simplification.** The book's netspace flows and has depth. Ours stays flat and quiet so the cards are easy to read.
+- **Save the movement for runs.** During a run the grid can bend, and shards, rings, and points of light can cross it, in the Runner's own style.
+- **Data is points of light.** When a Runner reaches a server and accesses a card, a point of light can open. Only a player who is allowed to see that card sees which one it is.
+- **For mood, not for copying**, as with the cards. Do not redraw the book's scenes or pictures.
+
 ## The netspace band
 
 Decided 2026-12-24: netspace is always on the table, as a band between the Corp's side and the Runner's. The other choice was to show it only during runs.
@@ -302,6 +341,7 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 - **Haas-Bioroid against Criminal.** Keep both accents and rely on shape, or move one of them. Recommended: draw both scenes first, then decide.
 - **Apex as netspace.** It breaks the "backgrounds are places" rule on purpose.
 - **A Moon skyline.** From above, the Moon's main city looks like a jewelled necklace of glowing domes (*Worlds of Android*, p. 151). It could be an alternative Corp skyline later. Which Corps would use it is open.
+- **Effects for match moments.** The [suggested effects](#suggested-effects-for-match-moments) are ideas to try, not choices already made.
 - **The second lights** are described in words. Their exact colours are chosen when each scene is drawn.
 
 ## Where this comes from
@@ -309,5 +349,5 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 - **Cards.** About 350 cards looked at by eye: 28 from each main faction and 28 neutral ones, the Null Signal identities from System Gateway onward, all 36 cards for Adam, Apex, and Sunny, and a selection of older identities. Flavour text and subtypes come from the [card catalog](data-sources.md).
 - **Null Signal Games' own writing.** Their beginner guides for the [Corp](https://nullsignal.games/players/learn-to-play/learn-to-play-corp/) and the [Runner](https://nullsignal.games/players/learn-to-play/learn-to-play-runner/), [the art of Elevation](https://nullsignal.games/blog/laying-the-foundations-the-art-of-elevation/), [Weyland art notes](https://nullsignal.games/blog/su21-weyland-art-blog/), and the posts linked above.
 - **Fantasy Flight Games' era.** Null Signal has printed no identities for Adam, Apex, or Sunny, so those three rest on Fantasy Flight's cards from 2015 to 2018 and on its three designer articles, linked above. The [announcement](https://web.archive.org/web/20161012172724/https://www.fantasyflightgames.com/en/news/2015/6/1/data-and-destiny/) says each was given its own card design on purpose. The three designer articles were read in full, and the others linked from each faction in part, as saved copies on the [Internet Archive](https://web.archive.org/).
-- **The setting book.** *The Worlds of Android* (Fantasy Flight Games, 2015), cited above by page number. The main pages on the corporations, the city, Globalsec, and Apex were read, with part of the section on hackers. The rest was searched by keyword, and most of its pictures were looked at. Everything taken from it is in our own words, and none of its pages or art are in this repository.
+- **The setting book.** *The Worlds of Android* (Fantasy Flight Games, 2015), cited above by page number. The main pages on the corporations, the city, Globalsec, and Apex were read, and so were the sections on the Net (pp. 78–93) and on hackers and ice (pp. 252–267). The rest was searched by keyword, and most of its pictures were looked at. Everything taken from it is in our own words, and none of its pages or art are in this repository.
 - **Gaps.** No Null Signal article was found about the look of Haas-Bioroid as a whole, so its section rests on the cards and the setting book. Fantasy Flight's side was searched on 2026-12-23: all 268 articles on its Netrunner news list (2012 to 2018), plus eight about the wider setting, as saved copies. The full text was searched for art and faction descriptions, and about 25 of the most relevant were read closely. Few describe the art directly.
