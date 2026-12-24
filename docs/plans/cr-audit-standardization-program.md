@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-Nothing.
+- **When Utopia Fragment's extra steal cost works out to 0, may the Runner decline to steal?** While it is in the Corp's score area, the Runner must pay 2 credits for each advancement token on an agenda to steal it. With no tokens the cost is 0. (A) Yes: a cost of 0 is still a cost that the player pays by announcing it, never automatically (CR 1.16.1d), and the Runner may decline a steal that has an additional cost (CR 1.17.3d). (B) No: with no tokens there is no additional cost, so the steal is forced, as the engine does today. No CR sentence settles it and there is no official ruling. Recommended: A. Blocks nothing: TL-survivors-3a files the answer for a later fix.
 
 ## Why
 
