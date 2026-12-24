@@ -12,7 +12,7 @@ Already decided in the [plan](plans/product-ui.md#decisions-for-a-human):
 - Everything is our own drawing. Neutral is grey on both sides, so colour always means a faction.
 - A facedown card's back takes its **owner's** theme, never the card's own faction (CR 10.2.2a).
 - Colour is never the only cue, and every theme passes the same contrast checks.
-- Null Signal's symbols are never drawn over card art, never redrawn, and never part of a card face or back.
+- Null Signal's symbols are never drawn over card art, never redrawn, and never part of a card back. Our own digital card faces may use them (changed 2026-12-24).
 
 Added by this guide:
 
