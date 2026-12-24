@@ -222,6 +222,13 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **Avoid.** Colour, and square blocks, which belong to Neutral Corp.
 
+## The match on the table
+
+- **Every effect has a still version**, for people who turn motion off. A barrier simply appears closed, then open.
+- **Backgrounds follow the match.** More of the Corp's skyline lights up as it scores, and a searchlight crosses the Runner's ground while they are tagged. Both players can already see scores and tags, so this gives nothing away.
+- **Each central server has its own look**, in the Corp's faction style: HQ an office, R&D a lab, Archives a dim storeroom.
+- **Big moments take the winner's style.** A scored agenda finishes in the Corp's style, and a stolen one in the Runner's.
+
 ## Ice effects
 
 The type sets how the ice moves, and the faction sets what it is made of.
