@@ -60,7 +60,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **Draw.** A skyline of round hulls and spheres at different sizes, joined by straight walkways. White, spotless surfaces with tight panel seams, evenly spaced. Copper stays in small points of light, in exact rows, and one large ring is lit from within.
 
-**Card back and effects.** Concentric machined rings. Movement is smooth, even, and stops exactly.
+**Card back and effects.** Concentric machined rings around a solid centre. Movement is smooth, even, and stops exactly.
 
 **Avoid.** Rows of office towers. They do appear on older cards ([Cybernetics Division](https://netrunnerdb.com/en/card/08050)), but they could be any company. Also avoid dirt, damage, and anything uneven.
 
@@ -74,7 +74,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **Draw.** Ribbed glass domes with trees inside pressing against the glass, one twisting old tree in silhouette, still water or raked gravel in front. A few dark, smooth pillars stand among the trees, each with a thin line of light. Green light inside the domes; red only in blossom, lanterns, and the sky's edge. Lovely first, unsettling second.
 
-**Card back and effects.** Branches or veins growing from one point. Movement is slow growth, then one sudden strike.
+**Card back and effects.** A branch with bright leaves, growing from one corner. Movement is slow growth, then one sudden strike.
 
 **Avoid.** Empty domes: the plants are the point. Avoid stock "Japanese" decoration; a plain rock garden is fine. The company is worldwide, and recent cards place it in Southeast Asia, Brazil, the Arctic, and on the Moon.
 
@@ -88,7 +88,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **Draw.** Tall masts with dishes, beams crossing the sky, and blank glowing screens facing the viewer. The setting can be a raised square with the screens around it. A few tiny lens glints sit in the dark, away from text. A few satellites may sit high in the sky, away from text. Yellow is the brightest accent, so use less of it: a few hot points against black and cold white.
 
-**Card back and effects.** Broadcast arcs and scan lines. Movement is a sweep, a cut, or a flicker, as if the picture had been edited.
+**Card back and effects.** A mast sending out broadcast arcs and one beam, with a few scan lines. Movement is a sweep, a cut, or a flicker, as if the picture had been edited.
 
 **Avoid.** Readable words or logos on screens, rainbow neon everywhere, and flashing.
 
@@ -102,7 +102,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **Draw.** Heavy, unmarked girders running diagonally out of the frame, cranes, and one dull grey cable rising straight off the top, clearly the tallest thing in the scene. Long traffic trails beneath. Orange work lights are tiny, to show the scale.
 
-**Card back and effects.** Cross-braced beams. Movement is heavy: slow to start, and it lands hard.
+**Card back and effects.** One heavy cross-braced girder on the diagonal, with lighter ones behind it. Movement is heavy: slow to start, and it lands hard.
 
 **Avoid.** Bright or leafy green, which reads as Shaper. Avoid elegance and curves, which read as Haas-Bioroid.
 
@@ -116,7 +116,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **Draw.** A regular grid of plain blocks behind a wall, on bare ground under a black sky. The blocks can stand on a platform, with the darker old city just visible under its edge. Windows are pale and few.
 
-**Card back and effects.** A plain square grid. Movement is the table's default.
+**Card back and effects.** A plain grid of square blocks, with one lit. Movement is the table's default.
 
 **Avoid.** Any tint strong enough to look like a faction, and any landmark.
 
@@ -148,7 +148,7 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **Draw.** Wet asphalt at night with long vertical reflections. One slatted bar of light falls across it, as if through a blind. Mostly blue and black, with a single magenta sign reflected at the edge.
 
-**Card back and effects.** Fine vertical streaks. Movement is quick and quiet: gone before you notice.
+**Card back and effects.** A few wide vertical streaks, with one bright one in the middle. Many fine streaks blur together at phone size. Movement is quick and quiet: gone before you notice.
 
 **Avoid.** Clutter and grime, more than one or two sign colours, and readable signs.
 
@@ -176,7 +176,7 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **Draw.** Worn metal plates with rivets and weld seams, in olive and brass. Three plates are marked out, for the three directives he starts with. All three have been tampered with: two were cut open and welded shut again, and the third was swapped for a plate that does not match. A fourth has been pried open, and cyan light comes from inside.
 
-**Card back and effects.** Overlapping plates around a cog. Movement is mechanical and stepped, with one small hesitation.
+**Card back and effects.** Overlapping riveted plates, with one bright plate bolted over the middle. Movement is mechanical and stepped, with one small hesitation.
 
 **Avoid.** Haas-Bioroid's polish: he has left it behind. Avoid bright yellow, which reads as NBN.
 
@@ -190,7 +190,7 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **Draw.** An ordinary grid floor being overgrown. Ribbed tendrils come in from every edge towards the middle, thinning to nothing before they reach the cards. One ember-orange core sits off to a side. This is the one Runner ground that is netspace rather than a place, because Apex is only known from the net.
 
-**Card back and effects.** Tendrils around a small core. It suits the faction, which plays its own cards facedown. Movement is a slow pulse, and things are pulled in rather than broken.
+**Card back and effects.** A few thick tendrils around a bright core. It suits the faction, which plays its own cards facedown. Movement is a slow pulse, and things are pulled in rather than broken.
 
 **Avoid.** Gore, faces, teeth, and eyes. Avoid a red so even that it reads as Jinteki.
 
@@ -218,7 +218,7 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **Draw.** An open floor of faint hexagons running to a dark horizon, lit evenly. Stacked six-sided tubes can line the horizon, dark and plain. It should feel like a place where something is about to happen.
 
-**Card back and effects.** One hexagon, outlined. Movement is the table's default.
+**Card back and effects.** One bright hexagon, outlined, with fainter ones inside and around it. Movement is the table's default.
 
 **Avoid.** Colour, and square blocks, which belong to Neutral Corp.
 
@@ -239,6 +239,17 @@ Decided 2026-12-24: netspace is always on the table, as a band between the Corp'
 - **Quiet until a run.** With no run it is only a backdrop, and it must not pull the eye from the cards. During a run, the path in the [Runner's own style](#rules-for-every-faction) crosses it to the server.
 - **In every view.** The Corp, the Runner, and spectators all see it. A phone shows one side at a time, so there the band runs along the edge where the other side would begin.
 - **It gives nothing away.** It shows only what everyone at the table can already see.
+
+## Card backs
+
+Decided 2026-12-24: every faction has its own card back, drawn from its shape. The other choice was one design for each side, recoloured for each faction. Each faction's section above says what its back shows.
+
+- **The frame says whose side it is.** Every Corp back has a closed frame, and every Runner back has a broken one with cut corners.
+- **The shape and colour say the owner's faction**, never the card's own (CR 10.2.2a). All of one player's facedown cards look the same.
+- **The shape is the bright part.** The frame is dimmer, so a back is not mistaken for a card that is lit up because it can be played.
+- **It works small and without colour.** Each back can be told from the others at phone size and in greyscale.
+- **Ice uses the same back, turned sideways.**
+- **Our own drawing.** No Null Signal symbol or logo, as in the [rules](#rules-for-every-faction).
 
 ## Ice effects
 
