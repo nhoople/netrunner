@@ -38,6 +38,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // The main checkout's folder, also from a meta worktree (which holds no netrunner-game).
@@ -69,8 +70,9 @@ const policy = arg("policy", "weighted");
 const maxTurns = Number(arg("turns", "6"));
 const maxRuns = Number(arg("runs", "3"));
 const maxAccesses = Number(arg("accesses", "3"));
-// --self-test drop-snapshot: at step SELF_TEST_STEP the seat that did not act
-// loses its copy of the broadcast, so the run must end `snapshot_desync`.
+// --self-test drop-snapshot: from step SELF_TEST_STEP the seat that did not
+// act loses the next snapshot the host sends it, so the run must end
+// `snapshot_desync`.
 const selfTest = arg("self-test", null);
 const SELF_TEST_STEP = 3;
 const SIDES = ["corp", "runner"];
@@ -251,23 +253,29 @@ async function startHost(matchDir) {
 /**
  * One seat's socket: keeps the latest snapshot and how many it has received.
  *
- * The host sends every seat one snapshot for each intent it accepts
- * (`broadcastSnapshot` in the game's `src/server.ts`), so the count, not the
- * log position, says whether a seat has caught up. A seat's `logPosition`
- * counts only the log lines that seat may read and leaves out passes, so it
- * can stay put across an intent or differ between the seats for good.
+ * For each intent it accepts, the host sends every seat its snapshot, unless
+ * it is the same as the last one it sent that socket (`broadcastSnapshot` and
+ * `sendSnapshot` in the game's `src/server.ts`): a frame that changes nothing
+ * would tell a seat that something hidden happened (CR 10.2.2a, 10.2.2b). So
+ * the count says a seat has caught up, and no new snapshot means either
+ * nothing new or a lost one (`lostTrack` tells which). The log position says
+ * neither: a seat's `logPosition` counts only the log lines that seat may
+ * read and leaves out passes, so it can stay put across an intent or differ
+ * between the seats for good.
  */
 function connectSeat(origin, token) {
   const url = new URL("/", origin.replace(/^http/, "ws"));
   url.searchParams.set("token", token);
   const socket = new WebSocket(url.toString());
-  const seat = { socket, snap: null, count: 0, dropNext: false, errors: [], waiters: [] };
+  const seat = { socket, snap: null, count: 0, pings: 0, answered: 0, dropNext: false, dropped: 0, errors: [], waiters: [] };
   socket.on("message", (raw) => {
     const msg = JSON.parse(raw.toString());
     if (msg.type === "snapshot") {
       // --self-test drop-snapshot: lose one broadcast, as a stale seat would.
       if (seat.dropNext) {
         seat.dropNext = false;
+        seat.dropped += 1;
+        for (const w of seat.waiters.splice(0)) w();
         return;
       }
       seat.snap = msg;
@@ -277,6 +285,10 @@ function connectSeat(origin, token) {
       seat.errors.push(msg.message);
       for (const w of seat.waiters.splice(0)) w();
     }
+  });
+  socket.on("pong", (number) => {
+    seat.answered = Number(number.toString());
+    for (const w of seat.waiters.splice(0)) w();
   });
   // A later socket error must not kill the run before summary.json is written;
   // a seat that stops hearing the host ends the run through its wait instead.
@@ -288,27 +300,25 @@ function connectSeat(origin, token) {
   return seat;
 }
 
-/** Resolves true once `test()` holds after a message to `seat`, or false after `ms`. */
-function waitFor(seat, test, ms) {
+/** Resolves true once `test()` holds after a message to one of `seats`, or false after `ms`. */
+function waitFor(seats, test, ms) {
   if (test()) return Promise.resolve(true);
   return new Promise((ok) => {
-    const check = () => {
-      if (!test()) {
-        seat.waiters.push(check);
-        return;
-      }
+    const finish = (held) => {
       clearTimeout(timer);
-      ok(true);
+      for (const seat of seats) seat.waiters = seat.waiters.filter((w) => w !== check);
+      ok(held);
     };
-    const timer = setTimeout(() => {
-      seat.waiters = seat.waiters.filter((w) => w !== check);
-      ok(false);
-    }, ms);
-    seat.waiters.push(check);
+    const check = () => {
+      if (test()) finish(true);
+      else for (const seat of seats) if (!seat.waiters.includes(check)) seat.waiters.push(check);
+    };
+    const timer = setTimeout(() => finish(false), ms);
+    for (const seat of seats) seat.waiters.push(check);
   });
 }
 
-/** How long the other seat's copy of a broadcast may take before the run ends `snapshot_desync`. */
+/** How long a seat's socket may take to answer after a broadcast before the run ends `snapshot_desync`. */
 const SYNC_MS = 5_000;
 
 // ---- checkpoints
@@ -387,6 +397,8 @@ let ended = "budget";
 let detail;
 let matchId;
 let finalResult = null;
+/** How often each seat rightly got no snapshot after an intent: the host had nothing new to send it. */
+const nothingNew = { corp: 0, runner: 0 };
 
 try {
   const res = await fetch(`${host.origin}/matches`, { method: "POST" });
@@ -418,12 +430,43 @@ try {
     // A socket error shows up as no snapshot below, not as an unhandled rejection.
     for (const s of SIDES) fresh[s].ready.catch(() => undefined);
     try {
-      const joined = await Promise.all(SIDES.map((s) => waitFor(fresh[s], () => fresh[s].snap !== null, 15_000)));
+      const joined = await Promise.all(SIDES.map((s) => waitFor([fresh[s]], () => fresh[s].snap !== null, 15_000)));
       if (joined.includes(false)) throw new Error("A new seat socket got no snapshot from the host in 15 s");
       return { corp: fresh.corp.snap, runner: fresh.runner.snap };
     } finally {
       for (const s of SIDES) fresh[s].socket.close();
     }
+  }
+
+  /**
+   * After an accepted intent, once one seat has its snapshot: waits for the
+   * other's, and returns null when both seats' kept snapshots are the host's
+   * own, or what went wrong. `counts` is each seat's count before the intent.
+   *
+   * The host writes a broadcast to every socket in one go, so by the time one
+   * seat has its snapshot the other's, if there is one, is already on its way.
+   * A ping sent now is answered behind it on the same socket: a pong with no
+   * snapshot before it means the host sent that seat nothing. Whether that
+   * was right is the host's to say, on new sockets.
+   */
+  async function lostTrack(counts) {
+    const quiet = [];
+    for (const s of SIDES) {
+      const seat = drivers[s];
+      const arrived = () => seat.count > counts[s];
+      if (arrived()) continue;
+      // Numbered, so a late answer to an earlier ping is not taken for this one's.
+      const ping = (seat.pings += 1);
+      seat.socket.ping(String(ping));
+      if (!(await waitFor([seat], () => arrived() || seat.answered === ping, SYNC_MS))) return `${s}'s socket answered nothing in ${SYNC_MS / 1000} s`;
+      if (!arrived()) quiet.push(s);
+    }
+    if (quiet.length === 0) return null;
+    const fresh = await freshSnapshots();
+    const stale = SIDES.filter((s) => !isDeepStrictEqual(drivers[s].snap, fresh[s]));
+    if (stale.length > 0) return `${stale.join("'s and ")}'s kept snapshot is not the one the host has now`;
+    for (const s of quiet) nothingNew[s] += 1;
+    return null;
   }
 
   async function shoot(name) {
@@ -492,13 +535,21 @@ try {
     const actor = drivers[choice.seat];
     const otherSeat = choice.seat === "corp" ? "runner" : "corp";
     const other = drivers[otherSeat];
-    const before = { actor: actor.count, other: other.count, errors: actor.errors.length };
-    if (selfTest === "drop-snapshot" && steps === SELF_TEST_STEP) other.dropNext = true;
+    const errors = actor.errors.length;
+    const dropped = other.dropped;
+    const before = { corp: drivers.corp.count, runner: drivers.runner.count };
+    if (selfTest === "drop-snapshot" && steps >= SELF_TEST_STEP) other.dropNext = true;
     actor.socket.send(JSON.stringify({ v: 1, type: "intent", intentId: randomUUID(), intent: choice.entry.intent }));
-    const replied = await waitFor(actor, () => actor.count > before.actor || actor.errors.length > before.errors, 15_000);
-    if (!replied) throw new Error(`No reply from the host in 15 s to ${choice.seat}'s "${choice.entry.label}"`);
+    // Either seat's snapshot shows the host took the intent: the actor's own
+    // may be the one with nothing new in it. A refusal goes to the actor only.
+    const replied = await waitFor(
+      [actor, other],
+      () => SIDES.some((s) => drivers[s].count > before[s]) || other.dropped > dropped || actor.errors.length > errors,
+      15_000,
+    );
+    if (!replied) throw new Error(`No reply from the host in 15 s to ${choice.seat}'s "${choice.entry.label}": no snapshot for either seat and no refusal`);
     steps += 1;
-    if (actor.errors.length > before.errors) {
+    if (actor.errors.length > errors) {
       // A refused intent is not broadcast, so nothing was there to drop.
       other.dropNext = false;
       rejected += 1;
@@ -509,14 +560,17 @@ try {
       }
       continue;
     }
-    // The host sent the other seat its copy too; read nothing until it is here.
-    if (!(await waitFor(other, () => other.count > before.other, SYNC_MS))) {
+    // Read nothing until both seats' snapshots are the host's own.
+    const lost = await lostTrack(before);
+    if (lost) {
       ended = "snapshot_desync";
       detail =
-        `After ${choice.seat}'s "${choice.entry.label}" (step ${steps}), ${otherSeat}'s socket got no snapshot in ${SYNC_MS / 1000} s, ` +
-        `so its legal list would be stale. Log positions: ${SIDES.map((s) => `${s} ${drivers[s].snap?.logPosition}`).join(", ")}.`;
+        `After ${choice.seat}'s "${choice.entry.label}" (step ${steps}), ${lost}, so its legal list would be stale. ` +
+        `Log positions: ${SIDES.map((s) => `${s} ${drivers[s].snap?.logPosition}`).join(", ")}.`;
       break;
     }
+    // The self-test's drop waits for a step that sends the other seat something.
+    other.dropNext = false;
     for (const mark of checkpointFor(drivers.corp.snap)) await shoot(mark);
   }
   if (ended === "budget" && drivers.corp.snap?.result?.done) ended = "done";
@@ -545,6 +599,7 @@ const summary = {
   result: finalResult,
   steps,
   rejected,
+  nothingNew,
   seed,
   policy,
   seconds: Math.round((Date.now() - started) / 1000),
@@ -558,7 +613,7 @@ writeFileSync(join(outDir, "summary.json"), `${JSON.stringify(summary, null, 2)}
 
 if (smoke) {
   const pins = summary.pins;
-  console.log(`smoke: ${ended} after ${steps} steps (${rejected} rejected) on engine ${pins.engine}, cards ${pins.cards}, CR ${pins.cr}, ${summary.seconds} s`);
+  console.log(`smoke: ${ended} after ${steps} steps (${rejected} rejected; nothing new to send: corp ${nothingNew.corp}, runner ${nothingNew.runner}) on engine ${pins.engine}, cards ${pins.cards}, CR ${pins.cr}, ${summary.seconds} s`);
   if (detail && ended !== "done") console.log(detail.split("\n")[0]);
   console.log(`summary: ${join(outDir, "summary.json")}`);
   // A smoke run shows the game plays on its pins: any end but done or budget fails it.
