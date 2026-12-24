@@ -19,6 +19,8 @@ Added by this guide:
 - **Cards are for mood, not for copying.** The links below show what a faction feels like. Do not trace them, reuse their composition, or embed them. If someone could name the card a scene came from, change the scene.
 - **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace belongs to effects: runs, ice, and card backs. The split goes back to the start of the game: a [2012 article](https://web.archive.org/web/20161007121416/https://www.fantasyflightgames.com/en/ffg_blog/23052/original_content) credits the artists with making the physical world and the abstract look of programs distinct.
 - **Corps are places, Runners are people.** Corp identities mostly show buildings and landscapes, and Runner identities show a person. We draw no people, so a Runner's ground should look as if that person had just been there.
+- **A run looks like its Runner.** Two Runners can see the same program in quite different ways: a chess piece to one, a smell of burning wires to another (*Worlds of Android*, p. 257). So a run's effects take the Runner's own style: cracked for an Anarch, hand-drawn for a Shaper.
+- **Each kind of ice acts differently.** A code gate checks credentials, and a sentry traces where the Runner is (*Worlds of Android*, p. 262), so their effects should show that. It may also help new players tell them apart. Barriers still need an idea. Show it only once the ice is rezzed, so a facedown card gives nothing away.
 - **Corps above, Runners below.** New Angeles is stacked: bright plazas and towers for the rich, and a dark, crowded undercity underneath (*Worlds of Android*, p. 119). That is the story behind giving Corps a skyline and Runners the ground. Sunny's high office is the exception.
 - **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. Keep the scene close to the dark table (`#07090E`) and let the accent light a few things in it.
 - **Quiet in the middle.** Cards cover the centre. Put detail along the horizon and the edges, and keep small bright points away from text.
@@ -110,7 +112,9 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A grey frame and little agreement between pictures: a [walled city on the Moon at night](https://netrunnerdb.com/en/card/30077), a [sunny public plaza](https://netrunnerdb.com/en/card/33128), a [city seen from an office](https://netrunnerdb.com/en/card/30067).
 
-**Draw.** A regular grid of plain blocks behind a wall, on bare ground under a black sky. Windows are pale and few.
+**From Fantasy Flight's era.** One large drawing shows plain, unnamed towers beside a platform built over the slums, partly to keep the people below out (*Worlds of Android*, pp. 124–127).
+
+**Draw.** A regular grid of plain blocks behind a wall, on bare ground under a black sky. The blocks can stand on a platform, with the darker old city just visible under its edge. Windows are pale and few.
 
 **Card back and effects.** A plain square grid. Movement is the table's default.
 
@@ -210,7 +214,9 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **What the art shows.** A plain grey frame with a [hexagon pattern](https://netrunnerdb.com/en/card/30076). The other neutral cards are everyday things from every corner of the setting, so they give little direction.
 
-**Draw.** An open floor of faint hexagons running to a dark horizon, lit evenly. It should feel like a place where something is about to happen.
+**From Fantasy Flight's era.** The undercity has old six-sided apartment tubes, first built for a city farming project and now slums (*Worlds of Android*, p. 127). They give the hexagon a real place.
+
+**Draw.** An open floor of faint hexagons running to a dark horizon, lit evenly. Stacked six-sided tubes can line the horizon, dark and plain. It should feel like a place where something is about to happen.
 
 **Card back and effects.** One hexagon, outlined. Movement is the table's default.
 
@@ -240,6 +246,7 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 
 - **Haas-Bioroid against Criminal.** Keep both accents and rely on shape, or move one of them. Recommended: draw both scenes first, then decide.
 - **Apex as netspace.** It breaks the "backgrounds are places" rule on purpose.
+- **A Moon skyline.** From above, the Moon's main city looks like a jewelled necklace of glowing domes (*Worlds of Android*, p. 151). It could be an alternative Corp skyline later. Which Corps would use it is open.
 - **The second lights** are described in words. Their exact colours are chosen when each scene is drawn.
 
 ## Where this comes from
