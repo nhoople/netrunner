@@ -17,7 +17,7 @@ Already decided in the [plan](plans/product-ui.md#decisions-for-a-human):
 Added by this guide:
 
 - **Cards are for mood, not for copying.** The links below show what a faction feels like. Do not trace them, reuse their composition, or embed them. If someone could name the card a scene came from, change the scene.
-- **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace belongs to effects: runs, ice, and card backs.
+- **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace belongs to effects: runs, ice, and card backs. The split goes back to the start of the game: a [2012 article](https://web.archive.org/web/20161007121416/https://www.fantasyflightgames.com/en/ffg_blog/23052/original_content) credits the artists with making the physical world and the abstract look of programs distinct.
 - **Corps are places, Runners are people.** Corp identities mostly show buildings and landscapes, and Runner identities show a person. We draw no people, so a Runner's ground should look as if that person had just been there.
 - **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. Keep the scene close to the dark table (`#07090E`) and let the accent light a few things in it.
 - **Quiet in the middle.** Cards cover the centre. Put detail along the horizon and the edges, and keep small bright points away from text.
@@ -67,13 +67,13 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A red frame around mostly green and white pictures: a [formal garden under a dome](https://netrunnerdb.com/en/card/30043), [ribbed white shells among plants](https://netrunnerdb.com/en/card/35047), a [golden patterned dome](https://netrunnerdb.com/en/card/35046), a [domed Moon campus](https://netrunnerdb.com/en/card/36036). Labs glow teal and hold bodies in tanks ([Moon Pool](https://netrunnerdb.com/en/card/33042)). Its netspace is alive: [a deep-sea creature](https://netrunnerdb.com/en/card/33044), [insects](https://netrunnerdb.com/en/card/34042), [forest](https://netrunnerdb.com/en/card/35054).
 
-**From Fantasy Flight's era.** The logo is a bonsai, [chosen](https://web.archive.org/web/20151022043231/https://www.fantasyflightgames.com/en/products/the-worlds-of-android/) because its growth is stunted on purpose, by careful pruning, for the sake of beauty. The company [pursues perfection](https://web.archive.org/web/20180930111230/https://www.fantasyflightgames.com/en/ffg_blog/23108/original_content), and it is left open whether its traditional style is sincere or there to reassure investors.
+**From Fantasy Flight's era.** The logo is a bonsai, [chosen](https://web.archive.org/web/20151022043231/https://www.fantasyflightgames.com/en/products/the-worlds-of-android/) because its growth is stunted on purpose, by careful pruning, for the sake of beauty. The company [pursues perfection](https://web.archive.org/web/20180930111230/https://www.fantasyflightgames.com/en/ffg_blog/23108/original_content), and it is left open whether its traditional style is sincere or there to reassure investors. [Every campus](https://web.archive.org/web/20180930111230/https://www.fantasyflightgames.com/en/ffg_blog/23108/original_content) has a Zen garden, and [rock gardens and bonsai](https://web.archive.org/web/20161012094302/https://www.fantasyflightgames.com/en/ffg_blog/23810/original_content) sit beside advanced laboratories.
 
-**Draw.** Ribbed glass domes with trees inside pressing against the glass, one twisting old tree in silhouette, still water in front. Green light inside the domes; red only in blossom, lanterns, and the sky's edge. Lovely first, unsettling second.
+**Draw.** Ribbed glass domes with trees inside pressing against the glass, one twisting old tree in silhouette, still water or raked gravel in front. Green light inside the domes; red only in blossom, lanterns, and the sky's edge. Lovely first, unsettling second.
 
 **Card back and effects.** Branches or veins growing from one point. Movement is slow growth, then one sudden strike.
 
-**Avoid.** Empty domes: the plants are the point. Avoid stock "Japanese" decoration. The company is worldwide, and recent cards place it in Southeast Asia, Brazil, the Arctic, and on the Moon.
+**Avoid.** Empty domes: the plants are the point. Avoid stock "Japanese" decoration; a plain rock garden is fine. The company is worldwide, and recent cards place it in Southeast Asia, Brazil, the Arctic, and on the Moon.
 
 ### NBN
 
@@ -81,9 +81,9 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A yellow frame and two moods. The loud one is show business: a [broadcast tower over neon gardens](https://netrunnerdb.com/en/card/30051), a [tower ringed by searchlights](https://netrunnerdb.com/en/card/35057), [giant holographic stars](https://netrunnerdb.com/en/card/35060). The quiet one is censorship: the [Editorial Division](https://netrunnerdb.com/en/card/36046) hangs upside-down pyramids over the Moon in black, white, and a little yellow. Null Signal [says](https://nullsignal.games/blog/visuals-of-nbn-in-vantage-point/) that starkness is meant to feel remote and illicit, with Soviet photo censorship behind the idea.
 
-**From Fantasy Flight's era.** NBN also [runs the Network itself](https://web.archive.org/web/20190720154325/https://www.fantasyflightgames.com/en/news/2015/9/21/sync/), which ties together transit, shops, homes, and street cameras. It can [turn any camera](https://web.archive.org/web/20190722072619/https://www.fantasyflightgames.com/en/news/2017/12/5/five-years-on/) into a way to watch you.
+**From Fantasy Flight's era.** NBN also [runs the Network itself](https://web.archive.org/web/20190720154325/https://www.fantasyflightgames.com/en/news/2015/9/21/sync/), which ties together transit, shops, homes, and street cameras. It can [turn any camera](https://web.archive.org/web/20190722072619/https://www.fantasyflightgames.com/en/news/2017/12/5/five-years-on/) into a way to watch you. [Satellites](https://web.archive.org/web/20200104011633/https://www.fantasyflightgames.com/en/news/2016/5/27/treasures-from-the-net/) coordinate the Network from above.
 
-**Draw.** Tall masts with dishes, beams crossing the sky, and blank glowing screens facing the viewer. Yellow is the brightest accent, so use less of it: a few hot points against black and cold white.
+**Draw.** Tall masts with dishes, beams crossing the sky, and blank glowing screens facing the viewer. A few satellites may sit high in the sky, away from text. Yellow is the brightest accent, so use less of it: a few hot points against black and cold white.
 
 **Card back and effects.** Broadcast arcs and scan lines. Movement is a sweep, a cut, or a flicker, as if the picture had been edited.
 
@@ -95,9 +95,9 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **What the art shows.** A dark green frame around things too big for people: [girders and streaking traffic](https://netrunnerdb.com/en/card/30059), a [cargo ship](https://netrunnerdb.com/en/card/33057), a [stone tower](https://netrunnerdb.com/en/card/34123), a [flying headquarters over a street](https://netrunnerdb.com/en/card/35068), a [vast excavation](https://netrunnerdb.com/en/card/35072). [Hostile Architecture](https://netrunnerdb.com/en/card/33122) is based on [real buildings designed to keep people away](https://nullsignal.games/blog/illuminating-netrunner-the-art-brief/). Its netspace is walls, mazes, and heavy tools ([Maskirovka](https://netrunnerdb.com/en/card/33061), [Anvil](https://netrunnerdb.com/en/card/33124)).
 
-**From Fantasy Flight's era.** Weyland has [changed the landscape](https://web.archive.org/web/20160404110701/https://www.fantasyflightgames.com/en/news/2015/10/21/the-worlds-of-android/) more visibly than any other corporation, above all with the space elevator, the "Beanstalk". It rises to an asteroid 70,000 km up, and [poor districts](https://web.archive.org/web/20161012105255/https://www.fantasyflightgames.com/en/ffg_blog/23648/original_content) live in its shadow.
+**From Fantasy Flight's era.** Weyland has [changed the landscape](https://web.archive.org/web/20160404110701/https://www.fantasyflightgames.com/en/news/2015/10/21/the-worlds-of-android/) more visibly than any other corporation, above all with the space elevator, the "Beanstalk". It rises to an asteroid 70,000 km up, and [poor districts](https://web.archive.org/web/20161012105255/https://www.fantasyflightgames.com/en/ffg_blog/23648/original_content) live in its shadow. It [dwarfs](https://web.archive.org/web/20200104010648/https://www.fantasyflightgames.com/en/news/2017/9/11/boot-up-and-run/) the towers around it.
 
-**Draw.** Heavy girders running diagonally out of the frame, cranes, and one cable rising straight off the top. Long traffic trails beneath. Orange work lights are tiny, to show the scale.
+**Draw.** Heavy girders running diagonally out of the frame, cranes, and one cable rising straight off the top, clearly the tallest thing in the scene. Long traffic trails beneath. Orange work lights are tiny, to show the scale.
 
 **Card back and effects.** Cross-braced beams. Movement is heavy: slow to start, and it lands hard.
 
@@ -116,6 +116,8 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 **Avoid.** Any tint strong enough to look like a faction, and any landmark.
 
 ## Runners
+
+A quick test for the three main factions, from a [2017 article](https://web.archive.org/web/20200104122754/https://www.fantasyflightgames.com/en/news/2017/11/28/change-the-world/): Anarchs tear things down, Shapers build things up, and Criminals slip past. So the ground should look broken for an Anarch, half built for a Shaper, and barely disturbed for a Criminal.
 
 ### Anarch
 
@@ -244,4 +246,4 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 - **Cards.** About 350 cards looked at by eye: 28 from each main faction and 28 neutral ones, the Null Signal identities from System Gateway onward, all 36 cards for Adam, Apex, and Sunny, and a selection of older identities. Flavour text and subtypes come from the [card catalog](data-sources.md).
 - **Null Signal Games' own writing.** Their beginner guides for the [Corp](https://nullsignal.games/players/learn-to-play/learn-to-play-corp/) and the [Runner](https://nullsignal.games/players/learn-to-play/learn-to-play-runner/), [the art of Elevation](https://nullsignal.games/blog/laying-the-foundations-the-art-of-elevation/), [Weyland art notes](https://nullsignal.games/blog/su21-weyland-art-blog/), and the posts linked above.
 - **Fantasy Flight Games' era.** Null Signal has printed no identities for Adam, Apex, or Sunny, so those three rest on Fantasy Flight's cards from 2015 to 2018 and on its three designer articles, linked above. The [announcement](https://web.archive.org/web/20161012172724/https://www.fantasyflightgames.com/en/news/2015/6/1/data-and-destiny/) says each was given its own card design on purpose. The three designer articles were read in full, and the others linked from each faction in part, as saved copies on the [Internet Archive](https://web.archive.org/).
-- **Gaps.** No Null Signal article was found about the look of Haas-Bioroid as a whole, so its section rests on the cards. The Internet Archive's index was offline on 2026-12-23, so its full list of Fantasy Flight's 2015 and 2018 news, blog posts, and news before 2014 was not searched. The articles used here were found by web search, and there may be others.
+- **Gaps.** No Null Signal article was found about the look of Haas-Bioroid as a whole, so its section rests on the cards. Fantasy Flight's side was searched on 2026-12-23: all 268 articles on its Netrunner news list (2012 to 2018), plus eight about the wider setting, as saved copies. The full text was searched for art and faction descriptions, and about 25 of the most relevant were read closely. Few describe the art directly. Its printed setting and art book, *The Worlds of Android*, was not consulted, only articles about it.
