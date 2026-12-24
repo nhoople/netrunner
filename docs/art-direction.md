@@ -20,7 +20,7 @@ Added by this guide:
 - **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace belongs to effects: runs, ice, and card backs. The split goes back to the start of the game: a [2012 article](https://web.archive.org/web/20161007121416/https://www.fantasyflightgames.com/en/ffg_blog/23052/original_content) credits the artists with making the physical world and the abstract look of programs distinct.
 - **Corps are places, Runners are people.** Corp identities mostly show buildings and landscapes, and Runner identities show a person. We draw no people, so a Runner's ground should look as if that person had just been there.
 - **A run looks like its Runner.** Two Runners can see the same program in quite different ways: a chess piece to one, a smell of burning wires to another (*Worlds of Android*, p. 257). So a run's effects take the Runner's own style: cracked for an Anarch, hand-drawn for a Shaper.
-- **Each kind of ice acts differently.** A code gate checks credentials, and a sentry traces where the Runner is (*Worlds of Android*, p. 262), so their effects should show that. It may also help new players tell them apart. Barriers still need an idea. Show it only once the ice is rezzed, so a facedown card gives nothing away.
+- **Each kind of ice acts differently.** A barrier stops you, a code gate questions you, and a sentry hunts you. The [ice effects](#ice-effects) section says how. A code gate checks credentials and a sentry traces where the Runner is in *Worlds of Android* (p. 262); the barrier is our own idea. It may also help new players tell them apart. Show it only once the ice is rezzed, so a facedown card gives nothing away.
 - **Corps above, Runners below.** New Angeles is stacked: bright plazas and towers for the rich, and a dark, crowded undercity underneath (*Worlds of Android*, p. 119). That is the story behind giving Corps a skyline and Runners the ground. Sunny's high office is the exception.
 - **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. Keep the scene close to the dark table (`#07090E`) and let the accent light a few things in it.
 - **Quiet in the middle.** Cards cover the centre. Put detail along the horizon and the edges, and keep small bright points away from text.
@@ -221,6 +221,39 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 **Card back and effects.** One hexagon, outlined. Movement is the table's default.
 
 **Avoid.** Colour, and square blocks, which belong to Neutral Corp.
+
+## The match on the table
+
+- **Every effect has a still version**, for people who turn motion off. A barrier simply appears closed, then open.
+- **Backgrounds follow the match.** More of the Corp's skyline lights up as it scores, and a searchlight crosses the Runner's ground while they are tagged. Both players can already see scores and tags, so this gives nothing away.
+- **Each central server has its own look**, in the Corp's faction style: HQ an office, R&D a lab, Archives a dim storeroom.
+- **Big moments take the winner's style.** A scored agenda finishes in the Corp's style, and a stolen one in the Runner's.
+
+## Ice effects
+
+The type sets how the ice moves, and the faction sets what it is made of.
+
+| Type | Movement |
+|---|---|
+| Barrier | Stands still. Pieces slide together into a solid wall across the path, and the run halts against it. Breaking it opens a gap just wide enough to slip through. |
+| Code gate | Waits. Its parts turn until they line up. |
+| Sentry | Moves towards the Runner and traces the line back. |
+
+| Faction | Made of | As a barrier |
+|---|---|---|
+| Haas-Bioroid | machined rings | rings closing to a point |
+| Jinteki | branches | branches weaving into a hedge |
+| NBN | blank screens | screens locking edge to edge |
+| Weyland Consortium | cross-braced beams | beams that land hard |
+| Neutral Corp | plain square blocks | blocks stacking up |
+
+The Runner's side keeps its own style: an Anarch's break cracks the rings, and a Shaper's redraws them.
+
+- **Use the ice card's own faction**, not the Corp's identity. A Corp can play other factions' ice, so this shows what the card is.
+- **Only once it is rezzed.** Until then all ice looks the same, with its owner's card back.
+- **Follow the ice's current type.** Some cards change it during play.
+- **More than one type:** use the movement of the type the Runner is breaking. **None of the three:** the faction's material with a plain, simple movement.
+- **Short, with no flashing.** The card's art and text stay the main thing.
 
 ## Colours that need care
 
