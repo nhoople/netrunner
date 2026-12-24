@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, all of FX-hidden-sweep,
 
 ## Waiting on you
 
-- **When Utopia Fragment's extra steal cost works out to 0, may the Runner decline to steal?** While it is in the Corp's score area, the Runner must pay 2 credits for each advancement token on an agenda to steal it. With no tokens the cost is 0. (A) Yes: a cost of 0 is still a cost that the player pays by announcing it, never automatically (CR 1.16.1d), and the Runner may decline a steal that has an additional cost (CR 1.17.3d). (B) No: with no tokens there is no additional cost, so the steal is forced, as the engine does today. No CR sentence settles it and there is no official ruling. Recommended: A. Blocks nothing: TL-survivors-3a files the answer for a later fix.
+Nothing.
 
 ## Why
 
@@ -856,6 +856,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-23 | Drop TL-commit-gate | Nathaniel ("Yes to both"). Since 2026-12-19, 30 of 89 engine PR check runs failed and only one on a quick check, a Dependabot type error that a commit hook here would not catch. None of the 73 recorded push gate runs failed on a quick check alone, and none of the 11 PR check runs in the game, cards and CR data repos failed |
 | 2026-12-23 | Run a first batch of TL-survivors-3 (17 files) now as TL-survivors-3a, ahead of area 15 and beside FX-run-card-ids | Nathaniel ("Yes to both"). Most of the weekly limit was unused the day before its reset, the batch only adds tests, and it takes files FX-run-card-ids does not change |
 | 2026-12-23 | TL-survivors-3a adds its 44 tests that hit area 13's no-zone bug to the engine's list of known problems (`tests/baselines/invariants.json`), one entry each, tagged area 13, rather than skipping them | Nathaniel ("Use recommendations"). While a player looks at cards from a deck, the engine lists those cards in no zone (CR 4.1.2b). With an entry, each test still runs and guards everything else it checks, and area 13 removes the entries with the fix, as for Accelerated Beta Test (2026-11-21) |
+| 2026-12-23 | When Utopia Fragment's additional cost to steal works out to 0 (no advancement tokens on the agenda), the Runner may decline to steal | Nathaniel ("Use recommendation"). A cost of 0 is still a cost, paid by announcing it and never automatically (CR 1.16.1d), and the Runner may decline a steal that has an additional cost (CR 1.16.10a, 1.17.3d). No CR sentence settles it and there is no official ruling, so TL-survivors-3a also lists it as a CR suggestion. The engine forces the steal today: TL-survivors-3a files that as a bug with a skipped test, for a later fix |
 
 ## Not yet decided
 
