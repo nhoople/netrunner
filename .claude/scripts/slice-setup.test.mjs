@@ -85,7 +85,7 @@ test("stops on a leftover inner worktree holding unmerged work, and changes noth
   try {
     const r = setup(w.w1, ["new", "engine"], gh);
     assert.equal(r.code, 1, r.out);
-    assert.match(r.out, /STOP\. This folder holds another slice's unmerged work; nothing was changed/);
+    assert.match(r.out, /STOP\. This folder holds another slice's work that is, or may be, unmerged; nothing was changed/);
     assert.match(r.out, /netrunner-engine: leftover worktree on claude\/old holds 1 commit\(s\) not on master and no merged PR/);
     assert.ok(existsSync(join(w.old, "b.txt")), "the leftover worktree was touched");
     assert.equal(spawnSync("git", ["-C", w.engine, "rev-parse", "-q", "--verify", "refs/heads/claude/new"]).status, 1, "a branch was made");

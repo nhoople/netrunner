@@ -116,7 +116,7 @@ for repo in "${REPOS[@]}"; do
 done
 
 if [ ${#stops[@]} -gt 0 ]; then
-  echo "slice-setup.sh: STOP. This folder holds another slice's unmerged work; nothing was changed:"
+  echo "slice-setup.sh: STOP. This folder holds another slice's work that is, or may be, unmerged; nothing was changed:"
   printf '   %s\n' "${stops[@]}"
   echo "Ask the coordinator whose it is. Do not remove it."
   exit 1

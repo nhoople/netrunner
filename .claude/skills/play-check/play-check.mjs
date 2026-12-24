@@ -267,13 +267,15 @@ function connectSeat(origin, token) {
   const url = new URL("/", origin.replace(/^http/, "ws"));
   url.searchParams.set("token", token);
   const socket = new WebSocket(url.toString());
-  const seat = { socket, snap: null, count: 0, pings: 0, answered: 0, dropNext: false, errors: [], waiters: [] };
+  const seat = { socket, snap: null, count: 0, pings: 0, answered: 0, dropNext: false, dropped: 0, errors: [], waiters: [] };
   socket.on("message", (raw) => {
     const msg = JSON.parse(raw.toString());
     if (msg.type === "snapshot") {
       // --self-test drop-snapshot: lose one broadcast, as a stale seat would.
       if (seat.dropNext) {
         seat.dropNext = false;
+        seat.dropped += 1;
+        for (const w of seat.waiters.splice(0)) w();
         return;
       }
       seat.snap = msg;
@@ -534,6 +536,7 @@ try {
     const otherSeat = choice.seat === "corp" ? "runner" : "corp";
     const other = drivers[otherSeat];
     const errors = actor.errors.length;
+    const dropped = other.dropped;
     const before = { corp: drivers.corp.count, runner: drivers.runner.count };
     if (selfTest === "drop-snapshot" && steps >= SELF_TEST_STEP) other.dropNext = true;
     actor.socket.send(JSON.stringify({ v: 1, type: "intent", intentId: randomUUID(), intent: choice.entry.intent }));
@@ -541,7 +544,7 @@ try {
     // may be the one with nothing new in it. A refusal goes to the actor only.
     const replied = await waitFor(
       [actor, other],
-      () => SIDES.some((s) => drivers[s].count > before[s]) || actor.errors.length > errors,
+      () => SIDES.some((s) => drivers[s].count > before[s]) || other.dropped > dropped || actor.errors.length > errors,
       15_000,
     );
     if (!replied) throw new Error(`No reply from the host in 15 s to ${choice.seat}'s "${choice.entry.label}": no snapshot for either seat and no refusal`);

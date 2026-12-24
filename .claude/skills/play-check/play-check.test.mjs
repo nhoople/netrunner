@@ -186,6 +186,12 @@ test("--self-test drop-snapshot ends snapshot_desync at step 4", () => {
   assert.equal(r.summary.steps, 4);
 });
 
+test("--self-test drop-snapshot ends snapshot_desync when the dropped snapshot was the only one sent", () => {
+  const r = smoke([both, both, both, { sees: ["runner"] }], "--self-test", "drop-snapshot");
+  assert.equal(r.summary.ended, "snapshot_desync", r.out);
+  assert.equal(r.summary.steps, 4);
+});
+
 test("--self-test drop-snapshot waits for a snapshot to drop when step 4 sends the other seat none", () => {
   const r = smoke([both, both, both, { sees: ["corp"] }], "--self-test", "drop-snapshot");
   assert.equal(r.summary.ended, "snapshot_desync", r.out);
