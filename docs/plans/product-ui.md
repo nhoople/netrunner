@@ -12,6 +12,16 @@ U0 (game #302) and the automatic-passing leak fix (engine #934, game #304) are d
 
 Nothing.
 
+## Art and style work already done
+
+Some of the look was worked out ahead of this plan, on 2026-12-23 and 2026-12-24. Look at it before U1's prototypes and before U7:
+
+- **What was decided** is in [Decisions](#decisions-for-a-human) and the [faction art guide](../art-direction.md).
+- **The working files** are in Nathaniel's `art-preview` folder, on his computer and not in any repository. It holds the rendered faction backgrounds and their 3D scene files, the card back drawings, the digital card faces, and a saved copy of the table mocks for each seat, on desktop and phone. Its `README.txt` says what each part is.
+- **The finished mocks** are on a private canvas. Ask Nathaniel for the link.
+
+These are pictures to build from, not game code, and the pictures on the digital cards are placeholders. A mock is not a decision: where one shows something that is not written down in those two places, ask first.
+
 ## Why
 
 The product client at `/play/` speaks the match protocol, and that is all Product Phase 5 asked of it. It is not yet a screen someone can play Netrunner on. No other plan covers it: the [CR audit program](cr-audit-standardization-program.md) is engine work, and [`discord-activity.md`](discord-activity.md) designs hosting, accounts, decks, and formats, and says only that the Activity serves "the Solid board".
