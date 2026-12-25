@@ -345,7 +345,15 @@ Decided 2026-12-24: places are made in Blender, and netspace is drawn in code. I
 - **If SVG falls short**, most likely when the grid bends or many points of light cross it during a run, those few effects can use a graphics layer under the board. The [plan](plans/product-ui.md) allows one only when it is needed.
 - **Keep each Blender scene as a script**, so that it can be changed and made again.
 
-**What has been tried.** Haas-Bioroid was remade in Blender on 2026-12-24. It looked clearly richer on its own, but only a little better under cards. Weyland and NBN were remade on 2026-12-25, to try the haze, the splayed base, and the wrapped screens described above. The same day they replaced the earlier two in the mock, with phone versions framed so that the main shape sits in the clear strip right of the cards. The other scenes already drawn for the mock can stay until there is a reason to remake one. The scenes that depend most on materials and light should gain the most: Jinteki's glass, Criminal's wet street, Adam's metal, and Anarch's concrete. That is a guess from their descriptions, not a test.
+**What has been tried.** Haas-Bioroid was remade in Blender on 2026-12-24. It looked clearly richer on its own, but only a little better under cards. Weyland and NBN were remade on 2026-12-25, to try the haze, the splayed base, and the wrapped screens described above. Haas-Bioroid (again, with whiter hulls and a neutral sky), Jinteki, Apex, and Neutral Runner followed the same day. All six replaced the earlier pictures in the mock, with phone versions framed so that the main shape sits in the clear strip right of the cards.
+
+Remaking them showed three things:
+
+- **A scene that looks right on its own can be too bright under cards.** The first Haas-Bioroid and Apex pictures failed the contrast check, and Jinteki's gardens competed with its red card backs. All three were dimmed. Check a scene on the table, with text over it, before calling it finished.
+- **Light the main shape and leave the rest dark.** Jinteki's lit gardens are still the busiest of the six behind cards.
+- **A phone needs its own framing.** Keep tall shapes out from behind the server names at the top. The mock's phone tables show Apex mirrored, so its phone picture has the core on the left.
+
+The other six scenes (Neutral Corp, Anarch, Criminal, Shaper, Adam, and Sunny Lebeau) can stay until there is a reason to remake one. Those that depend most on materials and light should gain the most: Criminal's wet street, Adam's metal, and Anarch's concrete. That is a guess from their descriptions, not a test.
 
 ## Colours that need care
 
