@@ -331,6 +331,94 @@ The Runner's side keeps its own style: an Anarch's break cracks the rings, and a
 - **More than one type:** use the movement of the type the Runner is breaking. **None of the three:** the faction's material with a plain, simple movement.
 - **Short, with no flashing.** The card's art and text stay the main thing.
 
+## Words for describing a picture
+
+*Recommended, 2026-12-25.* Words to use when planning a scene, briefing someone, or writing a request for a picture. They come from the [sources below](#where-this-comes-from) and from the scenes made so far. They add no new rules. If one seems to clash with a faction's section, the section wins.
+
+**The setting in one line:** a believable near future, in the cybernoir tradition, where giant companies rule bright towers and everyone else lives in their shadow.
+
+### Building a description
+
+Go in this order, and leave out what the picture does not need:
+
+1. **Subject:** one thing, with one strong shape.
+2. **Place or netspace:** say which, because they look quite different.
+3. **Faction:** its three words, from [At a glance](#at-a-glance), and its accent as a light.
+4. **Light and depth:** where the light comes from, and what fades into haze.
+5. **Framing:** what stays empty for cards or text.
+6. **What to leave out.**
+
+**A card picture, as an example** (Regolith Mining License): *A huge bucket-wheel digger cutting into grey Moon soil. A real place, in a believable near future. Hard sunlight from one side, long shadows, black sky. The wheel is the one strong shape, low enough to show under a long card name. No people, words, or logos.*
+
+### Words for the look
+
+| Say | It means here | Take care |
+|---|---|---|
+| near future, believable | a later version of our own world, with technology that could work | the best words to start with |
+| cybernoir, tech noir | deep shadow, haze, one hard light, a sense that something is hidden | "noir" alone suggests trench coats and fedoras, which in this setting are a retro fashion |
+| cyberpunk | great wealth above, hard lives below, technology everywhere | alone, it suggests neon and rain, which belong to Criminal |
+| near-dystopian | orderly, watched, and unequal; not ruined | not wreckage or the end of the world |
+| hard science fiction | real materials, real gravity, plain engineering | no magic, no warp drives |
+| lived-in | repairs, wear, and things left behind | for Runners; Haas-Bioroid stays spotless |
+
+### Words for the two worlds
+
+| | A place (the physical world) | Netspace |
+|---|---|---|
+| Looks | realistic, solid, weighty, weathered or polished | glowing, abstract, sharp-edged, translucent |
+| Light | from lamps, windows, the sun, or a sign | from the shapes themselves |
+| Behind it | haze in three layers | near-black, with nothing solid |
+| Moves like | machines, traffic, weather | a dream: flowing, bending, breaking into shards |
+| Used for | backgrounds, and pictures of buildings, objects, and people | ice, programs, runs, and card backs |
+
+*Worlds of Android* says "cyberspace" and "the Net". We say **netspace** in this guide. When asking someone who does not know the game, say "abstract cyberspace".
+
+### Words from the setting
+
+These are good for finding ideas. An outsider will not know most of them, so ask for the plain version.
+
+| Setting word | Ask for |
+|---|---|
+| the Beanstalk | a space elevator: one thin cable rising straight up out of sight |
+| arcology | a tower so large that a whole community lives inside it |
+| megapolis | a city that never ends, stacked in levels |
+| undercity | dark, crowded streets underneath the towers |
+| plascrete | smooth, very tough concrete |
+| hopper | a small personal aircraft that lands on rooftops |
+| slidewalk | a moving pavement |
+| virt | a flat, glowing display projected in the air, left blank |
+| bioroid | an android built of metal and plastic, almost human |
+| clone | an artificial person grown from human DNA |
+
+### A line for each faction
+
+Short versions of each faction's "Draw" notes, for backgrounds. Read the full section before making a finished scene.
+
+| Faction | Describe it as |
+|---|---|
+| Haas-Bioroid | a skyline of spotless white spheres and round hulls, tight seams, small copper lights in exact rows, a soft violet glow |
+| Jinteki | ribbed glass domes full of trees, one twisted old tree in silhouette, still water, green light inside, red only in blossom and lanterns |
+| NBN | tall broadcast masts in front of curved buildings wrapped in blank glowing screens, beams across a black sky, a few hot yellow points |
+| Weyland Consortium | massive diagonal girders and cranes, half-built towers, one grey cable rising out of sight, tiny orange work lights |
+| Neutral Corp | plain square blocks in a regular grid behind a wall, few pale windows, bare ground, black sky |
+| Anarch | cracked concrete lit from below, layers of torn posters with nothing readable, patched cable, tape repairs, a few embers |
+| Criminal | wet asphalt at night, long vertical reflections, one slatted bar of light, blue and black with a single magenta sign |
+| Shaper | a dark workbench from above, tools laid out with care, glowing hand-drawn curves rising off it, one shape half finished |
+| Adam | worn olive and brass plates, rivets and weld seams, one plate pried open with cyan light inside |
+| Apex | a plain grid floor overgrown by thick ribbed tendrils, all growing from one ember-orange core at the side |
+| Sunny Lebeau | a dark, tidy office high above a city at night, a slow radar sweep on the floor, teal readouts, one warm lamp |
+| Neutral Runner | an open floor of faint hexagons running to a dark horizon, even light, almost no colour |
+
+### Words to leave out
+
+- **Names of artists, games, films, and published cards.** They ask for a copy. Describe the look instead. A card's own name is fine for its own picture when the name says what the thing is, such as a cleaver.
+- **"In the style of"** anyone.
+- **"Epic", "stunning", "highly detailed".** They ask for clutter. Say what the one strong shape is.
+- **"Neon", "rain", "glitch", "matrix code"**, unless that faction's section calls for it.
+- **"Futuristic" on its own.** It says nothing about how the thing is made or used.
+
+Then ask for what every picture needs: no readable words and no logos. Faction backgrounds also have no people, and stay quiet in the middle.
+
 ## How the art is made
 
 Decided 2026-12-24: places are made in Blender, and netspace is drawn in code. It follows the "two worlds" [rule](#rules-for-every-faction).
@@ -360,7 +448,7 @@ Shaper's glowing curves are part of the picture in the mock. Drawing them over i
 
 ### Pictures for our own cards
 
-Six sample pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. They are a test. Whether the game uses digital faces is still [not decided](plans/product-ui.md#not-yet-decided). If it does, every card size shows a detailed scene (decided 2026-12-25; see the [card standard](card-standard.md)). The samples follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
+Six pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. All six were kept that day. Whether the game uses digital faces is still [not decided](plans/product-ui.md#not-yet-decided). If it does, every card size shows a detailed scene (decided 2026-12-25; see the [card standard](card-standard.md)). The samples follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
 
 What they showed:
 
@@ -405,4 +493,5 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 - **Null Signal Games' own writing.** Their beginner guides for the [Corp](https://nullsignal.games/players/learn-to-play/learn-to-play-corp/) and the [Runner](https://nullsignal.games/players/learn-to-play/learn-to-play-runner/), [the art of Elevation](https://nullsignal.games/blog/laying-the-foundations-the-art-of-elevation/), [Weyland art notes](https://nullsignal.games/blog/su21-weyland-art-blog/), and the posts linked above.
 - **Fantasy Flight Games' era.** Null Signal has printed no identities for Adam, Apex, or Sunny, so those three rest on Fantasy Flight's cards from 2015 to 2018 and on its three designer articles, linked above. The [announcement](https://web.archive.org/web/20161012172724/https://www.fantasyflightgames.com/en/news/2015/6/1/data-and-destiny/) says each was given its own card design on purpose. The three designer articles were read in full, and the others linked from each faction in part, as saved copies on the [Internet Archive](https://web.archive.org/).
 - **The setting book.** *The Worlds of Android* (Fantasy Flight Games, 2015), cited above by page number. The main pages on the corporations, the city, Globalsec, and Apex were read, and so were the sections on the Net (pp. 78–93) and on hackers and ice (pp. 252–267). The rest was searched by keyword. On 2026-12-25 every page and both fold-outs were looked at for their pictures, about 70 pages of them closely. Everything taken from it is in our own words, and none of its pages or art are in this repository.
+- **The recommended words.** Hard science fiction, near future, and the cyberpunk tradition are from the foreword to *The Worlds of Android* (p. 5), and the setting words from its text and glossary (pp. 268–272). Noir and near-dystopian are from a [Fantasy Flight article](https://web.archive.org/web/20161011085853/https://www.fantasyflightgames.com/en/ffg_blog/20790/original_content) on the original look, and cybernoir from [a Null Signal article](https://nullsignal.games/blog/vantage-point-and-cybernoir/). What each word means for our pictures is our own reading.
 - **Gaps.** No Null Signal article was found about the look of Haas-Bioroid as a whole, so its section rests on the cards and the setting book. Fantasy Flight's side was searched on 2026-12-23: all 268 articles on its Netrunner news list (2012 to 2018), plus eight about the wider setting, as saved copies. The full text was searched for art and faction descriptions, and about 25 of the most relevant were read closely. Few describe the art directly.
