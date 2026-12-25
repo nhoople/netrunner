@@ -360,7 +360,7 @@ Shaper's glowing curves are part of the picture in the mock. Drawing them over i
 
 ### Pictures for our own cards
 
-Six sample pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. They are a test. Whether the game uses digital faces, and what pictures they show, is still [not decided](plans/product-ui.md#not-yet-decided). The samples follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
+Six sample pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. They are a test. Whether the game uses digital faces is still [not decided](plans/product-ui.md#not-yet-decided). If it does, every card size shows a detailed scene (decided 2026-12-25; see the [card standard](card-standard.md)). The samples follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
 
 What they showed:
 
