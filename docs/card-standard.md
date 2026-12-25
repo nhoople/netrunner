@@ -54,7 +54,7 @@ Two known differences from a printed card: every name runs along the top, where 
 | Memory cost | yes | no | yes |
 | Rules text, flavour text, influence | no | no | yes |
 
-The one word is the card's subtype if it has one (Barrier, Ambush, Virus), and its card type if not (Asset, Resource). An icebreaker shows which kind it is, such as Fracter.
+The one word is the card's subtype if it has one (Barrier, Virus, Transaction), and its card type if not (Resource, Upgrade). An icebreaker shows which kind it is, such as Fracter. Assets are the exception: they show Asset, because many of their subtypes, such as Advertisement, are too long for a small card. An ambush still shows Ambush. The enlarged card gives the subtypes in full.
 
 ## Sizes
 
@@ -91,7 +91,7 @@ Plex replaced Chakra Petch and Source Serif 4, which the first mocks used on car
 | Rules text on the enlarged card | 14 | 9.6 on a computer, 7.5 on a phone |
 
 - Names, types, and strength are dark (`#15181D`) on a pale strip or badge. Costs and agenda points are white on a dark badge. Nothing sits straight on the picture. The lowest contrast measured for the dark lettering was 11:1, on a strength badge. The usual minimum is 4.5:1.
-- With Plex, the smallest name on the phone mock is 11 and the smallest type is 10.
+- With Plex, on the phone mock with the slide-up hand and seven servers, the smallest name is 10.25 and the smallest type is 9.25.
 - A long name wraps, up to three lines, and shrinks to the minimum before any of it is cut.
 - If the rules text does not fit at 14, the words go in a panel beside the card, so nobody has to read tiny print.
 
@@ -136,11 +136,9 @@ Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is
 
 ## What the mocks still get wrong
 
-- **The old fonts are still on the cards.** The tables were drawn before Plex was chosen.
-- **The unique mark is missing** on the table mocks. Pennyshaver, Docklands Pass, Anoetic Void, and Verbal Plasticity are all unique and do not show it.
-- **The memory cost is missing** from programs in hand, where the Runner needs it to decide what to install.
-- **Nico Campaign shows its card type**, Asset, although it has a subtype.
-- **The trash cost** is smaller than the minimum above on small cards.
+The table mocks were brought up to this page on 2026-12-25: Plex on the cards, the unique mark, the memory cost on programs in hand, and trash costs of at least 10. What is left:
+
+- **Some lettering is below the minimum** on the late-game phone mocks that keep the hand on the table. Pennyshaver's name is 8, Nico Campaign's is 9.25, and the types on Anoetic Void and Urtica Cipher are 8.25 and 8.5. The slide-up hand gives cards enough room to avoid this, up to seven servers.
 - **The enlarged card's rules text** is too small to read comfortably.
 - **Most pictures are placeholders.** Six cards have detailed scenes, as samples.
 
