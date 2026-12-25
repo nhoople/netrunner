@@ -140,7 +140,7 @@ The table mocks were brought up to this page on 2026-12-25: Plex on the cards, t
 
 - **Some lettering is below the minimum** on the late-game phone mocks that keep the hand on the table. Pennyshaver's name is 8, Nico Campaign's is 9.25, and the types on Anoetic Void and Urtica Cipher are 8.25 and 8.5. The slide-up hand gives cards enough room to avoid this, up to seven servers.
 - **The enlarged card's rules text** is too small to read comfortably.
-- **Most pictures are placeholders.** Six cards have detailed scenes, as samples.
+- **Most pictures are placeholders.** Six cards have finished scenes, kept on 2026-12-25, and five of those are on the table mocks.
 
 ## Not yet decided
 
