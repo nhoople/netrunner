@@ -63,6 +63,12 @@ This list stays here: sessions post nothing to the CR's repository or any other 
 | 10.3.1 | unclear | Does not say outright that a card lost at a checkpoint is trashed by neither player, which matters to abilities that ask who trashed it | Say so | Read-Write Share, Yakov Erikovich Avdakov, TL-rulings-3c (engine #1307), 2026-12-23 | noted |
 | 10.3.1j, 7.4.6a | gap | A card enters the root during a breach and the Runner declares whether to access it. Nothing covers a card that has left again before the checkpoint, or one the Runner is barred from accessing (7.4.2), or what the answer means if that bar later ends | Say that no declaration is made for either card | Flagship and a card entering the root, TL-rulings-3 (engine #1301), 2026-12-23 | noted |
 | none | gap | Nothing says how to read "last turn" when that turn never happened, such as on the first turn of the game | Say that the condition is not met | Cards that check the last turn; Shipment from Tennin, TL-rulings-3, 2026-12-23 | noted |
+| 1.16.10a | gap | It does not say whether a player may decline an additional cost worked out as 0. We play it as yes | Say that an additional cost of 0 may be declined, with an example | Utopia Fragment and an agenda with no advancement counters, TL-survivors-3a (engine #1310) | noted |
+| 5.1.4, 5.6.1d | gap | No rule says at which step an effect that lasts "until your next turn begins" ends. We read it as 5.6.1d, when the turn formally begins | Say that it ends when the turn formally begins | Dedication Ceremony, TL-survivors-3a (engine #1310) | noted |
+| 1.2.4 | gap | No rule says whether a player told to choose "up to X" or "any number" may choose 0 | Add a rule that 0 may be chosen, with an example | Ramujan-reliant 550 BMI and Brain Rewiring, TL-survivors-3a (engine #1310) | noted |
+| 10.12.2a, 4.4.6b | unclear | A sabotaged card enters Archives facedown, and a Corp card the Runner can see when it is trashed goes there faceup. Neither says which wins when sabotage trashes the card being accessed. We play it facedown (Nathaniel, 2026-12-25) | Say which rule wins, with an example | Esâ Afontov: Eco-Insurrectionist, area 15a (engine #1317) | noted |
+| 1.10.3b, 1.13.3 | unclear | They say a player cannot lose credits from cards. Stimhack says its hosted credits count as being in the credit pool, so it is not clear whether those can be lost and count toward a total. We read the card's text as winning (1.2.1): they can | Say so, with Stimhack as the example | Stimhack with Whitespace, area 15a (engine #1317) | noted |
+| 9.3.2b, 9.6.5 | unclear | Does not say outright that "the first time each turn" counts events from before the ability became active. We read it that way | Say so, with an example of a card installed in the middle of a turn | Nga, Cacophony, area 15a (engine #1317) | noted |
 
 ## Examples to add or renew
 
@@ -74,6 +80,7 @@ This list stays here: sessions post nothing to the CR's repository or any other 
 | 1.2, 1.21, 6.9, 8.1 | example | None of these sections has an example, and our findings cite them more than almost any other | Start with the cases our findings hit most | The CR audit's findings, counted 2026-12-21 | noted |
 | 9.2, 10.2 | example | Few examples (1 and 2) for how often our findings cite them | As above | The CR audit's findings, counted 2026-12-21 | noted |
 | whole CR | example | Of 230 examples that name a card, 144 use only cards outside the current Standard pool (ban list not considered), so newer players may not know them | When an example is edited for another reason, prefer a card in Standard that shows the same thing | A count against the Vantage Point Standard pool, 2026-12-21 | noted |
+| 1.10.5d | example | No example where the number of recurring credits falls below the credits already on the card. We read it as keeping them | Add one, with Net Police when link falls | Net Police, area 15a (engine #1317) | noted |
 
 ## Typos and layout
 
@@ -82,6 +89,3 @@ This list stays here: sessions post nothing to the CR's repository or any other 
 | 9.9.7f | typo | The example has a period inside and after a quotation: "Do 0 meat damage.". | Drop one | Reading the CR, 2026-12-21 | noted |
 | 10.2.2a, 10.2.3a | typo | Both start with a lowercase letter ("hidden information is…", "open information is…") | Capitalize them | Reading the CR, 2026-12-21 | noted |
 | 1.16.2b | typo | It points to "additional costs (section 1.16.11)", but additional costs are section 1.16.10 | Point to 1.16.10 | TL-survivors-3a (engine #1310), 2026-12-23 | noted |
-| 1.16.10a | gap | It does not say whether a player may decline an additional cost worked out as 0. We play it as yes | Say that an additional cost of 0 may be declined, with an example | Utopia Fragment and an agenda with no advancement counters, TL-survivors-3a (engine #1310) | noted |
-| 5.1.4, 5.6.1d | gap | No rule says at which step an effect that lasts "until your next turn begins" ends. We read it as 5.6.1d, when the turn formally begins | Say that it ends when the turn formally begins | Dedication Ceremony, TL-survivors-3a (engine #1310) | noted |
-| 1.2.4 | gap | No rule says whether a player told to choose "up to X" or "any number" may choose 0 | Add a rule that 0 may be chosen, with an example | Ramujan-reliant 550 BMI and Brain Rewiring, TL-survivors-3a (engine #1310) | noted |
