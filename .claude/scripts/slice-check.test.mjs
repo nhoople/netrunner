@@ -81,6 +81,16 @@ test("fails a Found, not fixed row that cites CR 10.2.2a with no fix-now mark or
   assert.deepEqual(unjudgedLeaks(body({ found: "- A leak (CR 10.2.2a)\n  seat-view-checker: nothing leaks" })), []);
 });
 
+test("accepts a leak filed under its area with the seat leak mark, and not a row that denies being one", () => {
+  const rows = [
+    "| Muse shows the stack's count to the Corp; seat leak | CR 10.2.2a | area 13 |",
+    "- **Seat leak**, filed under area 11: Boomerang names the reinstalled ice (CR 10.2.2a)",
+    "| This is not a seat leak: the Runner sees a count | CR 10.2.2a | area 4 |",
+    "| The Corp's seat sees a count that may leak | CR 10.2.2a | area 4 |",
+  ];
+  assert.deepEqual(unjudgedLeaks(body({ found: rows.join("\n") })), rows.slice(2));
+});
+
 test("reads a table's header as no finding, even when it names CR 10.2.2a", () => {
   // The header that failed engine #1240.
   const table = [

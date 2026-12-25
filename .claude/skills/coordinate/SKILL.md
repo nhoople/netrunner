@@ -187,9 +187,11 @@ PR a "Review" line: the level, what it found, and what you fixed or why not.
 
 Found, not fixed: the PR has this section, listing each finding, where it
 went, and why, per the Findings table in docs/how-we-work.md. Only a
-fix-now finding gets a proposed session. A row that cites CR 10.2.2a (a
-hidden-information leak) says `fix-now`, or gives seat-view-checker's
-verdict `seat-view-checker: no leak`; slice-check fails any other.
+fix-now finding gets a proposed session. A hidden-information leak is not
+fix-now by itself while no one plays: file it under the area that owns its
+code. A row that cites CR 10.2.2a says `seat leak`, or gives
+seat-view-checker's verdict `seat-view-checker: no leak`; slice-check fails
+any other.
 A test with no official ruling behind it that fails on engine master gets a
 second-reader case (.claude/agents/second-reader.md) before its row is
 filed: give it the rules, cards, position and moves, never the expected
@@ -237,7 +239,7 @@ A slice session ends many turns before it is done, and each one sends the coordi
 Its report is a claim, not proof. Check each thing it claims before accepting it, and before telling Nathaniel the slice is done:
 
 - Its report ends with its usage line (`node .claude/scripts/usage.mjs --session self`). If it is missing, run `node .claude/scripts/usage.mjs --session <the slice's title or transcript id>` yourself. Record the line in the slice's row with the weekly-limit percentage at its start and now (`get_usage`).
-- Run `node .claude/scripts/slice-check.mjs <repo>#<n>... [--tag <repo>=<tag>]` on every PR it names, and every tag it released (`--slice <id>` reads them from the plan's row once it is recorded). It reads GitHub, not the local checkouts, and prints PASS or FAIL per item: each PR merged with its required checks passed; its body passing its repo's `pr-body` workflow as the body reads today (Proof, Broken on purpose, Review, Found, not fixed); every "Found, not fixed" row that cites CR 10.2.2a marked fix-now or judged not to leak by seat-view-checker; each release tag on the default branch and containing every PR of its repo (an engine `src/` change with no tag fails); and the game's and the engine's pins on origin containing the tags. Any FAIL goes back to the session.
+- Run `node .claude/scripts/slice-check.mjs <repo>#<n>... [--tag <repo>=<tag>]` on every PR it names, and every tag it released (`--slice <id>` reads them from the plan's row once it is recorded). It reads GitHub, not the local checkouts, and prints PASS or FAIL per item: each PR merged with its required checks passed; its body passing its repo's `pr-body` workflow as the body reads today (Proof, Broken on purpose, Review, Found, not fixed); every "Found, not fixed" row that cites CR 10.2.2a marked `seat leak` or fix-now, or judged not to leak by seat-view-checker; each release tag on the default branch and containing every PR of its repo (an engine `src/` change with no tag fails); and the game's and the engine's pins on origin containing the tags. Any FAIL goes back to the session.
 - Each CI run it cites concluded as it says (`gh run view <id>`). A watcher it says is running shows in `list_events` as a background command with no result yet.
 - What it found and any ready fix is in a PR body or on a pushed branch, not only in its notes. A fix that exists only locally goes back to the session to push.
 - The PR's Proof is the proof the brief asked for (slice-check sees only that it is filled).

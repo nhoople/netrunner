@@ -21,8 +21,8 @@
  *   repo has that rule). The workflow's steps run as written; only the
  *   checkout steps are fetched files;
  * - each "Found, not fixed" row that cites CR 10.2.2a (a hidden-information
- *   leak) carries a fix-now mark or a seat-view-checker verdict that nothing
- *   leaks (LEAK_VERDICT). 6b filed two live leaks as ordinary findings.
+ *   leak) carries a "seat leak" or fix-now mark, or a seat-view-checker
+ *   verdict that nothing leaks (LEAK_VERDICT). 6b filed two live leaks as ordinary findings.
  * For each release tag: it is a commit on the default branch, and it contains
  * every PR of its repo the slice names (8c's tag was cut before its last fix).
  * An engine PR that changes src/ with no tag named fails: it needs a release.
@@ -52,9 +52,9 @@ export const REPOS = {
 };
 const ALIASES = { netrunner: "meta", "netrunner-engine": "engine", "netrunner-game": "game", "netrunner-cards-data": "cards", "netrunner-comprehensive-rules-data": "cr" };
 
-/** A fix-now mark, or a seat-view-checker verdict that nothing leaks. */
+/** A "seat leak" mark (filed under its area), a fix-now mark, or a seat-view-checker verdict that nothing leaks. */
 export const LEAK_VERDICT = [
-  /(?<!\b(?:not|no|never)\s+(?:\w+\s+){0,2})\bfix[- ]now\b/i,
+  /(?<!\b(?:not|no|never)\s+(?:\w+\s+){0,2})\b(?:fix[- ]now|seat[- ]leak)\b/i,
   /seat-view-checker\b[^|\n]*?\b(?:no leak|nothing leaks|does not leak|doesn't leak|not a leak|leaks nothing)\b/i,
 ];
 
@@ -155,7 +155,7 @@ export function findingRows(text) {
  */
 export const NO_FINDING = /^(?:[-*+]\s+|\d+[.)]\s+)?(?:no|none(?:\s+of\s+(?:the|these|them))?)\s+(?:[\w-]+\s+)?(?:findings?|rows?|leaks?)(?![\w-])/i;
 
-/** The "Found, not fixed" rows that cite CR 10.2.2a with no fix-now mark or no-leak verdict. */
+/** The "Found, not fixed" rows that cite CR 10.2.2a with neither a mark nor a no-leak verdict. */
 export function unjudgedLeaks(body) {
   return findingRows(section(body, "Found, not fixed"))
     .filter((row) => (row.startsWith("|") ? [row] : row.split(/(?<=[.!?])\s+(?=[A-Z])/))
@@ -408,8 +408,8 @@ function main() {
       item(bodyOk, `${name(ref)} body`, bodyText);
       const leaks = unjudgedLeaks(pr.body);
       item(!leaks.length, `${name(ref)} 10.2.2a rows`, leaks.length
-        ? `${leaks.length} "Found, not fixed" row(s) cite CR 10.2.2a with no fix-now mark or seat-view-checker verdict that nothing leaks:\n${leaks.map((l) => `        ${l.slice(0, 200)}`).join("\n")}`
-        : 'every "Found, not fixed" row that cites CR 10.2.2a is fix-now or judged not to leak (or none cites it)');
+        ? `${leaks.length} "Found, not fixed" row(s) cite CR 10.2.2a with no "seat leak" or fix-now mark or seat-view-checker verdict that nothing leaks:\n${leaks.map((l) => `        ${l.slice(0, 200)}`).join("\n")}`
+        : 'every "Found, not fixed" row that cites CR 10.2.2a is marked a seat leak or fix-now, or judged not to leak (or none cites it)');
     });
   }
 
