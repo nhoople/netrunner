@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, FX-hidden-sweep, TL-rul
 
 ## Waiting on you
 
-Nothing.
+- **Should the stuck game with Overseer Matrix be fixed right after 15a, before 15b?** 15a found it. The Corp has Overseer Matrix and PAD Campaign in the same remote server, and the Runner pays to trash PAD Campaign. After the Corp answers Overseer Matrix's offer, yes or no, neither player can do anything. The [rounds rule](#rounds) gives a bug that leaves a game stuck a session of its own at once, but 15a is writing the engine now, and two sessions never write the same repo. Recommended: yes, as a small engine slice (FX-stuck-offers) as soon as 15a is done. It also checks the other offers that can open while an accessed card is being trashed, and ships with area 15's release.
 
 ## Why
 
