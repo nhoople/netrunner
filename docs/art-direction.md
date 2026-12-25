@@ -364,7 +364,8 @@ Six sample pictures for the [digital card faces](plans/product-ui.md#decisions-f
 
 What they showed:
 
-- **Start from what the card does.** Each picture was planned from the card's rules text and name, without looking at the published art. Compare a finished picture with that art before using it, in case the two came out alike. The samples have not been compared yet.
+- **Start from what the card does.** Each picture was planned from the card's rules text and name, without looking at the published art. Compare a finished picture with that art before using it, in case the two came out alike. The six samples were compared on 2026-12-25, each with the one printing in our card data, and none copies its card's picture. Cleaver came closest: both show a glowing orange and red blade. It stays, because the blade is the card's name and the colours are its faction's, and the rest of the scene is different.
+- **Use the flavour text as a clue to place and mood.** The rules text and name still decide the main subject. The samples were first planned without the flavour text, and Offworld Office was drawn in orbit although its flavour text is about the first city on the Moon. It has been redrawn there. Never put the flavour text's words in the picture. Some cards have none.
 - **One strong shape and one strong colour.** Ice and programs read clearly at every size. The Blender pictures turned grey and murky on the table until their colours were made stronger.
 - **Plan for more than one crop.** A long name covers the top third of a small card, so three of the samples use a closer crop there. Ice is a tall panel on the full card and a wide strip on the table.
 - **People are the hard case.** A figure drawn in light, with no face, suits a Runner who works by telepresence. It would not suit most people. Hands, silhouettes, or a place someone has just left are ideas that have not been tried.
