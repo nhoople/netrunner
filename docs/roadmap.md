@@ -51,6 +51,7 @@ Each waits until version 1 ships and players show a need for it:
 
 - **Ranked:** the casual queue plus a rating, in Core Sets, Startup, Standard, and Eternal.
 - Tournaments.
+- Scenarios: puzzles and teaching positions.
 - AI opponents.
 - A native phone app.
 - A second board layout.
