@@ -345,21 +345,24 @@ Decided 2026-12-24: places are made in Blender, and netspace is drawn in code. I
 - **If SVG falls short**, most likely when the grid bends or many points of light cross it during a run, those few effects can use a graphics layer under the board. The [plan](plans/product-ui.md) allows one only when it is needed.
 - **Keep each Blender scene as a script**, so that it can be changed and made again.
 
-**What has been tried.** Haas-Bioroid was remade in Blender on 2026-12-24. It looked clearly richer on its own, but only a little better under cards. Weyland and NBN were remade on 2026-12-25, to try the haze, the splayed base, and the wrapped screens described above. Haas-Bioroid (again, with whiter hulls and a neutral sky), Jinteki, Apex, and Neutral Runner followed the same day. All six replaced the earlier pictures in the mock, with phone versions framed so that the main shape sits in the clear strip right of the cards.
+**What has been tried.** Haas-Bioroid was remade in Blender on 2026-12-24. It looked clearly richer on its own, but only a little better under cards. Weyland and NBN were remade on 2026-12-25, to try the haze, the splayed base, and the wrapped screens described above. Haas-Bioroid (again, with whiter hulls and a neutral sky), Jinteki, Apex, and Neutral Runner followed the same day, and then the last six: Neutral Corp, Anarch, Criminal, Shaper, Adam, and Sunny Lebeau. All twelve replaced the earlier pictures in the mock, with phone versions framed so that the main shape sits in the clear strip right of the cards.
 
-Remaking them showed three things:
+Remaking them showed five things:
 
 - **A scene that looks right on its own can be too bright under cards.** The first Haas-Bioroid and Apex pictures failed the contrast check, and Jinteki's gardens competed with its red card backs. All three were dimmed. Check a scene on the table, with text over it, before calling it finished.
-- **Light the main shape and leave the rest dark.** Jinteki's lit gardens are still the busiest of the six behind cards.
+- **Light the main shape and leave the rest dark.** Jinteki's lit gardens are still busy behind cards.
 - **A phone needs its own framing.** Keep tall shapes out from behind the server names at the top. The mock's phone tables show Apex mirrored, so its phone picture has the core on the left.
+- **Put a Runner's main details near the top of the picture.** On a computer, the player panel, the hand, and the action panel cover the lower half of the player's own side. Criminal's street was raised so its reflections show, and Shaper's drawings and Sunny's shield were moved up. Adam's open plate still looks smaller on the table than in the earlier picture.
+- **Keep tall lights away from the server names.** Criminal's streaks stood behind them and failed the contrast check, in the earlier picture and in the first try at the new one. They now stand to either side.
 
-The other six scenes (Neutral Corp, Anarch, Criminal, Shaper, Adam, and Sunny Lebeau) can stay until there is a reason to remake one. Those that depend most on materials and light should gain the most: Criminal's wet street, Adam's metal, and Anarch's concrete. That is a guess from their descriptions, not a test.
+Shaper's glowing curves are part of the picture in the mock. Drawing them over it in SVG, as described above, has not been tried with this scene.
 
 ## Colours that need care
 
 Measured on 2026-12-23 against the table's dark background and between every Corp and Runner that can meet:
 
-- **Every accent is readable as text.** The lowest is Apex at 5.3:1, and the usual minimum is 4.5:1. This covers the plain dark background only. Text over a finished scene has not been measured.
+- **Every accent is readable as text.** The lowest is Apex at 5.3:1, and the usual minimum is 4.5:1. This covers the plain dark background only.
+- **Text over the finished scenes passes where the server names sit.** Measured on 2026-12-25 on all twelve scenes, at computer and phone size: at least 4.6:1 for text in the faction's accent, and at least 7.7:1 for pale text. The brightest spots, such as a sign or a lamp, often do not pass, so text that can land on one needs a dark label behind it.
 - **Haas-Bioroid and Criminal look the same** to someone with the most common kind of red-green colour blindness (simulated).
 - **Jinteki and Apex look close to everyone.**
 - **The two neutrals are close**, as intended.
