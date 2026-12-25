@@ -11,7 +11,10 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, FX-hidden-sweep, TL-rul
 
 ## Waiting on you
 
-Nothing.
+- **May the Runner save the bad publicity credits and pay from the credit pool instead?** During a run, both can pay for most things. The rules say the player chooses which credits to spend (CR 1.10.3c, 10.6.2). 15b builds this choice, so it needs the answer first. Recommended: yes, the Runner chooses.
+- **Mumba Temple is turned facedown with 2 credits left on it, then rezzed again: does it hold 4 credits?** The rules place 2 credits each time the card becomes active (CR 1.10.5a). They also say recurring credits do not accumulate, but explain that as a limit on the refill each turn (CR 1.10.5d). 15b needs this too. Recommended: yes, it holds 4, and the next refill adds nothing.
+- **May a spectator see the Runner's grip while Harishchandra Ent. makes the Runner play with it revealed?** Both players see it, and the rules speak only of players (CR 10.2.3a). Recommended: yes, since it is shown to the whole table.
+- **When Esâ Afontov's sabotage trashes the card the Runner is accessing, does it go to Archives facedown?** One rule says sabotaged cards go facedown (CR 10.12.2a), another that a card the Runner can see goes faceup (CR 4.4.6b). FX-stuck-offers tests this position. Recommended: yes, facedown, because the sabotage rule is the more specific one; the engine already does this. We would also note it as a CR suggestion.
 
 ## Why
 
