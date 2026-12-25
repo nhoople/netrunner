@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, FX-hidden-sweep, TL-rul
 
 ## Waiting on you
 
-Nothing.
+- **After area 15, fix the remaining areas (12, 13, 11, 10 and cut C) before the rest of TL-survivors-3?** TL-survivors-3 writes tests for weak spots in the finished areas, and mostly finds more problems: its last batch covered 17 files, took up to 15% of a weekly limit (other slices ran beside it) and filed 50 new findings; about 106 rows are left. 1,155 findings are open and 592 fixed. The cost of waiting: the finished areas' tests stay weaker for longer, and a batch can find a hidden-card leak, as TL-survivors-2 did. Recommended: yes. TL-leftovers-3 stays right after area 15, because its shared test helpers serve the later areas. Area 11 already runs as two or three slices, but its open findings have grown from 73 to over 470, so its number of slices is set again from its findings just before it starts. A leak found on the way is still fixed at once.
 
 ## Why
 
