@@ -163,7 +163,7 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **Draw.** A dark workbench from above: a cutting mat, tool marks, a few parts laid out with care. Glowing hand-drawn curves rise off it, with construction lines left in and one shape half finished.
 
-**Card back and effects.** One continuous drawn line that closes into a shape. Movement draws itself, then settles with a small bounce.
+**Card back and effects.** One continuous drawn line that closes into a flower with five petals, with faint construction lines behind it. It is the flower that rises off the workbench in the background. Movement draws itself, then settles with a small bounce.
 
 **Avoid.** A cold mesh of triangles, which is what "digital" looks like when nobody made it. Avoid matrix-style falling code.
 
@@ -219,7 +219,7 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **Draw.** An open floor of faint hexagons running to a dark horizon, lit evenly. Stacked six-sided tubes can line the horizon, plain and mostly dark, with a few lit from inside: the cutaway in *Worlds of Android* (p. 127) shows them as homes that people live in. It should feel like a place where something is about to happen.
 
-**Card back and effects.** One bright hexagon, outlined, with fainter ones inside and around it. Movement is the table's default.
+**Card back and effects.** One bright hexagon with a small lit one inside it, in a honeycomb of dimmer ones, like a lit home among the dark ones in the background. Movement is the table's default.
 
 **Avoid.** Colour, and square blocks, which belong to Neutral Corp.
 
@@ -302,6 +302,7 @@ Decided 2026-12-24: every faction has its own card back, drawn from its shape. T
 - **The shape is the bright part.** The frame is dimmer, so a back is not mistaken for a card that is lit up because it can be played.
 - **It works small and without colour.** Each back can be told from the others at phone size and in greyscale.
 - **Ice uses the same back, turned sideways.**
+- **The back and the background share a shape.** Compared on 2026-12-25, after all twelve scenes were remade. Shaper's looping line and Neutral Runner's plain hexagon matched least, so both were redrawn from their new backgrounds. The other ten did not change.
 - **Our own drawing.** No Null Signal symbol or logo, as in the [rules](#rules-for-every-faction).
 
 ## Ice effects
@@ -356,6 +357,17 @@ Remaking them showed five things:
 - **Keep tall lights away from the server names.** Criminal's streaks stood behind them and failed the contrast check, in the earlier picture and in the first try at the new one. They now stand to either side.
 
 Shaper's glowing curves are part of the picture in the mock. Drawing them over it in SVG, as described above, has not been tried with this scene.
+
+### Pictures for our own cards
+
+Six sample pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. They are a test. Whether the game uses digital faces, and what pictures they show, is still [not decided](plans/product-ui.md#not-yet-decided). The samples follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
+
+What they showed:
+
+- **Start from what the card does.** Each picture was planned from the card's rules text and name, without looking at the published art. Compare a finished picture with that art before using it, in case the two came out alike. The samples have not been compared yet.
+- **One strong shape and one strong colour.** Ice and programs read clearly at every size. The Blender pictures turned grey and murky on the table until their colours were made stronger.
+- **Plan for more than one crop.** A long name covers the top third of a small card, so three of the samples use a closer crop there. Ice is a tall panel on the full card and a wide strip on the table.
+- **People are the hard case.** A figure drawn in light, with no face, suits a Runner who works by telepresence. It would not suit most people. Hands, silhouettes, or a place someone has just left are ideas that have not been tried.
 
 ## Colours that need care
 
