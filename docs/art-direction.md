@@ -243,6 +243,14 @@ Suggestions from *Worlds of Android*, not decisions. Each one is settled when it
 | Virus counters | The virus behind the great Blackout only wanted to grow, and used each network it took to do so (p. 78). | Growth that spreads from point to point. |
 | Credits | Credits have no physical form (p. 81). | Points of light, not coins. |
 
+**Being looked into, not settled** (2026-12-24). There are mock examples of every effect in the table. Three things have also been tried on mocks of the full table, to see how they feel in a match:
+
+- the grid bending during a run (from [what netspace is like](#what-netspace-is-like))
+- light flowing into a piece of ice as it is rezzed
+- jacking out looking different from ice ending the run
+
+None of them is chosen yet. The product UI plan says [where the mocks are](plans/product-ui.md#art-and-style-work-already-done).
+
 **What a run leaves behind.** In a chat between hackers, one insists on leaving a signature (p. 260). An Anarch's run could leave a mark. By our own extension, a Criminal's leaves nothing, and a Shaper's leaves something well made.
 
 ## What netspace is like
@@ -358,7 +366,7 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 - **Haas-Bioroid against Criminal.** Keep both accents and rely on shape, or move one of them. Recommended: draw both scenes first, then decide.
 - **Apex as netspace.** It breaks the "backgrounds are places" rule on purpose.
 - **A Moon skyline.** From above, the Moon's main city looks like a jewelled necklace of glowing domes (*Worlds of Android*, p. 151). It could be an alternative Corp skyline later. Which Corps would use it is open.
-- **Effects for match moments.** The [suggested effects](#suggested-effects-for-match-moments) are ideas to try, not choices already made.
+- **Effects for match moments.** The [suggested effects](#suggested-effects-for-match-moments) are being looked into. There are mock examples, some of them on the full table, but none is chosen yet.
 - **The second lights** are described in words. Their exact colours are chosen when each scene is drawn.
 
 ## Where this comes from
