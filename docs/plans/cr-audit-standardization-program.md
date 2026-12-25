@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B, FX-hidden-sweep, TL-rul
 
 ## Waiting on you
 
-Nothing.
+- **Should area 15 end with a trial cleanup of its overlapping tests?** The engine's tests grew from about 161,000 lines to 415,000 between 2026-12-04 and 2026-12-24, and no one has measured how many check the same thing. The trial combines or removes tests that repeat each other, after area 15's fixes have merged, and passes only if the tests left catch every deliberate break the old ones caught. Tests of official rulings and skipped tests that record an open finding stay. Recommended: yes, for area 15 only; its result decides whether later areas, and the ones already finished, get the same step.
 
 ## Why
 
