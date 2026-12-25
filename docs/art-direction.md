@@ -22,7 +22,8 @@ Added by this guide:
 - **A run looks like its Runner.** Two Runners can see the same program in quite different ways: a chess piece to one, a smell of burning wires to another (*Worlds of Android*, p. 257). So a run's effects take the Runner's own style: cracked for an Anarch, hand-drawn for a Shaper.
 - **Each kind of ice acts differently.** A barrier stops you, a code gate questions you, and a sentry hunts you. The [ice effects](#ice-effects) section says how. A code gate checks credentials and a sentry traces where the Runner is in *Worlds of Android* (p. 262). The same page has barriers that hide a server, tell a Runner from normal traffic, or trap them in endless loops; a solid wall is our own simpler picture of that. It may also help new players tell them apart. Show it only once the ice is rezzed, so a facedown card gives nothing away.
 - **Corps above, Runners below.** New Angeles is stacked: bright plazas and towers for the rich, and a dark, crowded undercity underneath (*Worlds of Android*, p. 119). That is the story behind giving Corps a skyline and Runners the ground. Sunny's high office is the exception.
-- **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. Keep the scene close to the dark table (`#07090E`) and let the accent light a few things in it.
+- **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. *Worlds of Android* does the same: its Haas-Bioroid pictures are mostly white, teal, and green (pp. 9–11, 14–15, 161), and its Weyland ones purple, rust, or blue (pp. 30–31, 96–98). Keep the scene close to the dark table (`#07090E`) and let the accent light a few things in it.
+- **Depth comes from haze.** Give a skyline three layers: dark and close, then a middle one, then pale shapes fading out. Most skylines in *Worlds of Android* are built this way (pp. 28–29, 58, 136, 141). Without it a scene looks flat. Keep the haze dim enough that text over it still passes the contrast check.
 - **Quiet in the middle.** Cards cover the centre. Put detail along the horizon and the edges, and keep small bright points away from text.
 - **One shape each.** Every faction owns one shape (table below). A scene must be recognisable in greyscale and at phone size from that shape alone.
 - **Not all neon and rain.** The setting includes sunny parks, oceans, the Moon, and orbit. Rain and neon belong to Criminal.
@@ -58,7 +59,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **From Fantasy Flight's era.** The setting's co-creator [describes](https://web.archive.org/web/20151022043231/https://www.fantasyflightgames.com/en/products/the-worlds-of-android/) a company of cold steel and numbers, invented as the opposite of Jinteki. Its own expansion [stresses](https://web.archive.org/web/20161012090930/https://www.fantasyflightgames.com/en/ffg_blog/23809/original_content) efficiency above all. That is colder than recent cards, so we keep the warm copper light: it matches the gold on those cards and helps tell this scene from Criminal's. The company's Moon offices are sleek and spotless white, with gleaming tunnels and soft chimes (*Worlds of Android*, p. 161). One picture in the same book stands a bioroid in a great ring dotted with small amber lights (p. 14).
 
-**Draw.** A skyline of round hulls and spheres at different sizes, joined by straight walkways. White, spotless surfaces with tight panel seams, evenly spaced. Copper stays in small points of light, in exact rows, and one large ring is lit from within.
+**Draw.** A skyline of round hulls and spheres at different sizes, joined by straight walkways. White, spotless surfaces with tight panel seams, evenly spaced. Copper stays in small points of light, in exact rows, and one large ring is lit from within. Keep the hulls white and let the violet be a light on them, not the colour of the whole sky. That may also help tell this scene from Criminal's.
 
 **Card back and effects.** Concentric machined rings around a solid centre. Movement is smooth, even, and stops exactly.
 
@@ -72,7 +73,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **From Fantasy Flight's era.** The logo is a bonsai, [chosen](https://web.archive.org/web/20151022043231/https://www.fantasyflightgames.com/en/products/the-worlds-of-android/) because its growth is stunted on purpose, by careful pruning, for the sake of beauty. The company [pursues perfection](https://web.archive.org/web/20180930111230/https://www.fantasyflightgames.com/en/ffg_blog/23108/original_content), and it is left open whether its traditional style is sincere or there to reassure investors. [Every campus](https://web.archive.org/web/20180930111230/https://www.fantasyflightgames.com/en/ffg_blog/23108/original_content) has a Zen garden, and [rock gardens and bonsai](https://web.archive.org/web/20161012094302/https://www.fantasyflightgames.com/en/ffg_blog/23810/original_content) sit beside advanced laboratories. One garden, under a ribbed glass roof, has dark server pillars standing among the maples (*Worlds of Android*, pp. 18–19).
 
-**Draw.** Ribbed glass domes with trees inside pressing against the glass, one twisting old tree in silhouette, still water or raked gravel in front. A few dark, smooth pillars stand among the trees, each with a thin line of light. Green light inside the domes; red only in blossom, lanterns, and the sky's edge. Lovely first, unsettling second.
+**Draw.** Ribbed glass domes with trees inside pressing against the glass, one twisting old tree in silhouette, still water or raked gravel in front. A few dark, smooth pillars stand among the trees, each with a thin line of light. Green light inside the domes; red only in blossom, lanterns, and the sky's edge. A faint teal glow can sit low down, under the gardens: in *Worlds of Android* a sealed laboratory's window looks out over clones at work beside a garden (pp. 16–17), and clones grow in teal tanks (pp. 20–21). Lovely first, unsettling second.
 
 **Card back and effects.** A branch with bright leaves, growing from one corner. Movement is slow growth, then one sudden strike.
 
@@ -86,7 +87,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **From Fantasy Flight's era.** NBN also [runs the Network itself](https://web.archive.org/web/20190720154325/https://www.fantasyflightgames.com/en/news/2015/9/21/sync/), which ties together transit, shops, homes, and street cameras. It can [turn any camera](https://web.archive.org/web/20190722072619/https://www.fantasyflightgames.com/en/news/2017/12/5/five-years-on/) into a way to watch you. [Satellites](https://web.archive.org/web/20200104011633/https://www.fantasyflightgames.com/en/news/2016/5/27/treasures-from-the-net/) coordinate the Network from above. NBN's headquarters surrounds a raised square, with screens and holograms above it (*Worlds of Android*, pp. 121, 123), and its cameras watch from dark ceilings (p. 162).
 
-**Draw.** Tall masts with dishes, beams crossing the sky, and blank glowing screens facing the viewer. The setting can be a raised square with the screens around it. A few tiny lens glints sit in the dark, away from text. A few satellites may sit high in the sky, away from text. Yellow is the brightest accent, so use less of it: a few hot points against black and cold white.
+**Draw.** Tall masts with dishes, beams crossing the sky, and blank glowing screens that wrap around curved buildings at different heights, as they do in *Worlds of Android* (pp. 6–7, 33). A row of flat, separate screens looks like empty billboards. Keep a couple of masts in front of the buildings: the mast is NBN's shape, and behind them it gets lost in greyscale. The setting can be a raised square with the buildings around it. A few tiny lens glints sit in the dark, away from text. A few satellites may sit high in the sky, away from text. Yellow is the brightest accent, so use less of it: a few hot points against black and cold white.
 
 **Card back and effects.** A mast sending out broadcast arcs and one beam, with a few scan lines. Movement is a sweep, a cut, or a flicker, as if the picture had been edited.
 
@@ -100,7 +101,7 @@ Evidence is **strong** where many cards and Null Signal's own writing agree, **m
 
 **From Fantasy Flight's era.** Weyland has [changed the landscape](https://web.archive.org/web/20160404110701/https://www.fantasyflightgames.com/en/news/2015/10/21/the-worlds-of-android/) more visibly than any other corporation, above all with the space elevator, the "Beanstalk". It rises to an asteroid about 70,000 km up, and [poor districts](https://web.archive.org/web/20161012105255/https://www.fantasyflightgames.com/en/ffg_blog/23648/original_content) live in its shadow. It [dwarfs](https://web.archive.org/web/20200104010648/https://www.fantasyflightgames.com/en/news/2017/9/11/boot-up-and-run/) the towers around it. The cable is dull grey, perfectly straight, and vanishes upward (*Worlds of Android*, p. 101). Weyland's "W" is missing from most of what it builds on the Moon (p. 162).
 
-**Draw.** Heavy, unmarked girders running diagonally out of the frame, cranes, and one dull grey cable rising straight off the top, clearly the tallest thing in the scene. Long traffic trails beneath. Orange work lights are tiny, to show the scale.
+**Draw.** Heavy, unmarked girders running diagonally out of the frame, cranes, and one dull grey cable rising straight off the top, clearly the tallest thing in the scene. The cable stands on a huge base of splayed legs, pale in the haze behind the city (*Worlds of Android*, p. 29 shows one). Draw our own, with straight, hard-edged legs. Some of the towers in front are still being built. Long traffic trails beneath. Orange work lights are tiny, to show the scale.
 
 **Card back and effects.** One heavy cross-braced girder on the diagonal, with lighter ones behind it. Movement is heavy: slow to start, and it lands hard.
 
@@ -188,7 +189,7 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **From Fantasy Flight's era.** One of the setting's creators [says](https://web.archive.org/web/20150902080907/https://www.fantasyflightgames.com/en/news/2015/8/3/apex/) its nature is hidden on purpose. It may be an AI, an animal's brain, or a human who has forgotten having a body. Rumour describes a tentacled monster that devours corners of the net.
 
-**Draw.** An ordinary grid floor being overgrown. Ribbed tendrils come in from every edge towards the middle, thinning to nothing before they reach the cards. One ember-orange core sits off to a side. This is the one Runner ground that is netspace rather than a place, because Apex is only known from the net.
+**Draw.** An ordinary grid floor being overgrown. Ribbed tendrils come in from every edge towards the middle, thinning to nothing before they reach the cards. One ember-orange core sits off to a side, and the thickest tendrils visibly grow out of it, as in the picture of Apex in *Worlds of Android* (p. 91), so that it reads as one creature. This is the one Runner ground that is netspace rather than a place, because Apex is only known from the net.
 
 **Card back and effects.** A few thick tendrils around a bright core. It suits the faction, which plays its own cards facedown. Movement is a slow pulse, and things are pulled in rather than broken.
 
@@ -216,7 +217,7 @@ A quick test for the three main factions, from a [2017 article](https://web.arch
 
 **From Fantasy Flight's era.** The undercity has old six-sided apartment tubes, first built for a city farming project and now slums (*Worlds of Android*, p. 127). They give the hexagon a real place.
 
-**Draw.** An open floor of faint hexagons running to a dark horizon, lit evenly. Stacked six-sided tubes can line the horizon, dark and plain. It should feel like a place where something is about to happen.
+**Draw.** An open floor of faint hexagons running to a dark horizon, lit evenly. Stacked six-sided tubes can line the horizon, plain and mostly dark, with a few lit from inside: the cutaway in *Worlds of Android* (p. 127) shows them as homes that people live in. It should feel like a place where something is about to happen.
 
 **Card back and effects.** One bright hexagon, outlined, with fainter ones inside and around it. Movement is the table's default.
 
@@ -267,12 +268,17 @@ This is research, all from *Worlds of Android*, which calls it "cyberspace" or "
 
 - **One run, told as a story** (pp. 252–253). Darkness with thin bands of light at its edges. Falling crystal shards. A sentry that shoots past, trailing rings. A tunnel of slowly turning rings. Then the data: a great field of lights like stars, and each one opens like a puzzle box.
 - **Another Runner's run** (pp. 264–265). A black waterfall, ice as white water lilies, and more ice as a huge red phoenix against the stars.
-- **Two pictures.** Pale light fading down into black water where eyes glow (p. 83), and a grid of glowing orange and blue tiles that bends like cloth (p. 87).
+- **The other pictures.** Pale light fading down into black water where eyes glow (p. 83). A grid of glowing orange and blue tiles that bends like cloth (p. 87). A tiny figure walking into a storm of fire and light (p. 26). A pale gold figure among blue-green crystals (p. 90). An icebreaker shown as a swordsman of white light, with shards flying around the figure (p. 257).
+- **Shards are the clearest repeated idea.** They fly around the swordsman on p. 257, and on p. 24 a piece of ice breaks like glass and a picture beside it shows blue splinters.
+- **Ice is often alive.** The lilies (p. 265) and the phoenix (pp. 266–267) are both painted as living things, not as machines.
+- **The bending grid appears once**, on p. 87. It is one picture of netspace, not the book's usual one.
 
 **Using it.**
 
 - **The still band is our simplification.** The book's netspace flows and has depth. Ours stays flat and quiet so the cards are easy to read.
 - **Save the movement for runs.** During a run the grid can bend, and shards, rings, and points of light can cross it, in the Runner's own style.
+- **Breaking ice can throw shards**, at least for an Anarch. This is a suggestion, like the [effects for match moments](#suggested-effects-for-match-moments).
+- **Fill in only what matters.** The book's two fold-out cutaways (pp. 124–127 and 148–151) draw the surroundings as dark line work and the subject as solid, pale shapes. On the Moon one, yellow marks the lifts. During a run, the band could stay as dim lines while only the path and the server being run on are filled in. Also a suggestion.
 - **Data is points of light.** When a Runner reaches a server and accesses a card, a point of light can open. Only a player who is allowed to see that card sees which one it is.
 - **For mood, not for copying**, as with the cards. Do not redraw the book's scenes or pictures.
 
@@ -339,7 +345,7 @@ Decided 2026-12-24: places are made in Blender, and netspace is drawn in code. I
 - **If SVG falls short**, most likely when the grid bends or many points of light cross it during a run, those few effects can use a graphics layer under the board. The [plan](plans/product-ui.md) allows one only when it is needed.
 - **Keep each Blender scene as a script**, so that it can be changed and made again.
 
-**What has been tried.** Only Haas-Bioroid has been remade in Blender. It looked clearly richer on its own, but only a little better under cards. So the scenes already drawn for the mock can stay until there is a reason to remake one. The scenes that depend most on materials and light should gain the most: Jinteki's glass, Criminal's wet street, Adam's metal, and Anarch's concrete. That is a guess from their descriptions, not a test.
+**What has been tried.** Haas-Bioroid was remade in Blender on 2026-12-24. It looked clearly richer on its own, but only a little better under cards. Weyland and NBN were remade on 2026-12-25, to try the haze, the splayed base, and the wrapped screens described above. Those two are for comparison and are not accepted yet. The other scenes already drawn for the mock can stay until there is a reason to remake one. The scenes that depend most on materials and light should gain the most: Jinteki's glass, Criminal's wet street, Adam's metal, and Anarch's concrete. That is a guess from their descriptions, not a test.
 
 ## Colours that need care
 
@@ -374,5 +380,5 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 - **Cards.** About 350 cards looked at by eye: 28 from each main faction and 28 neutral ones, the Null Signal identities from System Gateway onward, all 36 cards for Adam, Apex, and Sunny, and a selection of older identities. Flavour text and subtypes come from the [card catalog](data-sources.md).
 - **Null Signal Games' own writing.** Their beginner guides for the [Corp](https://nullsignal.games/players/learn-to-play/learn-to-play-corp/) and the [Runner](https://nullsignal.games/players/learn-to-play/learn-to-play-runner/), [the art of Elevation](https://nullsignal.games/blog/laying-the-foundations-the-art-of-elevation/), [Weyland art notes](https://nullsignal.games/blog/su21-weyland-art-blog/), and the posts linked above.
 - **Fantasy Flight Games' era.** Null Signal has printed no identities for Adam, Apex, or Sunny, so those three rest on Fantasy Flight's cards from 2015 to 2018 and on its three designer articles, linked above. The [announcement](https://web.archive.org/web/20161012172724/https://www.fantasyflightgames.com/en/news/2015/6/1/data-and-destiny/) says each was given its own card design on purpose. The three designer articles were read in full, and the others linked from each faction in part, as saved copies on the [Internet Archive](https://web.archive.org/).
-- **The setting book.** *The Worlds of Android* (Fantasy Flight Games, 2015), cited above by page number. The main pages on the corporations, the city, Globalsec, and Apex were read, and so were the sections on the Net (pp. 78–93) and on hackers and ice (pp. 252–267). The rest was searched by keyword, and most of its pictures were looked at. Everything taken from it is in our own words, and none of its pages or art are in this repository.
+- **The setting book.** *The Worlds of Android* (Fantasy Flight Games, 2015), cited above by page number. The main pages on the corporations, the city, Globalsec, and Apex were read, and so were the sections on the Net (pp. 78–93) and on hackers and ice (pp. 252–267). The rest was searched by keyword. On 2026-12-25 every page and both fold-outs were looked at for their pictures, about 70 pages of them closely. Everything taken from it is in our own words, and none of its pages or art are in this repository.
 - **Gaps.** No Null Signal article was found about the look of Haas-Bioroid as a whole, so its section rests on the cards and the setting book. Fantasy Flight's side was searched on 2026-12-23: all 268 articles on its Netrunner news list (2012 to 2018), plus eight about the wider setting, as saved copies. The full text was searched for art and faction descriptions, and about 25 of the most relevant were read closely. Few describe the art directly.
