@@ -99,14 +99,14 @@ Ice lies sideways everywhere but in a hand, an open pile, or a list.
 
 | Card | Computer, normal | Computer, crowded | Phone, crowded |
 |---|---|---|---|
-| In hand | 168 × 235 | the same, partly below the window's edge | not decided |
+| In hand, when open | 168 × 235 | the same | not decided |
 | In a server | 98 × 138 | 66 × 92 | 62 × 87 |
 | In the rig | 98 × 138 | 76 × 106 on your side, 76 × 92 on the other | 74 × 103 |
 | Installed ice | 138 × 98 | 92 × 66 on the other side, 92 × 58 on your own | 64 × 50 |
 | Enlarged | 240 × 336 | the same | 160 × 223 |
 
 - **The hand and enlarged sizes for a computer are the ones to try first** in U1's prototypes (Nathaniel, 2026-12-26). A printed card is about 63 × 88 mm, which is about 240 × 336 at the 96 pixels an inch that browsers assume, so an enlarged card is about life size. How big that is with a ruler depends on the screen.
-- **On the late-game table, a whole hand of 168 × 235 covers most of the lower rig row.** Set lower, so that about two thirds of each card shows, it covers none of the board. Cost, name, picture, and type still show; strength, agenda points, and trash cost do not until the card is pointed at. Five cards overlap by about a quarter. More than five has not been tried.
+- **The hand opens over the table from a button** (see the [plan](plans/product-ui.md#decisions-for-a-human)), so its cards do not take room from the board. On the late-game table, five cards of 168 × 235 fit side by side between the two side panels, with nothing overlapping. More than five has not been tried.
 - Upright cards keep the printed shape, 5 to 7, where there is room. Ice and the other side's rig may be squashed to fit a crowded table. The picture is cropped, never stretched.
 - With more than seven servers, the phone mock shrinks server cards further, to 44 × 62 with ten.
 - A card that can be tapped is never less than 44 pixels either way.
@@ -160,7 +160,7 @@ Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is
 *Decided 2026-12-24; the exception decided 2026-12-25.*
 
 - **Counters sit just outside the card's right edge, starting at the top**, on upright and sideways cards alike. They never cover the card. Each kind has its own symbol and a count (CR 1.9.5).
-- **The exception: under the card, for cards in a server where space is tight.** Space is tight when the hand has moved into its [slide-up tab](plans/product-ui.md#decisions-for-a-human), as on a sideways phone. The width this saves is part of what lets those cards grow from 48 to 62. The rig keeps its counters at the right edge, on a phone too.
+- **The exception: under the card, for cards in a server where space is tight.** Space is tight when a server's column has no room for counters beside its cards, as on a sideways phone. The width this saves is part of what lets those cards grow from 48 to 62. The rig keeps its counters at the right edge, on a phone too.
 - **A changed number shows its current value only**, on amber with an up arrow when raised, or on blue with a down arrow when lowered. The arrow sits just right of the number.
 - Pointing at it, or tapping the card on a phone, shows what changed it.
 
@@ -190,6 +190,5 @@ The table mocks were brought up to this page on 2026-12-25: Plex on the cards, t
 - **More than seven servers on a phone.** The lettering drops to about 8, below the minimum. Recommended: show fewer words on each card before going below it.
 - **Counters on ice where space is tight.** Ice is stacked, so there is little room under it. No mock shows this yet.
 - **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The slide-up hand has room for bigger cards, but none has been drawn.
-- **Where the hand sits on a crowded computer table.** Recommended: partly below the window's edge, as under [Sizes](#sizes).
 - **How a card hosted on another card looks.** U1's prototypes try it.
 - **Where an enlarged card appears.** It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.
