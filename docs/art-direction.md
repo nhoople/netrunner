@@ -305,6 +305,30 @@ Decided 2026-12-24: every faction has its own card back, drawn from its shape. T
 - **The back and the background share a shape.** Compared on 2026-12-25, after all twelve scenes were remade. Shaper's looping line and Neutral Runner's plain hexagon matched least, so both were redrawn from their new backgrounds. The other ten did not change.
 - **Our own drawing.** No Null Signal symbol or logo, as in the [rules](#rules-for-every-faction).
 
+## Card frames
+
+Decided 2026-12-26, from a sheet with an ordinary card and an identity for each faction. The frame around our own [digital cards](card-standard.md#frames) is made of the same things as the faction's background and card back, in the faction's [frame colours](card-standard.md#frame-colours).
+
+| Faction | The frame | What reaches into the picture |
+|---|---|---|
+| Haas-Bioroid | smooth hull panels, tight seams, small copper lights in exact rows | nothing; the window has round corners |
+| Jinteki | red lacquer, raked gravel along the bottom, ribs above a domed window | a branch with leaves, up the right side |
+| NBN | scan lines, broadcast arcs, one pale beam | a small lattice mast, bottom right; the window bulges like a screen |
+| Weyland Consortium | cross-braced steel, bolts, tiny orange work lights | one heavy girder across the bottom right corner |
+| Neutral Corp | plain pale blocks in a grid | uneven blocks along the top and bottom edges |
+| Anarch | cracked concrete, light in the cracks, a strip of tape | torn edges all round |
+| Criminal | long vertical reflections on wet blue | streaks rising from the bottom edge, one of them magenta |
+| Shaper | glowing hand-drawn curves, construction lines, tick marks | nothing; the window's edges are drawn curves |
+| Adam | riveted plates that do not match, one weld | one corner pried open, bottom right, with cyan light inside |
+| Apex | dark ribbed growth, one ember core in the bottom corner | tendrils from the sides and corners |
+| Sunny Lebeau | a teal radar sweep, violet edge light, one warm lamp | nothing; the bottom of the window is the point of a shield |
+| Neutral Runner | faint pale hexagons | nothing; two of the window's corners are cut |
+
+- **Quieter than the picture.** The pattern stays low in contrast, and the brightest line is the thin one around the window.
+- **Each can be told apart without colour** on a full card. That matters most for Haas-Bioroid beside Criminal, and Jinteki beside Apex ([why](#colours-that-need-care)).
+- **Drawn, not rendered.** Blender was considered, and the drawn frames were kept.
+- **Our own drawing.** No Null Signal symbol or logo is part of a frame. The faction logo sits on top of it, [where the standard says](card-standard.md#where-things-go).
+
 ## Ice effects
 
 The type sets how the ice moves, and the faction sets what it is made of.
@@ -359,7 +383,7 @@ The subject came from the card: a licence is the right to one piece of ground, a
 
 ### Faction in a card picture
 
-The faction sections were written for backgrounds and card backs. On a card, the frame already shows the faction, so:
+The faction sections were written for backgrounds and card backs. On a card, the [frame](#card-frames) already shows the faction, so:
 
 - **Use the faction's three words and its shape** where they suit the subject. "Orderly, closed" and the square block shaped the mine above.
 - **The one strong colour comes from the subject**, and it does not have to be the accent.
@@ -540,17 +564,20 @@ Gold and amber turned peach or orange in the early versions of two test pictures
 
 #### How much of a card picture shows
 
-A card picture is 3 wide to 2 high. Each card crops it around the middle. Measured on the mocks on 2026-12-25:
+A card picture is 3 wide to 2 high. Each card crops it around the middle. Measured on the mocks on 2026-12-25; the first two rows were updated on 2026-12-26, when the [frames](#card-frames) and the bigger identity picture were chosen:
 
 | Where | Width that shows | Height that shows |
 |---|---|---|
-| Full card, upright, as in the hand | all | middle two thirds |
+| Full card, upright, as in the hand | nearly all | middle two thirds |
+| Identity, full card | nearly all | nearly all |
 | Full card, ice | about two fifths, framed on one side if needed | all |
 | Upright card on the table | about three quarters; nearly all in the other side's crowded rig | all, less the name |
 | Ice on the table | all | half on a normal computer table, a third to two fifths on a crowded one or a phone |
 
 - **A one-line name covers almost none of the picture.** A three-line name covers the top quarter on a normal computer table, two fifths on a crowded one, and half on a crowded phone with the slide-up hand.
 - **So put the main shape in the middle, a little low.** Keep it inside the middle three quarters of the width and the middle two thirds of the height. Its lower half should be recognisable alone.
+- **Keep the bottom right corner free of anything that matters.** Several [frames](#card-frames) reach in there, over as much as a quarter of the width and half of the height on an ordinary card. The bottom edge is covered a little on a Criminal card.
+- **An identity still has to work small.** Its full card shows nearly everything, but its board card crops the sides like any other upright card.
 - **Ice is different, because its name covers none of the picture.** The main shape has to work twice: in the middle two fifths of the width, and in a strip across the middle third of the height. Put the edge that tells the most, such as a row of points, just above the centre. A path of light that hits the ice should come from a lower corner and land at the centre or just below it. A path along the floor is lost on the table.
 - **Keep the key action where every crop shows it.** On an upright card, that is the middle three quarters of the width, between halfway and four fifths of the way down. On ice, it is the middle two fifths of the width and the middle third of the height. Scenery and supports, such as a crane's arm, may be cut off. The part that tells the story may not.
 - **Start the key action a little lower on an upright card if its name is long:** about 55 to 60% of the way down. On a crowded phone, a long name can cover the whole top half.
