@@ -575,7 +575,7 @@ A problem is a **"must fix"** if it shows on a real card, at any size, and it ei
 Two rules keep this working:
 
 - **The artist never learns what the published card shows.** If ours is too close, the note says only what to change in ours, such as "change the second figure". The checker keeps everything else about the published card out of that note.
-- **Two rounds of fixes at most.** After that, the picture goes to Nathaniel with its remaining problems listed.
+- **Stop when no "must fix" is left.** One more round for finishing touches is fine. If a "must fix" is still there after two rounds, show Nathaniel the picture, and suggest a different idea or another round. Either way, list the problems that remain. Two is a starting point, from three pictures only.
 
 #### Blind tests of this guide
 
