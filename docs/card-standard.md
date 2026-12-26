@@ -96,6 +96,22 @@ Ice lies sideways everywhere but in a hand, an open pile, or a list.
 
 *Proposed.* An upright card keeps the printed shape, 5 to 7, where there is room. The picture is cropped, never stretched. The [board layout](board-layout.md#card-sizes) says how big a card is in each place. However small it gets, the lettering minimums below still hold.
 
+### Picture and text box
+
+*Decided 2026-12-26, from a sheet with an ordinary card and an identity for each faction.* The picture and the text box are the same size on every full card, however many words it has. Identities are the one exception: all of them share one bigger picture and a shorter text box.
+
+| Full card, upright | Picture | Text box |
+|---|---|---|
+| Every card but identities | 31% of the card's height | 42% |
+| Identities | 44% | 29% |
+
+- **Why identities.** Most Runner identities show a person, and a person needs the height. At this size an identity shows nearly the whole picture.
+- **The cost is less room for words.** Measured on all 138 identities, without flavour text. At the mocks' lettering size, the rules text fits as it is on 116, at no less than 88% on 16 more, and smaller than that on six (Skorpios Defense Systems is the longest, at 70%). The mocks' size is below the [minimum of 14](#lettering), though. At 14 on an enlarged card of 240 × 336, it fits on 72, where the ordinary box would fit 124. The other 66 need the panel beside the card.
+- **Flavour text goes first.** It is dropped before the rules text shrinks below 88%.
+- **Full ice, sideways,** has the same picture column on the left of every card, about a third of the card's width.
+- **Board cards** do not change. Their sizes are in the [board layout](board-layout.md#card-sizes).
+- *Tried and not chosen:* a text box only as tall as its words. It gave short cards a much bigger picture, but every card came out different.
+
 ## Lettering
 
 *The fonts are decided, 2026-12-25. The smallest sizes are proposed.*
@@ -119,6 +135,15 @@ Plex replaced Chakra Petch and Source Serif 4, which the first mocks used on car
 - With Plex, on the phone mock with the slide-up hand and seven servers, the smallest name is 10.25 and the smallest type is 9.25.
 - A long name wraps, up to three lines, and shrinks to the minimum before any of it is cut.
 - If the rules text does not fit at 14, the words go in a panel beside the card, so nobody has to read tiny print.
+
+## Frames
+
+*Decided 2026-12-26, from the same sheet.* Each faction has its own drawn frame, which looks as if it is made of something: steel for Weyland, cracked concrete for Anarch. The art guide says [what each one is](art-direction.md#card-frames).
+
+- **The frame never moves a part or covers one.** Costs, names, numbers, and symbols stay [where they go](#where-things-go), on top of the frame. The frame may reach a little way over the edge of the picture, but never over the text box or the name.
+- **Corp cards have square corners on the name strip and text box. Runner cards have cut ones,** like the [card backs](art-direction.md#card-backs).
+- **The frames are drawn, not rendered in Blender.** Each faction needs one for ordinary cards and one for identities, and the five Corp sets also need one for sideways ice.
+- **On a board card the frame hardly shows.** Colour, logo, and picture tell the faction there.
 
 ## Frame colours
 
@@ -164,6 +189,7 @@ Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is
 The table mocks were brought up to this page on 2026-12-26: the board face on the table, and full upright cards in hand. With up to seven servers, no name, type, or number on the table is below its minimum. What is left:
 
 - **The enlarged card's rules text** is still below the minimum of 14.
+- **The frames are the old plain ones,** with coloured stripes, on every table. Identities in the mocks show only their board face, so no mock table has the bigger picture yet.
 - **Most pictures are placeholders.** Six cards have finished scenes, chosen on 2026-12-25, and five of those are on the table mocks.
 
 The board layout has its own [list](board-layout.md#what-the-mocks-still-get-wrong).
