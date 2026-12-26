@@ -2,7 +2,7 @@
 
 How our own digital cards look, in one place: what is on them, how big they are, and what they show at each size.
 
-Whether the game uses digital cards at all is [not decided](plans/product-ui.md#not-yet-decided). They are an option beside today's card images, and slice U1 of the [product UI plan](plans/product-ui.md) tries both. This page is the standard for them if they are used.
+Digital cards are one of two card styles each player can [choose](plans/product-ui.md#decisions-for-a-human); the other is the original card images. Slice U1 of the [product UI plan](plans/product-ui.md) tries both, and which one a new player starts with is [not yet decided](plans/product-ui.md#not-yet-decided). This page is the standard for the digital ones.
 
 Each part says whether it is **decided** or **proposed**. The decisions are recorded in the [plan](plans/product-ui.md#decisions-for-a-human), which wins if the two ever differ. The proposals come from measuring the mocks on 2026-12-25. Sizes are in screen pixels, on a 1440 × 810 computer window and an 844 × 390 sideways phone.
 
