@@ -176,19 +176,20 @@ Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is
 
 ## What the mocks still get wrong
 
-The table mocks were brought up to this page on 2026-12-25: Plex on the cards, the unique mark, the memory cost on programs in hand, and trash costs of at least 10. What is left:
+The table mocks were brought up to this page on 2026-12-26: the board face on the table, full upright cards in hand, and the hand behind a button on every screen. With up to seven servers, no name, type, or number on the table is below its minimum. What is left:
 
-- **They do not follow the 2026-12-26 decisions yet.** Cards in hand show the board face, the logo is on the picture, ice has no subroutine count, and rezzed ice still shows its rez cost.
-- **Some lettering is below the minimum** on the late-game phone mocks that keep the hand on the table. Pennyshaver's name is 8, Nico Campaign's is 9.25, and the types on Anoetic Void and Urtica Cipher are 8.25 and 8.5. The slide-up hand gives cards enough room to avoid this, up to seven servers.
-- **The enlarged card's rules text** is too small to read comfortably.
+- **Small lettering with eight or more servers on a phone.** The smallest name is 9 with eight servers, 7.75 with nine, and 7 with ten.
+- **Score areas and identities are words in a panel**, not cards.
+- **Only a card in hand can be enlarged**, by pointing at it on a computer. Cards on the table cannot be yet, and nothing can on a phone.
+- **The enlarged card's rules text** is still below the minimum of 14.
 - **Most pictures are placeholders.** Six cards have finished scenes, chosen on 2026-12-25, and five of those are on the table mocks.
 
 ## Not yet decided
 
 - **Everything marked proposed** above.
 - **Where the detailed scenes come from.** The kind of picture is settled. Whether every card gets its own, and in what order they are made, is not.
-- **More than seven servers on a phone.** The lettering drops to about 8, below the minimum. Recommended: show fewer words on each card before going below it.
+- **More than seven servers on a phone.** The mock already leaves out type words that do not fit, and long names still fall below the minimum. What to do about them is open.
 - **Counters on ice where space is tight.** Ice is stacked, so there is little room under it. No mock shows this yet.
-- **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The slide-up hand has room for bigger cards, but none has been drawn.
+- **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The mock tries 168 × 235, the same as on a computer. Four cards fit side by side. Five overlap by 32 each, which hides the ends of some rules text.
 - **How a card hosted on another card looks.** U1's prototypes try it.
 - **Where an enlarged card appears.** It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.
