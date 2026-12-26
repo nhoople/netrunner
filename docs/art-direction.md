@@ -18,12 +18,12 @@ Added by this guide:
 
 - **Cards are for mood, not for copying.** The links below show what a faction feels like. Do not trace them, reuse their composition, or embed them. If someone could name the card a scene came from, change the scene.
 - **Two worlds.** Null Signal paints physical places realistically, and paints netspace (ice and programs) as glowing shapes on near-black. Backgrounds are places. Netspace is the band [between the two sides](#the-netspace-band), and it belongs to effects: runs, ice, and card backs. The split goes back to the start of the game: a [2012 article](https://web.archive.org/web/20161007121416/https://www.fantasyflightgames.com/en/ffg_blog/23052/original_content) credits the artists with making the physical world and the abstract look of programs distinct.
-- **Corps are places, Runners are people.** Corp identities mostly show buildings and landscapes, and Runner identities show a person. We draw no people, so a Runner's ground should look as if that person had just been there.
+- **Corps are places, Runners are people.** Corp identities mostly show buildings and landscapes, and Runner identities show a person. Our backgrounds have no people, so a Runner's ground should look as if that person had just been there. A card picture [can show one](#people).
 - **A run looks like its Runner.** Two Runners can see the same program in quite different ways: a chess piece to one, a smell of burning wires to another (*Worlds of Android*, p. 257). So a run's effects take the Runner's own style: cracked for an Anarch, hand-drawn for a Shaper.
 - **Each kind of ice acts differently.** A barrier stops you, a code gate questions you, and a sentry hunts you. The [ice effects](#ice-effects) section says how. A code gate checks credentials and a sentry traces where the Runner is in *Worlds of Android* (p. 262). The same page has barriers that hide a server, tell a Runner from normal traffic, or trap them in endless loops; a solid wall is our own simpler picture of that. It may also help new players tell them apart. Show it only once the ice is rezzed, so a facedown card gives nothing away.
 - **Corps above, Runners below.** New Angeles is stacked: bright plazas and towers for the rich, and a dark, crowded undercity underneath (*Worlds of Android*, p. 119). That is the story behind giving Corps a skyline and Runners the ground. Sunny's high office is the exception.
-- **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. *Worlds of Android* does the same: its Haas-Bioroid pictures are mostly white, teal, and green (pp. 9–11, 14–15, 161), and its Weyland ones purple, rust, or blue (pp. 30–31, 96–98). Keep the scene close to the dark table (`#07090E`) and let the accent light a few things in it.
-- **Depth comes from haze.** Give a skyline three layers: dark and close, then a middle one, then pale shapes fading out. Most skylines in *Worlds of Android* are built this way (pp. 28–29, 58, 136, 141). Without it a scene looks flat. Keep the haze dim enough that text over it still passes the contrast check.
+- **The faction colour is a light, not a coat of paint.** On the cards the colour lives in the frame, and the picture uses any colour it likes. *Worlds of Android* does the same: its Haas-Bioroid pictures are mostly white, teal, and green (pp. 9–11, 14–15, 161), and its Weyland ones purple, rust, or blue (pp. 30–31, 96–98). Keep a background close to the dark table (`#07090E`) and let the accent light a few things in it. A [card picture](#pictures-for-our-own-cards) can be brighter.
+- **Depth comes from haze.** Give a skyline three layers: dark and close, then a middle one, then pale shapes fading out. Most skylines in *Worlds of Android* are built this way (pp. 28–29, 58, 136, 141). Without it a scene looks flat. Keep the haze dim enough that text over it still passes the contrast check. The Moon and open space have no air, so no haze: there, depth comes from hard shadows, a visible horizon, and black sky.
 - **Quiet in the middle.** Cards cover the centre. Put detail along the horizon and the edges, and keep small bright points away from text.
 - **One shape each.** Every faction owns one shape (table below). A scene must be recognisable in greyscale and at phone size from that shape alone.
 - **Not all neon and rain.** The setting includes sunny parks, oceans, the Moon, and orbit. Rain and neon belong to Criminal.
@@ -333,22 +333,85 @@ The Runner's side keeps its own style: an Anarch's break cracks the rings, and a
 
 ## Words for describing a picture
 
-*Recommended, 2026-12-25.* Words to use when planning a scene, briefing someone, or writing a request for a picture. They come from the [sources below](#where-this-comes-from) and from the scenes made so far. They add no new rules. If one seems to clash with a faction's section, the section wins.
+*Recommended, 2026-12-25.* Words to use when planning a scene, briefing someone, or writing a request for a picture. They come from the [sources below](#where-this-comes-from) and from the scenes made so far. They add no new rules. For a background, if one seems to clash with a faction's section, the section wins. For a card picture, the card's own subject wins.
 
 **The setting in one line:** a believable near future, in the cybernoir tradition, where giant companies rule bright towers and everyone else lives in their shadow.
 
 ### Building a description
 
-Go in this order, and leave out what the picture does not need:
+**First, find the subject.** For a card, start from what it does, then its name, then its flavour text. Write down two or three subjects, and choose the one that says something only this card says. For a background, the faction's "Draw" notes give the subject.
+
+Then go in this order, and leave out what the picture does not need:
 
 1. **Subject:** one thing, with one strong shape.
 2. **Place or netspace:** say which, because they look quite different.
-3. **Faction:** its three words, from [At a glance](#at-a-glance), and its accent as a light.
-4. **Light and depth:** where the light comes from, and what fades into haze.
-5. **Framing:** what stays empty for cards or text.
-6. **What to leave out.**
+3. **Faction:** its three words, from [At a glance](#at-a-glance), and its accent as a light. A card picture works differently: see [below](#faction-in-a-card-picture).
+4. **Light and depth:** where the light comes from, and what fades into haze. Without air there is no haze, so say hard shadows and black sky.
+5. **Viewpoint:** how high, how close, and at what angle. From above shows a layout and how far it reaches. Low and close makes a thing look huge. Straight from the side is clear, but can look flat.
+6. **Framing:** for a background, what stays empty for cards and text. For a card, what has to survive [each crop](#how-much-of-a-card-picture-shows).
+7. **What to leave out.**
 
-**A card picture, as an example** (Regolith Mining License): *A huge bucket-wheel digger cutting into grey Moon soil. A real place, in a believable near future. Hard sunlight from one side, long shadows, black sky. The wheel is the one strong shape, low enough to show under a long card name. No people, words, or logos.*
+**The examples in this guide show how much to say, not what to draw.** Another good picture of the same card can look quite different: Regolith Mining License has been drawn as an open mine and as a giant digging wheel, both from its rules text.
+
+**A card picture, as an example** (Regolith Mining License, which holds 15 credits and pays out 3 at a time): *One square open mine cut into grey Moon soil in five clean steps, with three gas tanks on each step. A real place, in a believable near future: plain, orderly, closed. Low, hard sunlight from the left, black sky, no haze. Deep amber lamps along the steps, and dark, used-up mines around it. Seen from above, with one corner towards us. The whole square sits in the middle, a little low. No people, words, or logos.*
+
+The subject came from the card: a licence is the right to one piece of ground, and five steps of three tanks are its five payouts. A giant digging machine was passed over, because it says "mining" but nothing about owning the ground or using it up.
+
+### Faction in a card picture
+
+The faction sections were written for backgrounds and card backs. On a card, the frame already shows the faction, so:
+
+- **Use the faction's three words and its shape** where they suit the subject. "Orderly, closed" and the square block shaped the mine above.
+- **The one strong colour comes from the subject**, and it does not have to be the accent.
+- **A neutral card may have a strong colour too.** "Avoid any tint strong enough to look like a faction" is for backgrounds. Almost every colour already belongs to a faction, so choose by what the picture shows: gold light for a place, cold blue-white for netspace, and the material's own colour for an object. Then look at it beside the factions it could be mistaken for.
+- **Leave out advice that is only for backgrounds**, such as the skyline and keeping the middle quiet.
+
+### Kinds of card picture
+
+*Recommended, 2026-12-25*, from the [blind tests](#blind-tests-of-this-guide).
+
+#### Ice
+
+- **Draw the thing the card is named after**, made of its faction's material from [Ice effects](#ice-effects), glowing on near-black.
+- **Show its job in a still picture.** A barrier blocks a path of light, which stops at it. A code gate is a pattern or lock whose parts do not line up yet. A sentry faces the viewer, as if it has just seen them.
+- **Glowing, but solid enough to stop someone.** Shapes that are too see-through tangle together.
+- **What it guards stays smaller and dimmer than the ice**, or it becomes the subject.
+
+*Example (Palisade, a neutral barrier): a close row of thick, square stakes with sharp points, tied together by one heavy crossbar. Each is a stack of blocks in cold blue-white light, brightest along its edges and points. A path of warm white light rises from the lower left, hits the crossbar in the middle, and stops there. Behind the points, small and dim, stands one plain tower with a single lit window. Netspace: near-black, with a faint grid. Seen from low and close, with the points just above the centre. No people, words, or logos.*
+
+#### Programs
+
+- **Draw one tool of light, caught in the middle of its job.** The card's name often says which tool.
+- **The tool has the strong colour, and its target stays cold and dim.** Ice that is only a target is plain blue-grey and belongs to no faction. See [Ice on other cards](#ice-on-other-cards).
+- **An icebreaker's type says what is happening.** A fracter breaks through a wall, a decoder lines up or opens a pattern, and a killer strikes something that is hunting it.
+- **Solid enough to recognise when small.** The faction shows in how the tool is made: patched for an Anarch, sleek for a Criminal, hand-drawn for a Shaper.
+
+*Example (Cleaver, an Anarch fracter): one huge cleaver of hot orange light, chopped down through a thick, dim, blue-grey wall two courses high. The blade is two scraps held together with staples and a bolted patch, with tape round the handle. It is the only strong light, and it shines on the broken wall beside it. Netspace: near-black, with a few sharp chips flying. Seen from a little above and to one side, with the blade in the middle, a little low. No people, hands, words, or logos.*
+
+#### Ice on other cards
+
+*Tried on one card only (Tāo Salonga), so check it on the next one.*
+
+- **As a target, it is plain blue-grey** and dimmer than the thing that acts on it.
+- **When the player must tell two pieces of ice apart, give each its own colour**, and its own shape too, so that colour is never the only difference.
+- **In a real place, show it as a projection:** flat or thin, lit from within, with a clear source such as a plate on the floor. Ice belongs to netspace and is never a solid object in a room.
+
+#### People
+
+- **A Runner identity can show its Runner, with the face hidden:** a silhouette, a back view, hands at work, or a figure of light. Choose the one that suits what they do.
+- **Other cards show a person only when the card is about one.**
+- **Never copy the published character's looks**, and never draw a real person.
+- **Let the action tell the story**, because a long name can cover the head. The part that matters should sit at waist height.
+- **When a person is modelled in Blender**, a back view or deep shadow works best, with light along the edges, real strands of hair, and a coat with folds, seams, and cuffs. Bald heads, thin arms, and smooth, plain clothes looked like a mannequin.
+- **Only one Runner has been drawn so far**, so try this on two or three more before treating it as settled.
+
+#### Objects up close
+
+- **One object fills about half the width.** The background is dark and blurred.
+- **A few familiar parts give the scale**, such as a circuit board, a socket, or a tool.
+- **Add a little plain white light.** Strong coloured light changes how every material looks: it turned gold green in one test. Very bright colours wash out to white.
+- **Glass and gems need a dark background and only a little light inside.** Too much light inside washes out to white, and too many inner layers look like a hologram.
+- **A clear stone has no colour of its own**, so choose one pale tint, and keep that light off nearby metal.
 
 ### Words for the look
 
@@ -367,11 +430,11 @@ Go in this order, and leave out what the picture does not need:
 |---|---|---|
 | Looks | realistic, solid, weighty, weathered or polished | glowing, abstract, sharp-edged, translucent |
 | Light | from lamps, windows, the sun, or a sign | from the shapes themselves |
-| Behind it | haze in three layers | near-black, with nothing solid |
+| Behind it | haze in three layers, or black sky where there is no air | near-black, with nothing solid |
 | Moves like | machines, traffic, weather | a dream: flowing, bending, breaking into shards |
 | Used for | backgrounds, and pictures of buildings, objects, and people | ice, programs, runs, and card backs |
 
-*Worlds of Android* says "cyberspace" and "the Net". We say **netspace** in this guide. When asking someone who does not know the game, say "abstract cyberspace".
+*Worlds of Android* says "cyberspace" and "the Net". We say **netspace** in this guide. It is a word from the game's cards, such as the Runner identity *Kabonesa Wu: Netspace Thrillseeker*, and not a rules term. When asking someone who does not know the game, say "abstract cyberspace".
 
 ### Words from the setting
 
@@ -448,15 +511,81 @@ Shaper's glowing curves are part of the picture in the mock. Drawing them over i
 
 ### Pictures for our own cards
 
-Six pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. All six were kept that day. Whether the game uses digital faces is still [not decided](plans/product-ui.md#not-yet-decided). If it does, every card size shows a detailed scene (decided 2026-12-25; see the [card standard](card-standard.md)). The samples follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
+Six pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. All six were replaced later that day by pictures from the [blind tests](#blind-tests-of-this-guide), which Nathaniel chose. Whether the game uses digital faces is still [not decided](plans/product-ui.md#not-yet-decided). If it does, every card size shows a detailed scene (decided 2026-12-25; see the [card standard](card-standard.md)). The pictures follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
 
 What they showed:
 
-- **Start from what the card does.** Each picture was planned from the card's rules text and name, without looking at the published art. Compare a finished picture with that art before using it, in case the two came out alike. The six samples were compared on 2026-12-25, each with the one printing in our card data, and none copies its card's picture. Cleaver came closest: both show a glowing orange and red blade. It stays, because the blade is the card's name and the colours are its faction's, and the rest of the scene is different.
-- **Use the flavour text as a clue to place and mood.** The rules text and name still decide the main subject. The samples were first planned without the flavour text, and Offworld Office was drawn in orbit although its flavour text is about the first city on the Moon. It has been redrawn there. Never put the flavour text's words in the picture. Some cards have none.
-- **One strong shape and one strong colour.** Ice and programs read clearly at every size. The Blender pictures turned grey and murky on the table until their colours were made stronger.
-- **Plan for more than one crop.** A long name covers the top third of a small card, so three of the samples use a closer crop there. Ice is a tall panel on the full card and a wide strip on the table.
-- **People are the hard case.** A figure drawn in light, with no face, suits a Runner who works by telepresence. It would not suit most people. Hands, silhouettes, or a place someone has just left are ideas that have not been tried.
+- **Start from what the card does.** Each picture was planned from the card's rules text and name, without looking at the published art. Compare a finished picture with that art before using it, in case the two came out alike. The first six and the ones that replaced them were compared on 2026-12-25, each with the one printing in our card data, and none copies its card's picture. Cleaver comes closest: both show a glowing orange and red blade. That is fine, because the blade is the card's name and the colours are its faction's, and the rest of the scene is different.
+- **Use the flavour text as a clue to place and mood.** The rules text and name still decide the main subject. The first six were planned without the flavour text, and Offworld Office was drawn in orbit although its flavour text is about the first city on the Moon. It has been redrawn there. Never put the flavour text's words in the picture. Some cards have none.
+- **One strong shape and one strong colour.** Ice and programs read clearly at every size. The Blender pictures turned grey and murky on the table until their colours were made stronger. Stronger paint is not always enough: see [Colour in Blender](#colour-in-blender).
+- **Plan for more than one crop.** T400 Memory Diamond uses a closer crop on small cards, because its long name hides the top half on a phone. The next part says how much shows at each size.
+- **People are the hard case.** A figure drawn in light, with no face, suits a Runner who works by telepresence. It would not suit most people. The first person modelled in Blender looked like a mannequin; a later one, seen from behind, did not. See [People](#people).
+- **Things to count are a bonus, never the main idea.** Show a number only if it is about seven or less and the objects stay clear when small. Seven lit rooms or a wall two courses high can work; fifteen tanks cannot be counted on a phone. Otherwise leave the number out.
+
+#### Colour in Blender
+
+Gold and amber turned peach or orange in the early versions of two test pictures. Two things fixed it, each tried on one picture:
+
+- **Change the colour view.** With "AgX", amber paint came out peach. With "Khronos PBR Neutral" (Render properties, Color Management, View Transform) and no extra look, it came out a true golden amber.
+- **If you keep AgX, use a yellower light than seems right.** For gold rooms, a light of (1, .76, .13) on walls of (.93, .70, .06) worked, and a light of (1, .67, .10) on walls of (.95, .62, .035) came out orange. These are Blender's own linear colour values.
+
+#### How much of a card picture shows
+
+A card picture is 3 wide to 2 high. Each card crops it around the middle. Measured on the mocks on 2026-12-25:
+
+| Where | Width that shows | Height that shows |
+|---|---|---|
+| Full card, upright | all | middle two thirds |
+| Full card, ice | about two fifths, framed on one side if needed | all |
+| Upright card on the table or in the hand | about three quarters; nearly all in the other side's crowded rig | all, less the name |
+| Ice on the table | all | half on a normal computer table, a third to two fifths on a crowded one or a phone |
+
+- **A one-line name covers almost none of the picture.** A three-line name covers the top quarter on a normal computer table, two fifths on a crowded one, and half on a crowded phone with the slide-up hand.
+- **So put the main shape in the middle, a little low.** Keep it inside the middle three quarters of the width and the middle two thirds of the height. Its lower half should be recognisable alone.
+- **Ice is different, because its name covers none of the picture.** The main shape has to work twice: in the middle two fifths of the width, and in a strip across the middle third of the height. Put the edge that tells the most, such as a row of points, just above the centre. A path of light that hits the ice should come from a lower corner and land at the centre or just below it. A path along the floor is lost on the table.
+- **Keep the key action where every crop shows it.** On an upright card, that is the middle three quarters of the width, between halfway and four fifths of the way down. On ice, it is the middle two fifths of the width and the middle third of the height. Scenery and supports, such as a crane's arm, may be cut off. The part that tells the story may not.
+- **Tall and diagonal subjects are the hard ones**, because full cards trim the top and bottom, and small cards trim the sides or cover the top. Tilt the subject less, or move back, until its key part fits. If the story happens at the top, choose another viewpoint.
+
+#### Blind tests of this guide
+
+On 2026-12-25, Claude sessions that had not seen our pictures made new ones for the six cards, from this guide and each card's text alone. There were two rounds, with a new session for each card in each round. The guide was improved between them.
+
+**Round one**
+
+| Card | What came out | Result |
+|---|---|---|
+| Regolith Mining License | a square, lit mine; ours was a digging machine | Nathaniel chose the new one |
+| Offworld Office | one gold office block on landing legs; ours is two grey towers | the new one was recommended, until round two |
+| Palisade, Cleaver, T400 Memory Diamond, Tāo Salonga | nearly the same subjects as ours | the current ones were recommended, until round two |
+
+- **What helped:** the steps for a description, one strong shape, and starting from what the card does.
+- **What was missing or misleading:** how to find a subject, the viewpoint, faction and colour on a card, the crop sizes, haze on the Moon, ice and programs, people, and objects up close. This guide now covers each of them.
+- **Compared with the published cards afterwards**, none is a copy. The new T400 Memory Diamond and Tāo Salonga came closer to them than ours did.
+
+**Round two, with the improved guide**
+
+Nathaniel chose these on 2026-12-25.
+
+| Card | What came out | Result |
+|---|---|---|
+| Palisade | a row of cold blue stakes, with a path of light stopped dead against them | the new one |
+| Cleaver | a patched, glowing cleaver going through a dim wall two courses high | the new one |
+| T400 Memory Diamond | an aqua diamond held by gold claws in a chip socket | the new one, with a closer crop on small cards |
+| Tāo Salonga | a magician seen from behind, with two pieces of ice changing places | the new one |
+| Offworld Office | seven gold rooms on the Moon, the last one being lowered in | the new one |
+| Regolith Mining License | a giant digging wheel, close to our first picture | the mine from round one stays |
+
+- **What helped:** the parts on programs, ice, people, objects up close, and crops.
+- **What was missing:** tall and diagonal subjects, gold in Blender, glass, building a person, ice on other cards, and showing numbers. This guide now covers each of them.
+- **None is a copy of its published card.**
+
+**It was one try for each card in each round**, so the improvement is a good sign and not proof.
+
+**For the next blind test:**
+
+- **Use cards that this guide does not mention**, so nothing has to be removed.
+- **If a card is in here, change only the test copy.** Remove that card's example, its results, and anything else that describes its picture.
+- **Remove paths to other folders from the drawing tools.** Two sessions ran a leftover command that looked at a neighbouring folder. Its output was hidden, so they saw nothing.
 
 ## Colours that need care
 
@@ -477,7 +606,8 @@ So in those matches the shapes have to do the work: circles against streaks, bra
 3. Does the text over it still meet the contrast check, at its brightest spot?
 4. Next to each of its look-alikes above, is it clearly different?
 5. Could anyone point to the card it was copied from?
-6. Is it free of people, readable words, logos, and flashing?
+6. Is it free of readable words, logos, and flashing? A background is free of people too.
+7. Look at it small, and ask what else it could be. One test picture of a cleaver looked like an elephant.
 
 ## Not yet decided
 
