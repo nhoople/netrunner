@@ -190,8 +190,8 @@ Neutral cards are pale with no logo. Printed ones are white (CR 2.13.2). *Decide
 The table mocks were brought up to this page on 2026-12-26: the board face on the table, and full upright cards in hand. With up to seven servers, no name, type, or number on the table is below its minimum. What is left:
 
 - **The enlarged card's rules text** is still below the minimum of 14.
-- **The frames are the old plain ones,** with coloured stripes, on every table. Identities in the mocks show only their board face, so no mock table has the bigger picture yet.
-- **Most pictures are placeholders.** Twelve cards have finished scenes, chosen on 2026-12-25 and 2026-12-26, and five of those are on the table mocks.
+- **No table shows an identity card.** Identities are still words in a panel, so the [bigger identity picture](#picture-and-text-box) is not on any table yet. Every other card has its [faction's frame](#frames).
+- **Most pictures are placeholders.** Twelve cards have finished scenes, chosen on 2026-12-25 and 2026-12-26, and ten of those are on the table mocks. The other two are Brân 1.0 and Tāo Salonga.
 
 The board layout has its own [list](board-layout.md#what-the-mocks-still-get-wrong).
 
