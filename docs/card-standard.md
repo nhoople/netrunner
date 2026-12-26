@@ -161,9 +161,10 @@ Plex replaced Chakra Petch and Source Serif 4, which the first mocks used on car
 | Adam | `#B9A861` to `#6A5C23` | `#453B12` | `#F7F2DD` |
 | Apex | `#B5583F` to `#5C2013` | `#3B120A` | `#F9E8E1` |
 | Sunny Lebeau | `#8A8F98` to `#40444C` | `#25282E` | `#F0F1F3` |
-| Neutral, both sides | `#FFFFFF` to `#DFE2E6` | `#8C9199` | `#F7F7F6` |
+| Neutral Corp | `#DDE1E7` to `#A6AEB9` | `#525A65` | `#E9ECF0` |
+| Neutral Runner | `#FFFDF6` to `#F1E8D6` | `#A0917A` | `#FCF9F2` |
 
-Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is never the only cue: every other card also carries its faction's logo.
+Neutral cards are pale with no logo. Printed ones are white (CR 2.13.2). *Decided 2026-12-26, from a mock:* ours are a cool, light grey for the Corp and a warm white for the Runner, so that the two sides can be told apart where they appear together, such as in a card search. The Corp's is also darker, so the difference does not depend on colour. Colour is never the only cue: every other card also carries its faction's logo.
 
 ## Counters and changed numbers
 
@@ -190,7 +191,7 @@ The table mocks were brought up to this page on 2026-12-26: the board face on th
 
 - **The enlarged card's rules text** is still below the minimum of 14.
 - **The frames are the old plain ones,** with coloured stripes, on every table. Identities in the mocks show only their board face, so no mock table has the bigger picture yet.
-- **Most pictures are placeholders.** Six cards have finished scenes, chosen on 2026-12-25, and five of those are on the table mocks.
+- **Most pictures are placeholders.** Twelve cards have finished scenes, chosen on 2026-12-25 and 2026-12-26, and five of those are on the table mocks.
 
 The board layout has its own [list](board-layout.md#what-the-mocks-still-get-wrong).
 
