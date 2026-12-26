@@ -23,38 +23,75 @@ So a scene has to work at the smallest size too: one strong shape, one strong co
 
 ## Where things go
 
-*The layout is decided. The table is how the mocks carry it out, and is proposed.*
+*Decided 2026-12-26, from a sheet of one real card of every type.*
 
 | Part | Place | On |
 |---|---|---|
 | Cost to play, install, or rez | top left; a round badge for play and install, an eight-sided one for rez | all but agendas and identities (CR 2.3) |
+| Base link | top left | Runner identities (CR 2.9) |
+| Memory cost, or memory limit | right of the cost or link | programs (CR 2.8), Runner identities (CR 2.10) |
 | Name | along the top, beside the cost | every card (CR 2.1) |
 | Unique mark ◆ | before the name | unique cards (CR 2.2.1) |
-| Advancement requirement | top right, in a circle; bottom right on the smallest cards | agendas (CR 2.4) |
-| Faction logo | top right; on small cards, a right-hand corner of the picture | every card that is not neutral (CR 2.13.2) |
-| Memory cost | right of the install cost | programs (CR 2.8) |
-| Agenda points | on the left, at the foot of the picture; bottom left on small cards | agendas (CR 2.5) |
-| Strength | bottom left, in a half circle | ice and icebreakers; other programs show a dash on the enlarged card (CR 2.7) |
-| Type | along the bottom on small cards, above the rules text on the enlarged one | every card (CR 2.15) |
+| Advancement requirement | top right, in a circle | agendas (CR 2.4) |
+| Strength | bottom left, in a half circle | ice and icebreakers (CR 2.7) |
+| Agenda points | bottom left, on the agenda symbol | agendas (CR 2.5) |
+| Faction logo | bottom middle, left of the influence dots; left of the type word on a board card | every card that is not neutral (CR 2.13.2) |
+| Influence | bottom middle, as five dots | cards that have it (CR 2.14) |
+| Type | above the rules text on a full card, along the bottom on a board card | every card but identities on the board (CR 2.15) |
 | Trash cost | bottom right, in the trash symbol | cards that have one (CR 2.6) |
-| Influence | bottom middle, as five dots | the enlarged card only (CR 2.14) |
+| Subroutine count | bottom right, as the subroutine symbol and a number | rezzed ice on the board |
+| Deck size and influence limit | the bottom corner a printed card uses: left for the Corp, right for the Runner | identities (CR 2.11, 2.12) |
+| Counters | [outside the card](#counters-and-changed-numbers) | any card |
 
-Two known differences from a printed card: every name runs along the top, where some printed types have it under the picture (CR 2.1.1), and ice's type reads level instead of running up the side (CR 2.15.1).
+Known differences from a printed card:
 
-## What each size shows
+- Every name runs along the top, where some printed types have it under the picture (CR 2.1.1).
+- Ice's type reads level instead of running up the side (CR 2.15.1).
+- The faction logo is in the bottom middle, not in a corner (CR 2.13.2).
+- Agenda points are at the bottom left, not halfway up the left side (CR 2.5.1).
+- A program that is not an icebreaker shows nothing for strength, where a printed one has a dash (CR 2.7.2).
+- The subroutine count is ours. No printed card has one.
 
-*Proposed.* The enlarged card shows everything. Smaller cards drop what the player does not need at a glance.
+## What each card shows, and where
 
-| | In hand | On the table | Enlarged |
-|---|---|---|---|
-| Name with ◆, picture, frame colour, faction logo | yes | yes | yes |
-| Strength, trash cost, advancement requirement, agenda points | yes | yes | yes |
-| Cost | yes | only until it is paid; rezzed ice keeps it on a computer | yes |
-| Type | one word | one word | in full, with subtypes |
-| Memory cost | yes | no | yes |
-| Rules text, flavour text, influence | no | no | yes |
+*Decided 2026-12-26.* There are two faces. The **full** face shows everything. The **board** face drops what a player does not need at a glance. Size is separate: a crowded table draws the same board face smaller.
 
-The one word is the card's subtype if it has one (Barrier, Virus, Transaction), and its card type if not (Resource, Upgrade). An icebreaker shows which kind it is, such as Fracter. Assets are the exception: they show Asset, because many of their subtypes, such as Advertisement, are too long for a small card. An ambush still shows Ambush. The enlarged card gives the subtypes in full.
+| Where the card is | What you see |
+|---|---|
+| Your hand | full, upright, ice included |
+| An open pile, or a list to choose from | full, upright |
+| Pointed at, or long-pressed on a phone | full, enlarged |
+| Being played, accessed, or encountered | full |
+| Rezzed Corp cards, and the Runner's installed cards | board |
+| Your own facedown cards | board, marked facedown |
+| Identities | board |
+| Score areas | board |
+| The other player's facedown cards | their card back, and any counters |
+| The other player's hand, and both decks | card backs |
+
+Ice lies sideways everywhere but in a hand, an open pile, or a list.
+
+| | Full | Board | Your own, facedown | Identity | Scored agenda |
+|---|---|---|---|---|---|
+| Name with ◆, picture, frame colour, faction logo | yes | yes | yes, picture darkened | yes | yes |
+| Cost | yes | no | yes | none | none |
+| Strength, trash cost | yes | yes | yes | none | none |
+| Advancement requirement | yes | none | yes | none | no |
+| Agenda points | yes | none | yes | none | yes |
+| Type | in full, with subtypes | one word | one word | no | one word |
+| Subroutine count | no, the text shows them | yes | no | none | none |
+| Base link | yes | none | none | yes | none |
+| Memory cost, or memory limit | yes | no; the Runner's panel shows memory | none | no | none |
+| Rules text, flavour text, influence, deck size, influence limit | yes | no | no | no | no |
+| Counters | yes | yes | yes | yes | yes |
+
+- **You can always open the full face of a card you are allowed to see**, by pointing at it or long-pressing it.
+- **The one word** is the card's subtype if it has one (Barrier, Virus, Transaction), and its card type if not (Resource, Upgrade). An icebreaker shows which kind it is, such as Fracter. Assets are the exception: they show Asset, because many of their subtypes, such as Advertisement, are too long for a small card. An ambush still shows Ambush.
+- **The subroutine count is the number the ice has now**, not the printed one. Tyrant and News Hound, among others, gain subroutines during play.
+- **When a small card runs out of room**, the type word goes first. That happens on crowded ice with a long word, such as Code Gate, and a changed strength of two digits. Cards in the same area shrink together.
+- **Identities stay at the normal board size on a crowded table.** At the crowded size, Reina Roja's name fell to 8.6.
+- *Proposed:* three ice have a trash cost as well as subroutines (Chrysalis, Herald, and Sapper). The trash cost keeps the corner and the count goes to its left.
+- With [card images](plans/product-ui.md#decisions-for-a-human), the whole card shows everywhere, in the same places.
 
 ## Sizes
 
@@ -62,12 +99,14 @@ The one word is the card's subtype if it has one (Barrier, Virus, Transaction), 
 
 | Card | Computer, normal | Computer, crowded | Phone, crowded |
 |---|---|---|---|
-| In hand | 132 × 182 | 110 × 154 to 122 × 172 | 100 × 140 |
+| In hand, when open | 168 × 235 | the same | not decided |
 | In a server | 98 × 138 | 66 × 92 | 62 × 87 |
 | In the rig | 98 × 138 | 76 × 106 on your side, 76 × 92 on the other | 74 × 103 |
 | Installed ice | 138 × 98 | 92 × 66 on the other side, 92 × 58 on your own | 64 × 50 |
-| Enlarged | 205 × 286 | the same | 160 × 223 |
+| Enlarged | 240 × 336 | the same | 160 × 223 |
 
+- **The hand and enlarged sizes for a computer are the ones to try first** in U1's prototypes (Nathaniel, 2026-12-26). A printed card is about 63 × 88 mm, which is about 240 × 336 at the 96 pixels an inch that browsers assume, so an enlarged card is about life size. How big that is with a ruler depends on the screen.
+- **The hand opens over the table from a button** (see the [plan](plans/product-ui.md#decisions-for-a-human)), so its cards do not take room from the board. On the late-game table, five cards of 168 × 235 fit side by side between the two side panels, with nothing overlapping. More than five has not been tried.
 - Upright cards keep the printed shape, 5 to 7, where there is room. Ice and the other side's rig may be squashed to fit a crowded table. The picture is cropped, never stretched.
 - With more than seven servers, the phone mock shrinks server cards further, to 44 × 62 with ten.
 - A card that can be tapped is never less than 44 pixels either way.
@@ -88,8 +127,9 @@ Plex replaced Chakra Petch and Source Serif 4, which the first mocks used on car
 | Name | 10 | 10.3 to 17 |
 | Type | 9 | 9 to 15 |
 | Any number on or beside a card | 10 | trash cost is only 8.5 on small cards |
-| Rules text on the enlarged card | 14 | 9.6 on a computer, 7.5 on a phone |
+| Rules text on the enlarged card | 14 | 9.6 on a computer, 7.5 on a phone; 11.3 at 240 × 336 |
 
+- The minimums for type and rules text are for the enlarged card and the board. In hand, at 168 wide, names are 10.4 but types and rules text are only 7.9, so a card in hand is pointed at to be read.
 - Names, types, and strength are dark (`#15181D`) on a pale strip or badge. Costs and agenda points are white on a dark badge. Nothing sits straight on the picture. The lowest contrast measured for the dark lettering was 11:1, on a strength badge. The usual minimum is 4.5:1.
 - With Plex, on the phone mock with the slide-up hand and seven servers, the smallest name is 10.25 and the smallest type is 9.25.
 - A long name wraps, up to three lines, and shrinks to the minimum before any of it is cut.
@@ -120,7 +160,7 @@ Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is
 *Decided 2026-12-24; the exception decided 2026-12-25.*
 
 - **Counters sit just outside the card's right edge, starting at the top**, on upright and sideways cards alike. They never cover the card. Each kind has its own symbol and a count (CR 1.9.5).
-- **The exception: under the card, for cards in a server where space is tight.** Space is tight when the hand has moved into its [slide-up tab](plans/product-ui.md#decisions-for-a-human), as on a sideways phone. The width this saves is part of what lets those cards grow from 48 to 62. The rig keeps its counters at the right edge, on a phone too.
+- **The exception: under the card, for cards in a server where space is tight.** Space is tight when a server's column has no room for counters beside its cards, as on a sideways phone. The width this saves is part of what lets those cards grow from 48 to 62. The rig keeps its counters at the right edge, on a phone too.
 - **A changed number shows its current value only**, on amber with an up arrow when raised, or on blue with a down arrow when lowered. The arrow sits just right of the number.
 - Pointing at it, or tapping the card on a phone, shows what changed it.
 
@@ -138,6 +178,7 @@ Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is
 
 The table mocks were brought up to this page on 2026-12-25: Plex on the cards, the unique mark, the memory cost on programs in hand, and trash costs of at least 10. What is left:
 
+- **They do not follow the 2026-12-26 decisions yet.** Cards in hand show the board face, the logo is on the picture, ice has no subroutine count, and rezzed ice still shows its rez cost.
 - **Some lettering is below the minimum** on the late-game phone mocks that keep the hand on the table. Pennyshaver's name is 8, Nico Campaign's is 9.25, and the types on Anoetic Void and Urtica Cipher are 8.25 and 8.5. The slide-up hand gives cards enough room to avoid this, up to seven servers.
 - **The enlarged card's rules text** is too small to read comfortably.
 - **Most pictures are placeholders.** Six cards have finished scenes, chosen on 2026-12-25, and five of those are on the table mocks.
@@ -148,4 +189,6 @@ The table mocks were brought up to this page on 2026-12-25: Plex on the cards, t
 - **Where the detailed scenes come from.** The kind of picture is settled. Whether every card gets its own, and in what order they are made, is not.
 - **More than seven servers on a phone.** The lettering drops to about 8, below the minimum. Recommended: show fewer words on each card before going below it.
 - **Counters on ice where space is tight.** Ice is stacked, so there is little room under it. No mock shows this yet.
-- **The enlarged card on the table.** It has been drawn on its own, but not over a table mock.
+- **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The slide-up hand has room for bigger cards, but none has been drawn.
+- **How a card hosted on another card looks.** U1's prototypes try it.
+- **Where an enlarged card appears.** It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.

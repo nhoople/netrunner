@@ -544,9 +544,9 @@ A card picture is 3 wide to 2 high. Each card crops it around the middle. Measur
 
 | Where | Width that shows | Height that shows |
 |---|---|---|
-| Full card, upright | all | middle two thirds |
+| Full card, upright, as in the hand | all | middle two thirds |
 | Full card, ice | about two fifths, framed on one side if needed | all |
-| Upright card on the table or in the hand | about three quarters; nearly all in the other side's crowded rig | all, less the name |
+| Upright card on the table | about three quarters; nearly all in the other side's crowded rig | all, less the name |
 | Ice on the table | all | half on a normal computer table, a third to two fifths on a crowded one or a phone |
 
 - **A one-line name covers almost none of the picture.** A three-line name covers the top quarter on a normal computer table, two fifths on a crowded one, and half on a crowded phone with the slide-up hand.
