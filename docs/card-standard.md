@@ -1,6 +1,6 @@
 # Card standard
 
-How our own digital cards look, in one place: what is on them, how big they are, and what they show at each size.
+How our own digital cards look, in one place: what is on them, what they show, and how small their lettering may get. Where cards sit on the table, and how much room they get, is in the [board layout](board-layout.md).
 
 Digital cards are one of two card styles each player can [choose](plans/product-ui.md#decisions-for-a-human); the other is the original card images. Slice U1 of the [product UI plan](plans/product-ui.md) tries both, and which one a new player starts with is [not yet decided](plans/product-ui.md#not-yet-decided). This page is the standard for the digital ones.
 
@@ -89,27 +89,12 @@ Ice lies sideways everywhere but in a hand, an open pile, or a list.
 - **The one word** is the card's subtype if it has one (Barrier, Virus, Transaction), and its card type if not (Resource, Upgrade). An icebreaker shows which kind it is, such as Fracter. Assets are the exception: they show Asset, because many of their subtypes, such as Advertisement, are too long for a small card. An ambush still shows Ambush.
 - **The subroutine count is the number the ice has now**, not the printed one. Tyrant and News Hound, among others, gain subroutines during play.
 - **When a small card runs out of room**, the type word goes first. That happens on crowded ice with a long word, such as Code Gate, and a changed strength of two digits. Cards in the same area shrink together.
-- **Identities stay at the normal board size on a crowded table.** At the crowded size, Reina Roja's name fell to 8.6.
 - *Proposed:* three ice have a trash cost as well as subroutines (Chrysalis, Herald, and Sapper). The trash cost keeps the corner and the count goes to its left.
 - With [card images](plans/product-ui.md#decisions-for-a-human), the whole card shows everywhere, in the same places.
 
-## Sizes
+## Shape and size
 
-*Proposed.* Width × height, before a card is tilted in the hand. A normal table is an early or middle game. A crowded one is the late-game mock: seven servers, up to four ice on one, and 13 cards in the rig.
-
-| Card | Computer, normal | Computer, crowded | Phone, crowded |
-|---|---|---|---|
-| In hand, when open | 168 × 235 | the same | not decided |
-| In a server | 98 × 138 | 66 × 92 | 62 × 87 |
-| In the rig | 98 × 138 | 76 × 106 on your side, 76 × 92 on the other | 74 × 103 |
-| Installed ice | 138 × 98 | 92 × 66 on the other side, 92 × 58 on your own | 64 × 50 |
-| Enlarged | 240 × 336 | the same | 160 × 223 |
-
-- **The hand and enlarged sizes for a computer are the ones to try first** in U1's prototypes (Nathaniel, 2026-12-26). A printed card is about 63 × 88 mm, which is about 240 × 336 at the 96 pixels an inch that browsers assume, so an enlarged card is about life size. How big that is with a ruler depends on the screen.
-- **The hand opens over the table from a button** (see the [plan](plans/product-ui.md#decisions-for-a-human)), so its cards do not take room from the board. On the late-game table, five cards of 168 × 235 fit side by side between the two side panels, with nothing overlapping. More than five has not been tried.
-- Upright cards keep the printed shape, 5 to 7, where there is room. Ice and the other side's rig may be squashed to fit a crowded table. The picture is cropped, never stretched.
-- With more than seven servers, the phone mock shrinks server cards further, to 44 × 62 with ten.
-- A card that can be tapped is never less than 44 pixels either way.
+*Proposed.* An upright card keeps the printed shape, 5 to 7, where there is room. The picture is cropped, never stretched. The [board layout](board-layout.md#card-sizes) says how big a card is in each place. However small it gets, the lettering minimums below still hold.
 
 ## Lettering
 
@@ -157,10 +142,10 @@ Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is
 
 ## Counters and changed numbers
 
-*Decided 2026-12-24; the exception decided 2026-12-25.*
+*Decided 2026-12-24.*
 
 - **Counters sit just outside the card's right edge, starting at the top**, on upright and sideways cards alike. They never cover the card. Each kind has its own symbol and a count (CR 1.9.5).
-- **The exception: under the card, for cards in a server where space is tight.** Space is tight when a server's column has no room for counters beside its cards, as on a sideways phone. The width this saves is part of what lets those cards grow from 48 to 62. The rig keeps its counters at the right edge, on a phone too.
+- **Where space is tight, counters on cards in a server sit under the card instead.** The board layout says [when](board-layout.md#when-space-runs-out).
 - **A changed number shows its current value only**, on amber with an up arrow when raised, or on blue with a down arrow when lowered. The arrow sits just right of the number.
 - Pointing at it, or tapping the card on a phone, shows what changed it.
 
@@ -176,20 +161,15 @@ Neutral cards are white with no logo, as printed ones are (CR 2.13.2). Colour is
 
 ## What the mocks still get wrong
 
-The table mocks were brought up to this page on 2026-12-26: the board face on the table, full upright cards in hand, and the hand behind a button on every screen. With up to seven servers, no name, type, or number on the table is below its minimum. What is left:
+The table mocks were brought up to this page on 2026-12-26: the board face on the table, and full upright cards in hand. With up to seven servers, no name, type, or number on the table is below its minimum. What is left:
 
-- **Small lettering with eight or more servers on a phone.** The smallest name is 9 with eight servers, 7.75 with nine, and 7 with ten.
-- **Score areas and identities are words in a panel**, not cards.
-- **Only a card in hand can be enlarged**, by pointing at it on a computer. Cards on the table cannot be yet, and nothing can on a phone.
 - **The enlarged card's rules text** is still below the minimum of 14.
 - **Most pictures are placeholders.** Six cards have finished scenes, chosen on 2026-12-25, and five of those are on the table mocks.
+
+The board layout has its own [list](board-layout.md#what-the-mocks-still-get-wrong).
 
 ## Not yet decided
 
 - **Everything marked proposed** above.
 - **Where the detailed scenes come from.** The kind of picture is settled. Whether every card gets its own, and in what order they are made, is not.
-- **More than seven servers on a phone.** The mock already leaves out type words that do not fit, and long names still fall below the minimum. What to do about them is open.
-- **Counters on ice where space is tight.** Ice is stacked, so there is little room under it. No mock shows this yet.
-- **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The mock tries 168 × 235, the same as on a computer. Four cards fit side by side. Five overlap by 32 each, which hides the ends of some rules text.
 - **How a card hosted on another card looks.** U1's prototypes try it.
-- **Where an enlarged card appears.** It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.
