@@ -19,7 +19,7 @@ Each part says whether it is **decided** or **proposed**. The decisions are reco
 
 *Decided 2026-12-25.* Every card size shows a detailed scene. Small cards do not switch to a simple drawing, and do not drop the picture.
 
-So a scene has to work at the smallest size too: one strong shape, one strong colour, and a crop that survives a long name. [Pictures for our own cards](art-direction.md#pictures-for-our-own-cards) says how to make them. Look at a new picture on a crowded phone table before calling it finished.
+So a scene has to work at the smallest size too: one strong shape, one strong colour, and a crop that survives a long name. [Pictures for our own cards](art-direction.md#pictures-for-our-own-cards) says how to make them, and [how much of a picture shows](art-direction.md#how-much-of-a-card-picture-shows) at each size. Look at a new picture on a crowded phone table before calling it finished.
 
 ## Where things go
 
@@ -140,7 +140,7 @@ The table mocks were brought up to this page on 2026-12-25: Plex on the cards, t
 
 - **Some lettering is below the minimum** on the late-game phone mocks that keep the hand on the table. Pennyshaver's name is 8, Nico Campaign's is 9.25, and the types on Anoetic Void and Urtica Cipher are 8.25 and 8.5. The slide-up hand gives cards enough room to avoid this, up to seven servers.
 - **The enlarged card's rules text** is too small to read comfortably.
-- **Most pictures are placeholders.** Six cards have finished scenes, kept on 2026-12-25, and five of those are on the table mocks.
+- **Most pictures are placeholders.** Six cards have finished scenes, chosen on 2026-12-25, and five of those are on the table mocks.
 
 ## Not yet decided
 
