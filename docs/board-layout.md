@@ -1,0 +1,87 @@
+# Board layout
+
+Where things sit on the table, in one place: how much room each area gets, and what happens when it runs out.
+
+The [card standard](card-standard.md) covers the cards themselves: what they show, where each part goes, and the smallest lettering allowed. This page has to respect those minimums. It applies with either [card style](plans/product-ui.md#decisions-for-a-human).
+
+Each part says how settled it is:
+
+- **Decided:** recorded in the [product UI plan](plans/product-ui.md#decisions-for-a-human), which wins if the two ever differ.
+- **Proposed:** worked out by measuring the mocks, and not yet approved.
+- **Tried:** drawn in a mock, and nothing more.
+
+The layout is fixed in slice U1 of the plan, after Nathaniel has played its clickable prototypes. Sizes are in screen pixels, on a 1440 × 810 computer window and an 844 × 390 sideways phone.
+
+## The table
+
+*Decided 2026-11-23:* there is one layout for every screen. It scales from a computer window down to a sideways phone. Phones and tablets are always held sideways; a computer window can be any shape.
+
+*The leading choice, not yet decided:* the mirrored table, drawn flat. Each player's own side is at the bottom. Servers are columns, with ice pointing toward the Runner. During a run, the attacked server's ice comes forward. The [plan](plans/product-ui.md#not-yet-decided) lists the other layouts that were compared.
+
+*Tried, on a computer:*
+
+| Place | What is there |
+|---|---|
+| Left | the other player's panel at the top and yours at the bottom, each with its score area |
+| Middle | the other player's cards at the top, yours at the bottom |
+| Bottom middle | the hand button; on the Runner's side, the stack and heap are on either side of it |
+| Top right | the turn, the menu, and the log |
+| Bottom right | the current step and its buttons |
+
+## A phone shows one side at a time
+
+*Decided 2026-12-23.* A sideways phone shows either the Corp's servers or the Runner's side, for the whole game. A toggle switches between them. Both player panels, the hand button, the current step, and its buttons stay in place on both sides. The [plan](plans/product-ui.md#decisions-for-a-human) says when the board may switch by itself.
+
+*Tried:* the left column holds, from the top, the other player's panel, the toggle, the hand button, and your panel. The menu is at the top right, and the current step and its buttons are below it. On the Runner's side, the stack, the heap, and the Runner's score area are in a strip along the bottom.
+
+## The hand
+
+*Decided 2026-12-25 for a phone, 2026-12-26 for a computer.* The hand is hidden until it is wanted. A button shows how many cards are in it, and opens it over the board. The open hand takes no room from the board, but it covers part of it, so the two are used in turn. On a computer, both side panels stay in view.
+
+*Tried:*
+
+- **On a computer**, five cards of 168 × 235 fit side by side between the two side panels, with nothing overlapping. More than five has not been tried.
+- **On a phone**, four cards of that size fit side by side. Five overlap by 32 each, which hides the ends of some rules text.
+- **The player's turn on a phone:** the hand opens by itself when the turn starts. The player picks a card, the hand slides away, and the legal servers light up with what each one costs.
+
+## Card sizes
+
+*Proposed, except where marked.* Width × height. A normal table is an early or middle game. A crowded one is the late-game mock: seven servers, up to four ice on one, and 13 cards in the rig.
+
+| Card | Computer, normal | Computer, crowded | Phone, crowded |
+|---|---|---|---|
+| In hand, when open | 168 × 235 | the same | not decided |
+| In a server | 98 × 138 | 66 × 92 | 62 × 87 |
+| In the rig | 98 × 138 | 76 × 106 on your side, 76 × 92 on the other | 74 × 103 |
+| Installed ice | 138 × 98 | 92 × 66 on the other side, 92 × 58 on your own | 64 × 50 |
+| Enlarged | 240 × 336 | the same | 160 × 223 |
+
+- **The hand and enlarged sizes for a computer are the ones to try first** in U1's prototypes (Nathaniel, 2026-12-26). A printed card is about 63 × 88 mm, which is about 240 × 336 at the 96 pixels an inch that browsers assume, so an enlarged card is about life size. How big that is with a ruler depends on the screen.
+- **Identities stay at the normal board size on a crowded table.** *Decided 2026-12-26.* At the crowded size, Reina Roja's name fell to 8.6.
+- A card that can be tapped is never less than 44 pixels either way.
+
+## When space runs out
+
+- **Counters move under the card, for cards in a server.** *Decided 2026-12-25.* This is for when a server's column has no room for counters beside its cards, as on a sideways phone. The width it saves is part of what lets those cards grow from 48 to 62. The rig keeps its counters at the right edge, on a phone too.
+- **Ice and the other side's rig may be squashed** on a crowded table. *Proposed.*
+- **With more than seven servers, server cards shrink further on a phone.** *Tried:* 44 × 62 with ten. Long names then fall below the [smallest lettering allowed](card-standard.md#lettering).
+- **A card with no room for everything drops its type word first.** *Decided 2026-12-26.* The card standard says [how](card-standard.md#what-each-card-shows-and-where).
+
+## What the mocks still get wrong
+
+- **Small lettering with eight or more servers on a phone.** The smallest name is 9 with eight servers, 7.75 with nine, and 7 with ten. The minimum is 10.
+- **Score areas and identities are words in a panel**, not cards.
+- **Only a card in hand can be enlarged**, by pointing at it on a computer. Cards on the table cannot be yet, and nothing can on a phone.
+
+## Not yet decided
+
+U1's prototypes are where to try these.
+
+- **The layout itself**, and everything marked proposed or tried above.
+- **More than seven servers on a phone.** The mock already leaves out type words that do not fit, and long names still fall below the minimum. What to do about them is open.
+- **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The mock tries 168 × 235, the same as on a computer.
+- **A hand of more than five cards**, on either screen.
+- **Where the hand button goes**, and the Runner's own turn on a phone.
+- **Where an enlarged card appears.** It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.
+- **Where a card being played, installed, or accessed is shown.** The [plan](plans/product-ui.md#not-yet-decided) has the details. U4 draws the final form.
+- **Counters on ice where space is tight.** Ice is stacked, so there is little room under it. No mock shows this yet.
