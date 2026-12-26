@@ -89,3 +89,4 @@ This list stays here: sessions post nothing to the CR's repository or any other 
 | 9.9.7f | typo | The example has a period inside and after a quotation: "Do 0 meat damage.". | Drop one | Reading the CR, 2026-12-21 | noted |
 | 10.2.2a, 10.2.3a | typo | Both start with a lowercase letter ("hidden information is…", "open information is…") | Capitalize them | Reading the CR, 2026-12-21 | noted |
 | 1.16.2b | typo | It points to "additional costs (section 1.16.11)", but additional costs are section 1.16.10 | Point to 1.16.10 | TL-survivors-3a (engine #1310), 2026-12-23 | noted |
+| 7.2.1 | gap | It does not say when an access formally begins, as 7.5.1 does for a breach. So it is unclear when a waiting "when accessed" ability lapses if the accessed card moves first (9.2.8f) | Say when the access begins, with an example of 9.2.8f where the accessed card moves in that window | FX-stuck-offers (engine #1318), 2026-12-25 | noted |
