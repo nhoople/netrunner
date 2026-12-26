@@ -403,7 +403,13 @@ The faction sections were written for backgrounds and card backs. On a card, the
 - **Never copy the published character's looks**, and never draw a real person.
 - **Let the action tell the story**, because a long name can cover the head. The part that matters should sit at waist height.
 - **When a person is modelled in Blender**, a back view or deep shadow works best, with light along the edges, real strands of hair, and a coat with folds, seams, and cuffs. Bald heads, thin arms, and smooth, plain clothes looked like a mannequin.
-- **Only one Runner has been drawn so far**, so try this on two or three more before treating it as settled.
+- **From behind is the safe choice.** Four Runners have been drawn so far. The three seen from behind worked. The one facing us needed its face hidden completely before it did.
+- **If the person must face us, no features may show at all.** Turn the head well away, and keep the whole face in the shadow of a hood or a strong light behind. A half-lit face looks like a mannequin. Hair under a hood is best left out.
+- **Hands need knuckles and a thumb, and they must really grip.** Fingers alone look like beads. Bend them round the thing they hold, and let cloth fold where it is pinched.
+- **A Runner who is not fully human is still a person first.** Start with a person, then add one or two changes that suit the card, such as ears or a mechanical hand. With more than that, they read as an animal or a machine.
+- **Two people get equal light.** The brighter one takes over the picture. Put whatever links them, such as joined hands, in the middle.
+- **With a person and an object, the action between them goes in the middle**, not the person.
+- **A crowd is a row of near-black shapes against bright haze.** Modelled in more light than that, it looks like clay. Hide everything below the waist in shadow, low haze, or a front row: on a phone, a row of legs looked like a fence.
 
 #### Objects up close
 
@@ -412,6 +418,7 @@ The faction sections were written for backgrounds and card backs. On a card, the
 - **Add a little plain white light.** Strong coloured light changes how every material looks: it turned gold green in one test. Very bright colours wash out to white.
 - **Glass and gems need a dark background and only a little light inside.** Too much light inside washes out to white, and too many inner layers look like a hologram.
 - **A clear stone has no colour of its own**, so choose one pale tint, and keep that light off nearby metal.
+- **Check that no small object looks like a letter.** A plain hammer can read as a T, and a magnet as a C. Turn it, or choose another object.
 
 ### Words for the look
 
@@ -515,7 +522,7 @@ Six pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-hu
 
 What they showed:
 
-- **Start from what the card does.** Each picture was planned from the card's rules text and name, without looking at the published art. Compare a finished picture with that art before using it, in case the two came out alike. The first six and the ones that replaced them were compared on 2026-12-25, each with the one printing in our card data, and none copies its card's picture. Cleaver comes closest: both show a glowing orange and red blade. That is fine, because the blade is the card's name and the colours are its faction's, and the rest of the scene is different.
+- **Start from what the card does.** Each picture was planned from the card's rules text and name, without looking at the published art. A [checker](#checking-a-card-picture), and never the artist, compares the first test picture with that art, in case the two came out alike. The first six and the ones that replaced them were compared on 2026-12-25, each with the one printing in our card data, and none copies its card's picture. Cleaver comes closest: both show a glowing orange and red blade. That is fine, because the blade is the card's name and the colours are its faction's, and the rest of the scene is different.
 - **Use the flavour text as a clue to place and mood.** The rules text and name still decide the main subject. The first six were planned without the flavour text, and Offworld Office was drawn in orbit although its flavour text is about the first city on the Moon. It has been redrawn there. Never put the flavour text's words in the picture. Some cards have none.
 - **One strong shape and one strong colour.** Ice and programs read clearly at every size. The Blender pictures turned grey and murky on the table until their colours were made stronger. Stronger paint is not always enough: see [Colour in Blender](#colour-in-blender).
 - **Plan for more than one crop.** T400 Memory Diamond uses a closer crop on small cards, because its long name hides the top half on a phone. The next part says how much shows at each size.
@@ -528,6 +535,8 @@ Gold and amber turned peach or orange in the early versions of two test pictures
 
 - **Change the colour view.** With "AgX", amber paint came out peach. With "Khronos PBR Neutral" (Render properties, Color Management, View Transform) and no extra look, it came out a true golden amber.
 - **If you keep AgX, use a yellower light than seems right.** For gold rooms, a light of (1, .76, .13) on walls of (.93, .70, .06) worked, and a light of (1, .67, .10) on walls of (.95, .62, .035) came out orange. These are Blender's own linear colour values.
+
+**Khronos PBR Neutral has a limit of its own:** a very bright orange glow turns pinkish white. Keep the glow dimmer than seems right, and put dark shapes in front of it so that it still looks bright.
 
 #### How much of a card picture shows
 
@@ -544,11 +553,33 @@ A card picture is 3 wide to 2 high. Each card crops it around the middle. Measur
 - **So put the main shape in the middle, a little low.** Keep it inside the middle three quarters of the width and the middle two thirds of the height. Its lower half should be recognisable alone.
 - **Ice is different, because its name covers none of the picture.** The main shape has to work twice: in the middle two fifths of the width, and in a strip across the middle third of the height. Put the edge that tells the most, such as a row of points, just above the centre. A path of light that hits the ice should come from a lower corner and land at the centre or just below it. A path along the floor is lost on the table.
 - **Keep the key action where every crop shows it.** On an upright card, that is the middle three quarters of the width, between halfway and four fifths of the way down. On ice, it is the middle two fifths of the width and the middle third of the height. Scenery and supports, such as a crane's arm, may be cut off. The part that tells the story may not.
+- **Start the key action a little lower on an upright card if its name is long:** about 55 to 60% of the way down. On a crowded phone, a long name can cover the whole top half.
+- **Rewards must visibly come from the action.** A coin or a card that stands for "gain" or "draw" flies out of what was hit or opened, with a trail back to it. Left floating, it looks like an icon. Keep it whole in every crop.
 - **Tall and diagonal subjects are the hard ones**, because full cards trim the top and bottom, and small cards trim the sides or cover the top. Tilt the subject less, or move back, until its key part fits. If the story happens at the top, choose another viewpoint.
+
+#### Checking a card picture
+
+*Added 2026-12-25, and tried on [three Runners](#blind-tests-of-this-guide).* The artist and the checker are different Claude agents. An artist knows what the picture is meant to show, so they miss what it really shows. They also cannot tell when it is close to the published card, because they must not look at that card.
+
+1. **The artist** plans from the card's text and this guide, then makes a small test picture.
+2. **A checker looks at the test picture**, in this order. Give them each step only when the one before is done:
+   1. *Phone size, without knowing the card:* what is happening, and what else could it be? Then the same at full size.
+   2. *With the card's text and this guide:* does it tell this card's story, and what does not fit? Look at faces, hands, and small objects up close, and at every [crop](#how-much-of-a-card-picture-shows).
+   3. *Beside the published card:* is ours too close to it?
+3. **The artist fixes** what was found, then makes the full-size picture.
+4. **A new checker does the same with the finished picture.** The first one already knows what it shows.
+5. **Nathaniel chooses.** Checkers report problems, the worst first, and approve nothing.
+
+A problem is a **"must fix"** if it shows on a real card, at any size, and it either hurts the story or looks broken. Being too close to the published card is always one. Everything else is "nice to have".
+
+Two rules keep this working:
+
+- **The artist never learns what the published card shows.** If ours is too close, the note says only what to change in ours, such as "change the second figure". The checker keeps everything else about the published card out of that note.
+- **Stop when no "must fix" is left.** One more round for finishing touches is fine. If a "must fix" is still there after two rounds, show Nathaniel the picture, and suggest a different idea or another round. Either way, list the problems that remain. Two is a starting point, from three pictures only.
 
 #### Blind tests of this guide
 
-On 2026-12-25, Claude sessions that had not seen our pictures made new ones for the six cards, from this guide and each card's text alone. There were two rounds, with a new session for each card in each round. The guide was improved between them.
+On 2026-12-25, Claude sessions that had not seen our pictures made new ones for the six cards, from this guide and each card's text alone. There were two rounds, with a new session for each card in each round. The guide was improved between them. A third round drew three Runners that had no picture yet.
 
 **Round one**
 
@@ -579,6 +610,20 @@ Nathaniel chose these on 2026-12-25.
 - **What was missing:** tall and diagonal subjects, gold in Blender, glass, building a person, ice on other cards, and showing numbers. This guide now covers each of them.
 - **None is a copy of its published card.**
 
+**Round three: three Runners, then the first [artist and checker](#checking-a-card-picture) trial**
+
+New artists fixed the first tries from the checkers' notes, in two rounds. Nathaniel has not chosen any of them yet.
+
+| Card | First try | What the checkers found | After the fixes |
+|---|---|---|---|
+| René "Loup" Arcemont | a Runner with wolf ears and a tail breaks a server like a piñata | more animal than person; the blow missed the crack; the coin and card were cut off | no "must fix" left |
+| Zahya Sadeghi | a hooded smuggler opens a coat full of stolen goods | a messy face and hair; a hand that held nothing; goods like app icons | no "must fix" left |
+| Nova Initiumia | twins, one real and one of light, hold hands on the Moon | too close to the published card; uneven light; tangled fingers | no longer too close, and no "must fix" left |
+
+- **The checkers found every problem already known**, without being told, and several that nobody had seen.
+- **Comparing with the published card early helped.** Two suggested fixes for Loup would have moved it closer, and were reworded before the artist saw them.
+- **The first look was not perfectly blind:** one checker guessed the right character from the picture.
+
 **It was one try for each card in each round**, so the improvement is a good sign and not proof.
 
 **For the next blind test:**
@@ -600,6 +645,8 @@ Measured on 2026-12-23 against the table's dark background and between every Cor
 So in those matches the shapes have to do the work: circles against streaks, branches and domes against tendrils, blocks against hexagons.
 
 ## Checks for a finished scene
+
+A card picture also goes through [its own check](#checking-a-card-picture).
 
 1. In greyscale and at phone width, can you still name the faction?
 2. With cards on top, does anything behind them pull the eye?
