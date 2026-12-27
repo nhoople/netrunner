@@ -22,11 +22,35 @@ The layout is fixed in slice U1 of the plan, after Nathaniel has played its clic
 
 | Place | What is there |
 |---|---|
-| Left | the other player's panel at the top and yours at the bottom, each with its score area |
+| Left | the other player's [panel](#the-side-panels) at the top and yours at the bottom, each with its score area |
 | Middle | the other player's cards at the top, yours at the bottom |
 | Bottom middle | the hand button; on the Runner's side, the stack and heap are on either side of it |
 | Top right | the turn, the menu, and the log |
 | Bottom right | the current step and its buttons |
+
+## The side panels
+
+*Decided 2026-12-26, from mocks on both screens.* A player's identity is not a card on the table. Its picture and name are part of that player's panel, along with the numbers that change during a game.
+
+- **The panel shows the picture, the name, and the faction logo, and never the ability text.** Abilities vary too much in length to fit.
+- **Clicking or tapping the panel opens the full identity card.** A Close button, a click outside the card, or Escape closes it. A long ability is also shown [beside the card](card-standard.md#lettering).
+- **The changing numbers stay in view:**
+
+| Number | Whose panel | On a phone |
+|---|---|---|
+| Credits, clicks, agenda points | both | in the panel |
+| Cards in hand, and the most that can be kept at the end of the turn (CR 4.3.6) | both | on the hand button for your own, in the panel for the other player's |
+| Counters on the identity | both | a badge on the picture, when there are any |
+| Bad publicity | Corp | a badge on the picture, when not zero |
+| Tags, core damage, link | Runner | a badge on the picture, when not zero |
+| Memory used, and the limit (CR 1.20.2) | Runner | on the button that shows the Runner's side |
+
+*Tried:*
+
+- **On a computer**, the picture runs across the top of the panel, 218 × 108, with the name over its lower edge. Tags, link, memory, and bad publicity show even at zero. Core damage and counters show only when there are some. The full card opens beside the panel, and the table stays visible behind it.
+- **On a phone**, the picture is a strip of 102 × 42. It has no room for the identity's name, so it says whose panel it is. The full card opens in the middle of the screen.
+- **More cards in hand than can be kept** turns the count amber.
+- **On a phone, a prompt such as "Cleaver ready"** goes on a line under memory, so it never replaces it.
 
 ## A phone shows one side at a time
 
@@ -57,7 +81,7 @@ The layout is fixed in slice U1 of the plan, after Nathaniel has played its clic
 | Enlarged | 240 × 336 | the same | 160 × 223 |
 
 - **The hand and enlarged sizes for a computer are the ones to try first** in U1's prototypes (Nathaniel, 2026-12-26). A printed card is about 63 × 88 mm, which is about 240 × 336 at the 96 pixels an inch that browsers assume, so an enlarged card is about life size. How big that is with a ruler depends on the screen.
-- **Identities stay at the normal board size on a crowded table.** *Decided 2026-12-26.* At the crowded size, Reina Roja's name fell to 8.6.
+- **Identities have no size on the table.** They are in the [side panels](#the-side-panels). This replaces an earlier choice, made the same day, to keep them as cards at the normal board size.
 - A card that can be tapped is never less than 44 pixels either way.
 
 ## When space runs out
@@ -70,8 +94,20 @@ The layout is fixed in slice U1 of the plan, after Nathaniel has played its clic
 ## What the mocks still get wrong
 
 - **Small lettering with eight or more servers on a phone.** The smallest name is 9 with eight servers, 7.75 with nine, and 7 with ten. The minimum is 10.
-- **Score areas and identities are words in a panel**, not cards.
-- **Only a card in hand can be enlarged**, by pointing at it on a computer. Cards on the table cannot be yet, and nothing can on a phone.
+- **Score areas are words in a panel**, not cards.
+- **Only identities and cards in hand can be enlarged.** A card in hand is enlarged by pointing at it, on a computer only. Other cards on the table cannot be enlarged yet on either screen.
+
+## Views not drawn yet
+
+Listed on 2026-12-26 by comparing the mocks for each screen. Each side before and during a run, the late game, the open hand, and the spectator have been drawn for both.
+
+| Missing on | Views |
+|---|---|
+| A phone | the Runner jacking out; the Corp's view when ice ends the run; the game log |
+| A computer | the player's own turn: pick a card, then a server |
+| Both | the opening hand (keep it or mulligan); accessing a card; choices and traces; looking through Archives or the heap; discarding at the end of a turn; enlarging a card on the table; the end of the game |
+
+*Proposed order:* the player's own turn on a computer first, then accessing a card on both, because they come up in nearly every game.
 
 ## Not yet decided
 
@@ -82,6 +118,8 @@ U1's prototypes are where to try these.
 - **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The mock tries 168 × 235, the same as on a computer.
 - **A hand of more than five cards**, on either screen.
 - **Where the hand button goes**, and the Runner's own turn on a phone.
-- **Where an enlarged card appears.** It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.
+- **What a panel shows for a player who uses card images.** The mocks use our own pictures. A strip cut from a card image has not been tried.
+- **Identities that need more from the panel:** ones that flip, ones with an ability to click, and ones that change the points needed to win.
+- **Where an enlarged card appears**, other than an identity. It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.
 - **Where a card being played, installed, or accessed is shown.** The [plan](plans/product-ui.md#not-yet-decided) has the details. U4 draws the final form.
 - **Counters on ice where space is tight.** Ice is stacked, so there is little room under it. No mock shows this yet.
