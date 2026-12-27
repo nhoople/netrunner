@@ -440,7 +440,7 @@ The faction sections were written for backgrounds and card backs. On a card, the
 - **A Runner identity can show its Runner, with the face hidden:** a silhouette, a back view, hands at work, or a figure of light. Choose the one that suits what they do.
 - **Other cards show a person only when the card is about one.**
 - **Never copy the published character's looks**, and never draw a real person.
-- **Let the action tell the story**, because a long name can cover the head. The part that matters should sit at waist height.
+- **Let the action tell the story**, because a long name can cover the head. The part that matters should sit at waist height. An identity is the exception: its picture is [cropped differently](#how-much-of-a-card-picture-shows), so keep the action near the chest.
 - **When a person is modelled in Blender**, a back view or deep shadow works best, with light along the edges, real strands of hair, and a coat with folds, seams, and cuffs. Bald heads, thin arms, and smooth, plain clothes looked like a mannequin.
 - **From behind is the safe choice.** Four Runners have been drawn so far. The three seen from behind worked. The one facing us needed its face hidden completely before it did.
 - **If the person must face us, no features may show at all.** Turn the head well away, and keep the whole face in the shadow of a hood or a strong light behind. A half-lit face looks like a mannequin. Hair under a hood is best left out.
@@ -588,6 +588,7 @@ A card picture is 3 wide to 2 high. Each card crops it around the middle. Measur
 |---|---|---|
 | Full card, upright, as in the hand | nearly all | middle two thirds |
 | Identity, full card | nearly all | nearly all |
+| Identity, in the side panel | all | about three quarters on a computer, three fifths on a phone, from near the top |
 | Full card, ice | about two fifths, framed on one side if needed | all |
 | Upright card on the table | about three quarters; nearly all in the other side's crowded rig | all, less the name |
 | Ice on the table | all | half on a normal computer table, a third to two fifths on a crowded one or a phone |
@@ -595,7 +596,12 @@ A card picture is 3 wide to 2 high. Each card crops it around the middle. Measur
 - **A one-line name covers almost none of the picture.** A three-line name covers the top quarter on a normal computer table, two fifths on a crowded one, and half on a crowded phone with the slide-up hand.
 - **So put the main shape in the middle, a little low.** Keep it inside the middle three quarters of the width and the middle two thirds of the height. Its lower half should be recognisable alone.
 - **Keep the bottom right corner free of anything that matters.** Several [frames](#card-frames) reach in there, over as much as a quarter of the width and half of the height on an ordinary card. The bottom edge is covered a little on a Criminal card.
-- **An identity still has to work small.** Its full card shows nearly everything, but its board card crops the sides like any other upright card.
+- **An identity has to work as a wide strip too.** It is seen in two places only: on its full card, which shows nearly everything, and in its player's [side panel](board-layout.md#the-side-panels), 218 × 108 on a computer and 102 × 42 on a phone. The panel covers different parts than a card does:
+  - **Put what matters between a quarter and halfway down**, higher than on other cards. For a person, that is the head, the hands, and what they are doing. In the panel the name covers the lower part, not the top.
+  - **Keep the lower half and the top edge plain.** The name and logo go over the lower half. The player's label goes along the top on a computer, and badges sit at the top left on a phone.
+  - **Leave the right-hand side calm** about a third of the way down. Counters on the identity sit there on a computer.
+  - **On a phone, only an outline and a colour can be recognised.** Use one clear shape against a plain background.
+  - **Look at both strips before calling an identity finished.** The crop can be moved up or down for one picture, but it always shows the full width.
 - **Ice is different, because its name covers none of the picture.** The main shape has to work twice: in the middle two fifths of the width, and in a strip across the middle third of the height. Put the edge that tells the most, such as a row of points, just above the centre. A path of light that hits the ice should come in from the side at a shallow angle and land at the centre or just below it. A steep path, or one along the floor, is lost on the table.
 - **Keep the key action where every crop shows it.** On an upright card, that is the middle three quarters of the width, between halfway and four fifths of the way down. On ice, it is the middle two fifths of the width and the middle third of the height. Scenery and supports, such as a crane's arm, may be cut off. The part that tells the story may not.
 - **Start the key action a little lower on an upright card if its name is long:** about 55 to 60% of the way down. On a crowded phone, a long name can cover the whole top half.

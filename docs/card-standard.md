@@ -37,7 +37,7 @@ So a scene has to work at the smallest size too: one strong shape, one strong co
 | Agenda points | bottom left, on the agenda symbol | agendas (CR 2.5) |
 | Faction logo | bottom middle, left of the influence dots; left of the type word on a board card | every card that is not neutral (CR 2.13.2) |
 | Influence | bottom middle, as five dots | cards that have it (CR 2.14) |
-| Type | above the rules text on a full card, along the bottom on a board card | every card but identities on the board (CR 2.15) |
+| Type | above the rules text on a full card, along the bottom on a board card | every card but an identity in its panel (CR 2.15) |
 | Trash cost | bottom right, in the trash symbol | cards that have one (CR 2.6) |
 | Subroutine count | bottom right, as the subroutine symbol and a number | rezzed ice on the board |
 | Deck size and influence limit | the bottom corner a printed card uses: left for the Corp, right for the Runner | identities (CR 2.11, 2.12) |
@@ -64,14 +64,14 @@ Known differences from a printed card:
 | Being played, accessed, or encountered | full |
 | Rezzed Corp cards, and the Runner's installed cards | board |
 | Your own facedown cards | board, marked facedown |
-| Identities | board |
+| Identities | the picture, name, and logo in the player's [side panel](board-layout.md#the-side-panels); full, enlarged, when it is opened |
 | Score areas | board |
 | The other player's facedown cards | their card back, and any counters |
 | The other player's hand, and both decks | card backs |
 
 Ice lies sideways everywhere but in a hand, an open pile, or a list.
 
-| | Full | Board | Your own, facedown | Identity | Scored agenda |
+| | Full | Board | Your own, facedown | Identity, in its panel | Scored agenda |
 |---|---|---|---|---|---|
 | Name with ◆, picture, frame colour, faction logo | yes | yes | yes, picture darkened | yes | yes |
 | Cost | yes | no | yes | none | none |
@@ -81,11 +81,11 @@ Ice lies sideways everywhere but in a hand, an open pile, or a list.
 | Type | in full, with subtypes | one word | one word | no | one word |
 | Subroutine count | no, the text shows them | yes | no | none | none |
 | Base link | yes | none | none | yes | none |
-| Memory cost, or memory limit | yes | no; the Runner's panel shows memory | none | no | none |
+| Memory cost, or memory limit | yes | no; the Runner's panel shows memory | none | yes; on a phone, on the button for the Runner's side | none |
 | Rules text, flavour text, influence, deck size, influence limit | yes | no | no | no | no |
 | Counters | yes | yes | yes | yes | yes |
 
-- **You can always open the full face of a card you are allowed to see**, by pointing at it or long-pressing it.
+- **You can always open the full face of a card you are allowed to see**, by pointing at it or long-pressing it. An identity opens with a click or a tap on its panel.
 - **The one word** is the card's subtype if it has one (Barrier, Virus, Transaction), and its card type if not (Resource, Upgrade). An icebreaker shows which kind it is, such as Fracter. Assets are the exception: they show Asset, because many of their subtypes, such as Advertisement, are too long for a small card. An ambush still shows Ambush.
 - **The subroutine count is the number the ice has now**, not the printed one. Tyrant and News Hound, among others, gain subroutines during play.
 - **When a small card runs out of room**, the type word goes first. That happens on crowded ice with a long word, such as Code Gate, and a changed strength of two digits. Cards in the same area shrink together.
@@ -134,7 +134,7 @@ Plex replaced Chakra Petch and Source Serif 4, which the first mocks used on car
 - Names, types, and strength are dark (`#15181D`) on a pale strip or badge. Costs and agenda points are white on a dark badge. Nothing sits straight on the picture. The lowest contrast measured for the dark lettering was 11:1, on a strength badge. The usual minimum is 4.5:1.
 - With Plex, on the phone mock with the slide-up hand and seven servers, the smallest name is 10.25 and the smallest type is 9.25.
 - A long name wraps, up to three lines, and shrinks to the minimum before any of it is cut.
-- If the rules text does not fit at 14, the words go in a panel beside the card, so nobody has to read tiny print.
+- If the rules text does not fit at 14, the words go in a panel beside the card, so nobody has to read tiny print. The card still shows its own text, made as small as it needs to be to fit its box. The box and the picture [keep their size](#picture-and-text-box). *Tried 2026-12-26* on identities, on both screens: Esâ Afontov's text falls to 11.4 on the card and AU Co.'s to 10.4, and the panel shows both at 14.
 
 ## Frames
 
@@ -189,9 +189,8 @@ Neutral cards are pale with no logo. Printed ones are white (CR 2.13.2). *Decide
 
 The table mocks were brought up to this page on 2026-12-26: the board face on the table, and full upright cards in hand. With up to seven servers, no name, type, or number on the table is below its minimum. What is left:
 
-- **The enlarged card's rules text** is still below the minimum of 14.
-- **No table shows an identity card.** Identities are still words in a panel, so the [bigger identity picture](#picture-and-text-box) is not on any table yet. Every other card has its [faction's frame](#frames).
-- **Most pictures are placeholders.** Twelve cards have finished scenes, chosen on 2026-12-25 and 2026-12-26, and ten of those are on the table mocks. The other two are Brân 1.0 and Tāo Salonga.
+- **The enlarged card's rules text** is still below the minimum of 14 for cards in hand. Identities meet it, on the card or in the panel beside it.
+- **Most pictures are placeholders.** Twelve cards have finished scenes, chosen on 2026-12-25 and 2026-12-26, and eleven of those are on the table mocks. The other one is Brân 1.0. Of the identities, only Tāo Salonga has a finished picture. The others show their faction's background for now.
 
 The board layout has its own [list](board-layout.md#what-the-mocks-still-get-wrong).
 
