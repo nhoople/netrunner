@@ -22,11 +22,14 @@ The layout is fixed in slice U1 of the plan, after Nathaniel has played its clic
 
 | Place | What is there |
 |---|---|
-| Left | the other player's [panel](#the-side-panels) at the top and yours at the bottom, each with its score area |
-| Middle | the other player's cards at the top, yours at the bottom |
-| Bottom middle | the hand button; on the Runner's side, the stack and heap are on either side of it |
+| Left | the other player's [panel](#the-side-panels) at the top and yours at the bottom, each with its score area. The hand button is in yours |
+| Middle | the other player's cards at the top, yours at the bottom, and [netspace](art-direction.md#the-netspace-band) between them. The Runner's stack and heap stand to the left of the installed cards |
 | Top right | the turn, the menu, and the log |
 | Bottom right | the current step and its buttons |
+
+**Nothing sits below your cards but their own labels and counters.** *Decided 2026-12-26, from a mock.* The hand button and the Runner's stack and heap used to be there, and that room now goes to the cards.
+
+*Tried, for a spectator:* the Corp is at the top and the Runner at the bottom. On both screens, neither hand is drawn facedown, because the panels already show how many cards are in each (CR 4.3.4).
 
 ## The side panels
 
@@ -60,64 +63,65 @@ The layout is fixed in slice U1 of the plan, after Nathaniel has played its clic
 
 ## The hand
 
-*Decided 2026-12-25 for a phone, 2026-12-26 for a computer.* The hand is hidden until it is wanted. A button shows how many cards are in it, and opens it over the board. The open hand takes no room from the board, but it covers part of it, so the two are used in turn. On a computer, both side panels stay in view.
+*Decided 2026-12-25 for a phone, 2026-12-26 for a computer.* The hand is hidden until it is wanted. A button shows how many cards are in it, opens it over the board, and closes it again. *Also decided 2026-12-26, from a mock:* on a computer the button is in your own side panel, in place of the line that counts your hand. The phone mock has it in the left column, just above your panel. The open hand takes no room from the board, but it covers part of it, so the two are used in turn. On a computer, both side panels stay in view.
 
 *Tried:*
 
-- **On a computer**, five cards of 168 × 235 fit side by side between the two side panels, with nothing overlapping. More than five has not been tried.
+- **On a computer**, five cards of 168 × 235 fit side by side between the two side panels, with nothing overlapping. Eight overlap, which hides the ends of some names and rules text.
 - **On a phone**, four cards of that size fit side by side. Five overlap by 32 each, which hides the ends of some rules text.
-- **The player's turn on a phone:** the hand opens by itself when the turn starts. The player picks a card, the hand slides away, and the legal servers light up with what each one costs.
+- **The player's turn, on both screens:** the hand opens by itself when the turn starts. The player picks a card, the hand slides away, and the legal servers light up with what each one costs. Only the Corp's turn has been drawn. On a computer, the picked card stays in view at the right, and there is a place for a new remote server.
 
 ## Card sizes
 
-*Proposed, except where marked.* Width × height. A normal table is an early or middle game. A crowded one is the late-game mock: seven servers, up to four ice on one, and 13 cards in the rig.
+*Proposed, except where marked.* Width × height. A normal table is an early or middle game. A crowded one is the late-game mock: seven servers, up to four ice on one, and 13 cards in the rig. On a computer, most of your own cards are bigger than the other player's.
 
 | Card | Computer, normal | Computer, crowded | Phone, crowded |
 |---|---|---|---|
 | In hand, when open | 168 × 235 | the same | not decided |
-| In a server | 98 × 138 | 66 × 92 | 62 × 87 |
-| In the rig | 98 × 138 | 76 × 106 on your side, 76 × 92 on the other | 74 × 103 |
-| Installed ice | 138 × 98 | 92 × 66 on the other side, 92 × 58 on your own | 64 × 50 |
+| In a server | 132 × 186 on your side, 98 × 138 on the other | 75 × 105 on your side, 66 × 92 on the other | 62 × 87 |
+| In the rig | 147 × 207 on your side, 108 × 152 on the other | 100 × 140 on your side, 76 × 104 on the other | 74 × 103 |
+| Installed ice | 138 × 98 | 105 × 75 on your side, 92 × 66 on the other | 64 × 50 |
 | Enlarged | 240 × 336 | the same | 160 × 223 |
 
+- **On a crowded table, a Corp's own cards gain least**, because seven servers already fill the width.
 - **The hand and enlarged sizes for a computer are the ones to try first** in U1's prototypes (Nathaniel, 2026-12-26). A printed card is about 63 × 88 mm, which is about 240 × 336 at the 96 pixels an inch that browsers assume, so an enlarged card is about life size. How big that is with a ruler depends on the screen.
 - **Identities have no size on the table.** They are in the [side panels](#the-side-panels). This replaces an earlier choice, made the same day, to keep them as cards at the normal board size.
 - A card that can be tapped is never less than 44 pixels either way.
 
 ## When space runs out
 
-- **Counters move under the card, for cards in a server.** *Decided 2026-12-25.* This is for when a server's column has no room for counters beside its cards, as on a sideways phone. The width it saves is part of what lets those cards grow from 48 to 62. The rig keeps its counters at the right edge, on a phone too.
-- **Ice and the other side's rig may be squashed** on a crowded table. *Proposed.*
-- **With more than seven servers, server cards shrink further on a phone.** *Tried:* 44 × 62 with ten. Long names then fall below the [smallest lettering allowed](card-standard.md#lettering).
+- **Counters move under the card, for cards in a server.** *Decided 2026-12-25.* This is for when a server's column has no room for counters beside its cards, as on a sideways phone. The width it saves is part of what lets those cards grow from 48 to 62. The rig keeps its counters at the right edge on a phone. *Tried:* on a computer, every card on your own side has its counters under it, in a server or in the rig.
+- **Ice may be squashed** on a crowded table. *Proposed.* A phone does this. On a computer it now happens only with five ice on one of your own servers, and then only a little (105 × 71).
+- **With more than seven servers, server cards shrink further on a phone.** *Tried:* 44 × 62 with ten. Long names then fall below the [smallest lettering allowed](card-standard.md#lettering). On a computer, your own server cards are 67 × 93 with eight servers and 58 × 81 with nine.
 - **A card with no room for everything drops its type word first.** *Decided 2026-12-26.* The card standard says [how](card-standard.md#what-each-card-shows-and-where).
 
 ## What the mocks still get wrong
 
 - **Small lettering with eight or more servers on a phone.** The smallest name is 9 with eight servers, 7.75 with nine, and 7 with ten. The minimum is 10.
+- **Small lettering with nine servers on a computer.** The smallest name on the Corp's own side is 8.8. With eight servers it is 10.2.
 - **Score areas are words in a panel**, not cards.
 - **Only identities and cards in hand can be enlarged.** A card in hand is enlarged by pointing at it, on a computer only. Other cards on the table cannot be enlarged yet on either screen.
 
 ## Views not drawn yet
 
-Listed on 2026-12-26 by comparing the mocks for each screen. Each side before and during a run, the late game, the open hand, and the spectator have been drawn for both.
+Listed on 2026-12-26 by comparing the mocks for each screen. Each side before and during a run, the late game, the open hand, the Corp's own turn, and the spectator have been drawn for both.
 
 | Missing on | Views |
 |---|---|
 | A phone | the Runner jacking out; the Corp's view when ice ends the run; the game log |
-| A computer | the player's own turn: pick a card, then a server |
-| Both | the opening hand (keep it or mulligan); accessing a card; choices and traces; looking through Archives or the heap; discarding at the end of a turn; enlarging a card on the table; the end of the game |
+| Both | the Runner's own turn; advancing and scoring a card; the opening hand (keep it or mulligan); accessing a card; choices and traces; looking through Archives or the heap; discarding at the end of a turn; enlarging a card on the table; the end of the game |
 
-*Proposed order:* the player's own turn on a computer first, then accessing a card on both, because they come up in nearly every game.
+*Proposed order:* accessing a card first, because it comes up in nearly every game.
 
 ## Not yet decided
 
 U1's prototypes are where to try these.
 
 - **The layout itself**, and everything marked proposed or tried above.
-- **More than seven servers on a phone.** The mock already leaves out type words that do not fit, and long names still fall below the minimum. What to do about them is open.
+- **More than seven servers on a phone, or more than eight on a computer.** The phone mock already leaves out type words that do not fit, and long names still fall below the minimum. What to do about them is open.
 - **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The mock tries 168 × 235, the same as on a computer.
 - **A hand of more than five cards**, on either screen.
-- **Where the hand button goes**, and the Runner's own turn on a phone.
+- **The Runner's own turn**, on either screen.
 - **What a panel shows for a player who uses card images.** The mocks use our own pictures. A strip cut from a card image has not been tried.
 - **Identities that need more from the panel:** ones that flip, ones with an ability to click, and ones that change the points needed to win.
 - **Where an enlarged card appears**, other than an identity. It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.

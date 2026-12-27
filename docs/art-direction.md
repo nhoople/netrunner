@@ -590,8 +590,8 @@ A card picture is 3 wide to 2 high. Each card crops it around the middle. Measur
 | Identity, full card | nearly all | nearly all |
 | Identity, in the side panel | all | about three quarters on a computer, three fifths on a phone, from near the top |
 | Full card, ice | about two fifths, framed on one side if needed | all |
-| Upright card on the table | about three quarters; nearly all in the other side's crowded rig | all, less the name |
-| Ice on the table | all | half on a normal computer table, a third to two fifths on a crowded one or a phone |
+| Upright card on the table | about three quarters | all, less the name |
+| Ice on the table | all | half on a normal computer table, a third to a half on a crowded one or a phone |
 
 - **A one-line name covers almost none of the picture.** A three-line name covers the top quarter on a normal computer table, two fifths on a crowded one, and half on a crowded phone with the slide-up hand.
 - **So put the main shape in the middle, a little low.** Keep it inside the middle three quarters of the width and the middle two thirds of the height. Its lower half should be recognisable alone.
