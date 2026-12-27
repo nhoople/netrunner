@@ -24,7 +24,7 @@ Much of the look and layout was worked out ahead of this plan, from 2026-12-23 t
 
 - **Read them before U1's prototypes**, so that the prototypes start from the mocks and test what is still open.
 - **Each guide says how settled each part is.** What Nathaniel has decided is in [Decisions](#decisions-for-a-human). Anything marked proposed or tried is a starting point. A mock is not a decision: where one shows something that is not written down here or in a guide, ask first.
-- **The finished mocks** are on a private canvas. Ask Nathaniel for the link.
+- **The finished mocks** are on a private canvas. Ask Nathaniel for the link. The [design canvas](../design-canvas.md) page says what is on it, and what to update when a change is approved.
 - **The working files** are in Nathaniel's `art-preview` folder, on his computer and not in any repository. It holds the rendered faction backgrounds and their 3D scene files, the card backs, the digital card faces and frames, the side panels, and a copy of the table mocks for each seat, on desktop and phone. Its `README.txt` files say what each part is.
 - **Most pictures on the mock cards are placeholders.** Twelve cards have finished ones.
 
