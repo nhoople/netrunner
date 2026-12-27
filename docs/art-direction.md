@@ -250,7 +250,7 @@ Suggestions from *Worlds of Android*, not decisions. Each one is settled when it
 - light flowing into a piece of ice as it is rezzed
 - jacking out looking different from ice ending the run
 
-None of them is chosen yet. The product UI plan says [where the mocks are](plans/product-ui.md#art-and-style-work-already-done).
+None of them is chosen yet. The product UI plan says [where the mocks are](plans/product-ui.md#preliminary-design-work).
 
 **What a run leaves behind.** In a chat between hackers, one insists on leaving a signature (p. 260). An Anarch's run could leave a mark. By our own extension, a Criminal's leaves nothing, and a Shaper's leaves something well made.
 
