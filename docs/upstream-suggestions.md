@@ -18,6 +18,7 @@ The Comprehensive Rules (CR) have their own list, because there are many small o
 | [8](#8-two-net-shields-and-one-damage) | Null Signal's rules team | fix | A new verified ruling says that a second Net Shield cannot prevent more of the same damage; we find no rule for that | Not sure: it is newer than the CR we follow, so the CR may be about to change | send, as a question with 1 and 4: our game follows the ruling | to review |
 | [9](#9-eru-ayase-pessoa-and-divide-and-conquer) | Null Signal's rules team | fix | A verified ruling gives Eru Ayase-Pessoa's extra access when Divide and Conquer breaches HQ; the card gives it for R&D only | Sure: read on the printed card | send, with 1 and 4 | to review |
 | [10](#10-maxwell-james-in-any-window) | Null Signal's rules team | fix | A ruling lets Maxwell James be used all turn; the card now allows only the next paid ability window | Sure: read on the printed card. The ruling is not verified | send, with 1 and 4 | to review |
+| [11](#11-mirror-and-the-last-replacement) | Null Signal's rules team | fix | A ruling on Mirror can be read two ways when two credits were spent before two runs | Sure that it is unclear. Which reading is meant is a question | send, with 1 and 4 | to review |
 
 **Recommended** is what the session that filed it would do. **Decision** is `to review`, `send` (Nathaniel wants it sent), `sent` (with the date and a link), `no` (with why, if he gave a reason) or `fixed` (they fixed it first). Only Nathaniel sets `send` or `no`. The plan status page draws this table and the CR's, so a Decision starts with one of those words.
 
@@ -99,6 +100,13 @@ Each one was checked on 2026-12-22 against the project's own source or our copy 
 - **How we know:** the card's text in the current catalog.
 - **What to suggest:** replace or remove the ruling.
 - **Draft:** "The Maxwell James ruling dated 2017-05-02 describes older wording. The current text limits the ability to the next paid ability window after a successful run on HQ ends. Could the ruling be removed or updated?"
+
+### 11. Mirror and the last replacement
+
+- **What is wrong:** a ruling on Mirror (2024-05-17) replaces a recurring credit only if one was spent since the last replacement. If the Runner spends two and then makes two successful runs on R&D, it does not say whether the second run replaces the second credit.
+- **How we know:** the ruling as our card data and the site have it. Another ruling of the same day says only that the card never ends up above its number, and both readings respect that.
+- **What to suggest:** add a sentence for the case of two spent credits. We play it as replaced.
+- **Draft:** "The Mirror ruling dated 2024-05-17 depends on a credit spent since the last replacement. If the Runner spends two recurring credits and then makes two successful runs on R&D, does the second run replace the second credit? Could the ruling say so?"
 
 ## Adding one
 
