@@ -68,6 +68,11 @@ from GitHub even if the message does not arrive, and ends with this
 session's usage line: the output of
 `node .claude/scripts/usage.mjs --session self`.
 
+Temporary files: temporary storage on this computer is held in memory, so a
+large file left there takes memory from every session. Once a large
+download's results (a mutation report, CI logs) are written in the PR,
+delete your copy. Delete only files this session made or downloaded.
+
 Where it stands: at each natural breakpoint (a PR merged, a bug found, a
 step done), write a few lines on where the slice stands into its PR
 description, under "Where it stands": what is done, what is next, and the
@@ -251,6 +256,7 @@ Its report is a claim, not proof. Check each thing it claims before accepting it
 - Each "CR suggestion" in the slice's PRs is a row in `docs/cr-suggestions.md`, in that same PR, or is added to the row that already covers the rule. Each "Upstream suggestion" is a row and a section in `docs/upstream-suggestions.md` the same way.
 - Every open finding has an owner (`docs/how-we-work.md`, Findings), in that same PR. Recording a slice `done` leaves the open rows of its area, or of its last part, with no owner, and a new row may name none: move each to an existing slice that will fix it, with a "(moved from …)" note, or add a new slice and ask for it under "Waiting on you" with a recommended answer. When about 5 open Tooling rows have no slice, propose a tooling slice for the next area boundary. The `--check` above fails on a row with no owner.
 - The slice's session is archived (`archive_session`) in the same turn as that plan PR merges, once its work is merged and nothing of it is still running.
+- The slice's own temporary folder (its session's scratchpad) is deleted in that same turn (Nathaniel, 2026-12-26). Temporary storage on his computer is held in memory, and one finished slice's 4.6 GB of reports helped fill it. Check first that the folder is that slice's, that its results are in a merged PR or the plan, that no program has a file in it open, and that no git worktree in it holds uncommitted or unpushed work (remove a clean one with `git worktree remove`, without force). Ask him first if it holds anything that is saved nowhere else and might matter. Never delete the folder of a session that is not being archived.
 
 Then give Nathaniel the proof to accept or reject, and put any fix-now finding to him. A gap in the list above goes back to the same session.
 
