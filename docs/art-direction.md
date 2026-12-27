@@ -244,13 +244,13 @@ Suggestions from *Worlds of Android*, not decisions. Each one is settled when it
 | Virus counters | The virus behind the great Blackout only wanted to grow, and used each network it took to do so (p. 78). | Growth that spreads from point to point. |
 | Credits | Credits have no physical form (p. 81). | Points of light, not coins. |
 
-**Being looked into, not settled** (2026-12-24). There are mock examples of every effect in the table. Three things have also been tried on mocks of the full table, to see how they feel in a match:
+**On the table mocks, not final** (2026-12-26). There are mock examples of every effect in the table. These are also on the mocks of the full table, to see how they feel in a match:
 
 - the grid bending during a run (from [what netspace is like](#what-netspace-is-like))
 - light flowing into a piece of ice as it is rezzed
 - jacking out looking different from ice ending the run
 
-None of them is chosen yet. The product UI plan says [where the mocks are](plans/product-ui.md#preliminary-design-work).
+The other effects are only suggestions so far. The product UI plan says [where the mocks are](plans/product-ui.md#preliminary-design-work).
 
 **What a run leaves behind.** In a chat between hackers, one insists on leaving a signature (p. 260). An Anarch's run could leave a mark. By our own extension, a Criminal's leaves nothing, and a Shaper's leaves something well made.
 
@@ -275,7 +275,7 @@ This is research, all from *Worlds of Android*, which calls it "cyberspace" or "
 
 **Using it.**
 
-- **The still band is our simplification.** The book's netspace flows and has depth. Ours stays flat and quiet so the cards are easy to read.
+- **The still band is our simplification.** The book's netspace flows. Ours runs back to a horizon, but stays still and quiet so the cards are easy to read.
 - **Save the movement for runs.** During a run the grid can bend, and shards, rings, and points of light can cross it, in the Runner's own style.
 - **Breaking ice can throw shards**, at least for an Anarch. This is a suggestion, like the [effects for match moments](#suggested-effects-for-match-moments).
 - **Fill in only what matters.** The book's two fold-out cutaways (pp. 124–127 and 148–151) draw the surroundings as dark line work and the subject as solid, pale shapes. On the Moon one, yellow marks the lifts. During a run, the band could stay as dim lines while only the path and the server being run on are filled in. Also a suggestion.
@@ -287,7 +287,7 @@ This is research, all from *Worlds of Android*, which calls it "cyberspace" or "
 Decided 2026-12-24: netspace is always on the table, as a band between the Corp's side and the Runner's. The other choice was to show it only during runs.
 
 - **It is where a run crosses.** The Corp's skyline is on one side of it and the Runner's ground is on the other, so a run has somewhere to travel through on its way to a server.
-- **Glowing lines on near-black.** It is a flat grid, not a place, with no buildings or objects in it.
+- **Glowing lines on near-black.** It is a grid that runs back to a horizon, not a place, with no buildings or objects in it. The first mocks drew it flat. The table mocks have had the horizon since 2026-12-26.
 - **Half of it belongs to each side.** The lines nearest each side take that side's accent, and the two meet in the middle.
 - **Quiet until a run.** With no run it is only a backdrop, and it must not pull the eye from the cards. During a run, the path in the [Runner's own style](#rules-for-every-faction) crosses it to the server.
 - **In every view.** The Corp, the Runner, and spectators all see it. A phone shows one side at a time, so there the band runs along the edge where the other side would begin.
@@ -730,7 +730,7 @@ A card picture also goes through [its own check](#checking-a-card-picture).
 - **Haas-Bioroid against Criminal.** Keep both accents and rely on shape, or move one of them. Recommended: draw both scenes first, then decide.
 - **Apex as netspace.** It breaks the "backgrounds are places" rule on purpose.
 - **A Moon skyline.** From above, the Moon's main city looks like a jewelled necklace of glowing domes (*Worlds of Android*, p. 151). It could be an alternative Corp skyline later. Which Corps would use it is open.
-- **Effects for match moments.** The [suggested effects](#suggested-effects-for-match-moments) are being looked into. There are mock examples, some of them on the full table, but none is chosen yet.
+- **Effects for match moments.** The [suggested effects](#suggested-effects-for-match-moments) are not settled. Jacking out, ice ending the run, rezzing ice, and the grid bending during a run are on the table mocks, but are not final. The rest have only been drawn as examples.
 - **The second lights** are described in words. Their exact colours are chosen when each scene is drawn.
 
 ## Where this comes from

@@ -69,7 +69,27 @@ The layout is fixed in slice U1 of the plan, after Nathaniel has played its clic
 
 - **On a computer**, five cards of 168 × 235 fit side by side between the two side panels, with nothing overlapping. Eight overlap, which hides the ends of some names and rules text.
 - **On a phone**, four cards of that size fit side by side. Five overlap by 32 each, which hides the ends of some rules text.
-- **The player's turn, on both screens:** the hand opens by itself when the turn starts. The player picks a card, the hand slides away, and the legal servers light up with what each one costs. Only the Corp's turn has been drawn. On a computer, the picked card stays in view at the right, and there is a place for a new remote server.
+- **When a turn starts**, the Corp's hand opens by itself. The Runner's stays closed, because most of the Runner's choices are on the table.
+
+## Your own turn
+
+*Tried, on both screens, for the Corp and the Runner:*
+
+- **The box at the bottom right holds the turn:** the clicks left, and buttons for the actions that need no card, such as taking a credit or drawing. The Runner's also has "Run a server", and "Remove 1 tag" when there is one.
+- **Playing or installing a card:** the player picks it, the hand slides away, and any servers it can go to or run light up. For the Corp, each server says what it costs, and on a computer there is a place for a new remote server. On a computer, the picked card stays in view at the right.
+- **Running:** the Runner clicks a server, or uses the button and then picks a lit one. The box says how much ice protects it, and names only the rezzed ice.
+- **Installed cards the Runner can use for a click** are outlined and carry a click symbol. Picking one shows its text and its button in the box. On a phone, the button that shows the rig counts them.
+- **Installing a program with no memory free** asks which ones to trash first (CR 3.9.3b).
+
+## Accessing a card
+
+*Tried, on both screens and for all three views, with the top card of R&D:*
+
+- **The card opens large at the server it came from**, over the run's path: 240 × 336 on a computer, and 210 × 293 on a phone.
+- **The box at the bottom right repeats its text** at a readable size, above the buttons: steal an agenda (CR 7.1.6), or pay to trash the card or leave it (CR 7.1.5).
+- **The Corp and spectators see a card back**, and a line saying that only the Runner sees the card (CR 7.1.2). They see the card itself only if it is stolen, or trashed, which puts it in Archives faceup (CR 4.4.6b). If it is left, their log says only that one card was accessed.
+
+The Corp may look at a card accessed from anywhere but R&D (CR 7.1.2), so its view of those will differ.
 
 ## Card sizes
 
@@ -100,18 +120,18 @@ The layout is fixed in slice U1 of the plan, after Nathaniel has played its clic
 - **Small lettering with eight or more servers on a phone.** The smallest name is 9 with eight servers, 7.75 with nine, and 7 with ten. The minimum is 10.
 - **Small lettering with nine servers on a computer.** The smallest name on the Corp's own side is 8.8. With eight servers it is 10.2.
 - **Score areas are words in a panel**, not cards.
-- **Only identities and cards in hand can be enlarged.** A card in hand is enlarged by pointing at it, on a computer only. Other cards on the table cannot be enlarged yet on either screen.
+- **Only identities and cards in hand can be enlarged by the player.** A card in hand is enlarged by pointing at it, on a computer only. Other cards on the table cannot be enlarged yet on either screen. An [accessed card](#accessing-a-card) opens large by itself.
 
 ## Views not drawn yet
 
-Listed on 2026-12-26 by comparing the mocks for each screen. Each side before and during a run, the late game, the open hand, the Corp's own turn, and the spectator have been drawn for both.
+Listed on 2026-12-26 by comparing the current mocks for each screen. Drawn for both: every view during a run, each player's own turn, open hand, and late game, and an access from R&D.
 
 | Missing on | Views |
 |---|---|
-| A phone | the Runner jacking out; the Corp's view when ice ends the run; the game log |
-| Both | the Runner's own turn; advancing and scoring a card; the opening hand (keep it or mulligan); accessing a card; choices and traces; looking through Archives or the heap; discarding at the end of a turn; enlarging a card on the table; the end of the game |
+| A phone | the Runner before a run; the Runner jacking out; the Corp's view when ice ends the run; the game log |
+| Both | the Corp and a spectator before a run; a spectator late in the game; advancing and scoring a card; the opening hand (keep it or mulligan); accessing a card from HQ, Archives, or a remote server; choosing between several cards to access (CR 7.3.4); cards that do something when accessed; choices and traces; looking through Archives or the heap; discarding at the end of a turn; enlarging a card on the table; the end of the game |
 
-*Proposed order:* accessing a card first, because it comes up in nearly every game.
+*Proposed order:* the other kinds of access first, because they come up in nearly every game.
 
 ## Not yet decided
 
@@ -121,9 +141,9 @@ U1's prototypes are where to try these.
 - **More than seven servers on a phone, or more than eight on a computer.** The phone mock already leaves out type words that do not fit, and long names still fall below the minimum. What to do about them is open.
 - **The size of a card in hand on a phone.** The old size, 100 × 140, is too small for a full face. The mock tries 168 × 235, the same as on a computer.
 - **A hand of more than five cards**, on either screen.
-- **The Runner's own turn**, on either screen.
+- **Whether the hand opens by itself when a turn starts.** The mocks open the Corp's and leave the Runner's closed.
 - **What a panel shows for a player who uses card images.** The mocks use our own pictures. A strip cut from a card image has not been tried.
 - **Identities that need more from the panel:** ones that flip, ones with an ability to click, and ones that change the points needed to win.
 - **Where an enlarged card appears**, other than an identity. It has been drawn over the late-game table twice: a hand card in its own place, and an ice's beside it. Both cover some of the board while they are open.
-- **Where a card being played, installed, or accessed is shown.** The [plan](plans/product-ui.md#not-yet-decided) has the details. U4 draws the final form.
+- **Where a card being played, installed, or accessed is shown.** The mocks try [the right for a card being played or installed](#your-own-turn), and [the server for an accessed one](#accessing-a-card). The [plan](plans/product-ui.md#not-yet-decided) has the details. U4 draws the final form.
 - **Counters on ice where space is tight.** Ice is stacked, so there is little room under it. No mock shows this yet.
