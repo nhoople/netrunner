@@ -9,7 +9,7 @@ What each faction should look and feel like on our table, so that every backgrou
 Already decided in the [plan](plans/product-ui.md#decisions-for-a-human):
 
 - The Corp's background is a **skyline**. The Runner's is **the ground under the rig**.
-- Everything is our own drawing. Neutral is grey on both sides, so colour always means a faction.
+- Everything is our own drawing. Neutral is grey on both sides, so colour always means a faction. (On cards, the two neutral [frames](#card-frames) are a cool grey and a warm white.)
 - A facedown card's back takes its **owner's** theme, never the card's own faction (CR 10.2.2a).
 - Colour is never the only cue, and every theme passes the same contrast checks.
 - Null Signal's symbols are never drawn over card art, never redrawn, and never part of a card back. Our own digital card faces may use them (changed 2026-12-24).
@@ -244,13 +244,13 @@ Suggestions from *Worlds of Android*, not decisions. Each one is settled when it
 | Virus counters | The virus behind the great Blackout only wanted to grow, and used each network it took to do so (p. 78). | Growth that spreads from point to point. |
 | Credits | Credits have no physical form (p. 81). | Points of light, not coins. |
 
-**Being looked into, not settled** (2026-12-24). There are mock examples of every effect in the table. Three things have also been tried on mocks of the full table, to see how they feel in a match:
+**On the table mocks, not final** (2026-12-26). There are mock examples of every effect in the table. These are also on the mocks of the full table, to see how they feel in a match:
 
 - the grid bending during a run (from [what netspace is like](#what-netspace-is-like))
 - light flowing into a piece of ice as it is rezzed
 - jacking out looking different from ice ending the run
 
-None of them is chosen yet. The product UI plan says [where the mocks are](plans/product-ui.md#art-and-style-work-already-done).
+The other effects are only suggestions so far. The product UI plan says [where the mocks are](plans/product-ui.md#preliminary-design-work).
 
 **What a run leaves behind.** In a chat between hackers, one insists on leaving a signature (p. 260). An Anarch's run could leave a mark. By our own extension, a Criminal's leaves nothing, and a Shaper's leaves something well made.
 
@@ -275,7 +275,7 @@ This is research, all from *Worlds of Android*, which calls it "cyberspace" or "
 
 **Using it.**
 
-- **The still band is our simplification.** The book's netspace flows and has depth. Ours stays flat and quiet so the cards are easy to read.
+- **The still band is our simplification.** The book's netspace flows. Ours runs back to a horizon, but stays still and quiet so the cards are easy to read.
 - **Save the movement for runs.** During a run the grid can bend, and shards, rings, and points of light can cross it, in the Runner's own style.
 - **Breaking ice can throw shards**, at least for an Anarch. This is a suggestion, like the [effects for match moments](#suggested-effects-for-match-moments).
 - **Fill in only what matters.** The book's two fold-out cutaways (pp. 124–127 and 148–151) draw the surroundings as dark line work and the subject as solid, pale shapes. On the Moon one, yellow marks the lifts. During a run, the band could stay as dim lines while only the path and the server being run on are filled in. Also a suggestion.
@@ -287,7 +287,7 @@ This is research, all from *Worlds of Android*, which calls it "cyberspace" or "
 Decided 2026-12-24: netspace is always on the table, as a band between the Corp's side and the Runner's. The other choice was to show it only during runs.
 
 - **It is where a run crosses.** The Corp's skyline is on one side of it and the Runner's ground is on the other, so a run has somewhere to travel through on its way to a server.
-- **Glowing lines on near-black.** It is a flat grid, not a place, with no buildings or objects in it.
+- **Glowing lines on near-black.** It is a grid that runs back to a horizon, not a place, with no buildings or objects in it. The first mocks drew it flat. The table mocks have had the horizon since 2026-12-26.
 - **Half of it belongs to each side.** The lines nearest each side take that side's accent, and the two meet in the middle.
 - **Quiet until a run.** With no run it is only a backdrop, and it must not pull the eye from the cards. During a run, the path in the [Runner's own style](#rules-for-every-faction) crosses it to the server.
 - **In every view.** The Corp, the Runner, and spectators all see it. A phone shows one side at a time, so there the band runs along the edge where the other side would begin.
@@ -304,6 +304,30 @@ Decided 2026-12-24: every faction has its own card back, drawn from its shape. T
 - **Ice uses the same back, turned sideways.**
 - **The back and the background share a shape.** Compared on 2026-12-25, after all twelve scenes were remade. Shaper's looping line and Neutral Runner's plain hexagon matched least, so both were redrawn from their new backgrounds. The other ten did not change.
 - **Our own drawing.** No Null Signal symbol or logo, as in the [rules](#rules-for-every-faction).
+
+## Card frames
+
+Decided 2026-12-26, from a sheet with an ordinary card and an identity for each faction. The frame around our own [digital cards](card-standard.md#frames) is made of the same things as the faction's background and card back, in the faction's [frame colours](card-standard.md#frame-colours).
+
+| Faction | The frame | What reaches into the picture |
+|---|---|---|
+| Haas-Bioroid | smooth hull panels, tight seams, small copper lights in exact rows | nothing; the window has round corners |
+| Jinteki | red lacquer, raked gravel along the bottom, ribs above a domed window | a branch with leaves, up the right side |
+| NBN | scan lines, broadcast arcs, one pale beam | a small lattice mast, bottom right; the window bulges like a screen |
+| Weyland Consortium | cross-braced steel, bolts, tiny orange work lights | one heavy girder across the bottom right corner |
+| Neutral Corp | plain blocks in a grid, cool light grey | uneven blocks along the top and bottom edges |
+| Anarch | cracked concrete, light in the cracks, a strip of tape | torn edges all round |
+| Criminal | long vertical reflections on wet blue | streaks rising from the bottom edge, one of them magenta |
+| Shaper | glowing hand-drawn curves, construction lines, tick marks | nothing; the window's edges are drawn curves |
+| Adam | riveted plates that do not match, one weld | one corner pried open, bottom right, with cyan light inside |
+| Apex | dark ribbed growth, one ember core in the bottom corner | tendrils from the sides and corners |
+| Sunny Lebeau | a teal radar sweep, violet edge light, one warm lamp | nothing; the bottom of the window is the point of a shield |
+| Neutral Runner | faint hexagons, warm white | nothing; two of the window's corners are cut |
+
+- **Quieter than the picture.** The pattern stays low in contrast, and the brightest line is the thin one around the window.
+- **Each can be told apart without colour** on a full card. That matters most for Haas-Bioroid beside Criminal, and Jinteki beside Apex ([why](#colours-that-need-care)).
+- **Drawn, not rendered.** Blender was considered, and the drawn frames were kept.
+- **Our own drawing.** No Null Signal symbol or logo is part of a frame. The faction logo sits on top of it, [where the standard says](card-standard.md#where-things-go).
 
 ## Ice effects
 
@@ -359,7 +383,7 @@ The subject came from the card: a licence is the right to one piece of ground, a
 
 ### Faction in a card picture
 
-The faction sections were written for backgrounds and card backs. On a card, the frame already shows the faction, so:
+The faction sections were written for backgrounds and card backs. On a card, the [frame](#card-frames) already shows the faction, so:
 
 - **Use the faction's three words and its shape** where they suit the subject. "Orderly, closed" and the square block shaped the mine above.
 - **The one strong colour comes from the subject**, and it does not have to be the accent.
@@ -368,12 +392,13 @@ The faction sections were written for backgrounds and card backs. On a card, the
 
 ### Kinds of card picture
 
-*Recommended, 2026-12-25*, from the [blind tests](#blind-tests-of-this-guide).
+*Recommended, 2026-12-25*, from the [blind tests](#blind-tests-of-this-guide). Events and operations were added on 2026-12-26.
 
 #### Ice
 
 - **Draw the thing the card is named after**, made of its faction's material from [Ice effects](#ice-effects), glowing on near-black.
 - **Show its job in a still picture.** A barrier blocks a path of light, which stops at it. A code gate is a pattern or lock whose parts do not line up yet. A sentry faces the viewer, as if it has just seen them.
+- **Draw a path of light as many thin streaks that burst where they stop.** One smooth bar looks like a sword or a flame.
 - **Glowing, but solid enough to stop someone.** Shapes that are too see-through tangle together.
 - **What it guards stays smaller and dimmer than the ice**, or it becomes the subject.
 
@@ -383,25 +408,39 @@ The faction sections were written for backgrounds and card backs. On a card, the
 
 - **Draw one tool of light, caught in the middle of its job.** The card's name often says which tool.
 - **The tool has the strong colour, and its target stays cold and dim.** Ice that is only a target is plain blue-grey and belongs to no faction. See [Ice on other cards](#ice-on-other-cards).
-- **An icebreaker's type says what is happening.** A fracter breaks through a wall, a decoder lines up or opens a pattern, and a killer strikes something that is hunting it.
+- **An icebreaker's type says what is happening.** A fracter breaks through a wall, a decoder lines up or opens a pattern, and a killer strikes something that is hunting it. An AI breaks any kind, so show more than one kind of ice, each with its own shape.
 - **Solid enough to recognise when small.** The faction shows in how the tool is made: patched for an Anarch, sleek for a Criminal, hand-drawn for a Shaper.
 
 *Example (Cleaver, an Anarch fracter): one huge cleaver of hot orange light, chopped down through a thick, dim, blue-grey wall two courses high. The blade is two scraps held together with staples and a bolted patch, with tape round the handle. It is the only strong light, and it shines on the broken wall beside it. Netspace: near-black, with a few sharp chips flying. Seen from a little above and to one side, with the blade in the middle, a little low. No people, hands, words, or logos.*
 
 #### Ice on other cards
 
-*Tried on one card only (Tāo Salonga), so check it on the next one.*
+*Tried on Tāo Salonga, Mayfly, and Carmen.*
 
 - **As a target, it is plain blue-grey** and dimmer than the thing that acts on it.
+- **When a piece is cut off, make it big, and move it well away.** The eye joins pieces that still line up, and a small one is missed on a phone.
 - **When the player must tell two pieces of ice apart, give each its own colour**, and its own shape too, so that colour is never the only difference.
 - **In a real place, show it as a projection:** flat or thin, lit from within, with a clear source such as a plate on the floor. Ice belongs to netspace and is never a solid object in a room.
+
+#### Events and operations
+
+*Tried on two cards that both gain credits (Hedge Fund and Sure Gamble), so check it on other kinds.*
+
+- **Show one moment, caught halfway.** These cards happen once and are gone. A gate has just been raised, or a die has just landed and burst open. A thing that only stands there looks like an asset.
+- **Show where it comes from and where it goes, close together.** These cards are never installed, so the [full card's crop](#how-much-of-a-card-picture-shows) matters most, and it trims the top and bottom. The first Hedge Fund lost both the source of the gold and the place it lands.
+- **Show movement with a few thin, separate streaks of light** behind each thing that flies. They point back to where it came from, are brightest near the thing, and fade out before they reach the start. Thick, solid streaks turned flying coins into mushrooms on stalks.
+- **Give flying things different tilts, sizes, and distances.** An even fan looks like fingers or a crown.
+- **Money is thick gold coins** with a raised rim, and at most one plain shape on the face. No letters, numbers, or real currency.
+- **Look at the whole layout when small.** The first Hedge Fund's channels of gold joined up into a person with raised arms.
+
+*Example (Hedge Fund, a neutral operation that gains credits): a plain steel gate has just been raised in a thick stone wall, and gold coins pour through it into a square stone basin. Behind the wall lies a dark, crowded town. Its streets are full of the same gold, and they all lead to the gate. The basin's rim is unbroken, and no coin lies outside it. A real place at night: warm light on the basin and the clean, empty court around it, and a dim grey town with only a few lit windows. The gold is the one strong colour. Seen from inside, high above the wall and looking down, so that both sides show. Town, gate, falling gold, and basin follow each other down the picture, all inside the full card's crop. No people, words, numbers, or logos.*
 
 #### People
 
 - **A Runner identity can show its Runner, with the face hidden:** a silhouette, a back view, hands at work, or a figure of light. Choose the one that suits what they do.
 - **Other cards show a person only when the card is about one.**
 - **Never copy the published character's looks**, and never draw a real person.
-- **Let the action tell the story**, because a long name can cover the head. The part that matters should sit at waist height.
+- **Let the action tell the story**, because a long name can cover the head. The part that matters should sit at waist height. An identity is the exception: its picture is [cropped differently](#how-much-of-a-card-picture-shows), so keep the action near the chest.
 - **When a person is modelled in Blender**, a back view or deep shadow works best, with light along the edges, real strands of hair, and a coat with folds, seams, and cuffs. Bald heads, thin arms, and smooth, plain clothes looked like a mannequin.
 - **From behind is the safe choice.** Four Runners have been drawn so far. The three seen from behind worked. The one facing us needed its face hidden completely before it did.
 - **If the person must face us, no features may show at all.** Turn the head well away, and keep the whole face in the shadow of a hood or a strong light behind. A half-lit face looks like a mannequin. Hair under a hood is best left out.
@@ -419,6 +458,9 @@ The faction sections were written for backgrounds and card backs. On a card, the
 - **Glass and gems need a dark background and only a little light inside.** Too much light inside washes out to white, and too many inner layers look like a hologram.
 - **A clear stone has no colour of its own**, so choose one pale tint, and keep that light off nearby metal.
 - **Check that no small object looks like a letter.** A plain hammer can read as a T, and a magnet as a C. Turn it, or choose another object.
+- **For an ambush, show the bait and the danger together.** The bait has the strongest light, and the danger closes in around it.
+
+*Example (Urtica Cipher, a Jinteki ambush): one open white case with a cube of stored data inside, glowing deep gold through thin, winding lines. Stinging nettles have grown up inside the case, because "Urtica" is Latin for nettle. Their big, saw-edged leaves close over the cube from both sides like a mouth, with pale hairs pointing at it. The gap at the front looks easy to reach through. Four small lock wheels on the front carry plain marks, not numbers. A real object on a dark table, with a dark, blurred room behind it and a few thin teal lines. The cube is the brightest thing and lights the leaves around it, and a weak white light lifts the front leaves off the table. Seen close, from a little above and to one side. The case and leaves fill a little over half the width, with the cube in the middle and nothing in the bottom right corner. No people, words, numbers, or logos.*
 
 ### Words for the look
 
@@ -518,7 +560,7 @@ Shaper's glowing curves are part of the picture in the mock. Drawing them over i
 
 ### Pictures for our own cards
 
-Six pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. All six were replaced later that day by pictures from the [blind tests](#blind-tests-of-this-guide), which Nathaniel chose. Digital faces are one of two card styles a player can [choose](plans/product-ui.md#decisions-for-a-human), once their pictures are settled. Every card size shows a detailed scene (decided 2026-12-25; see the [card standard](card-standard.md)). The pictures follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
+Six pictures for the [digital card faces](plans/product-ui.md#decisions-for-a-human) were made on 2026-12-25: ice, a program, hardware, an asset, an agenda, and a Runner identity. All six were replaced later that day by pictures from the [blind tests](#blind-tests-of-this-guide), which Nathaniel chose. Pictures for more cards followed on 2026-12-26. Digital faces are one of two card styles a player can [choose](plans/product-ui.md#decisions-for-a-human), once their pictures are settled. Every card size shows a detailed scene (decided 2026-12-25; see the [card standard](card-standard.md)). The pictures follow the "two worlds" [rule](#rules-for-every-faction): the ice and the program were drawn in code, and the rest were made in Blender.
 
 What they showed:
 
@@ -527,7 +569,7 @@ What they showed:
 - **One strong shape and one strong colour.** Ice and programs read clearly at every size. The Blender pictures turned grey and murky on the table until their colours were made stronger. Stronger paint is not always enough: see [Colour in Blender](#colour-in-blender).
 - **Plan for more than one crop.** T400 Memory Diamond uses a closer crop on small cards, because its long name hides the top half on a phone. The next part says how much shows at each size.
 - **People are the hard case.** A figure drawn in light, with no face, suits a Runner who works by telepresence. It would not suit most people. The first person modelled in Blender looked like a mannequin; a later one, seen from behind, did not. See [People](#people).
-- **Things to count are a bonus, never the main idea.** Show a number only if it is about seven or less and the objects stay clear when small. Seven lit rooms or a wall two courses high can work; fifteen tanks cannot be counted on a phone. Otherwise leave the number out.
+- **Things to count are a bonus, never the main idea.** Show a number only if it is about seven or less and the objects stay clear when small. Seven lit rooms or a wall two courses high can work; fifteen tanks cannot be counted on a phone. Nine worked once, on a full card, as three neat rows of three on Sure Gamble's die. Otherwise leave the number out.
 
 #### Colour in Blender
 
@@ -540,26 +582,35 @@ Gold and amber turned peach or orange in the early versions of two test pictures
 
 #### How much of a card picture shows
 
-A card picture is 3 wide to 2 high. Each card crops it around the middle. Measured on the mocks on 2026-12-25:
+A card picture is 3 wide to 2 high. Each card crops it around the middle. Measured on the mocks on 2026-12-25; the first two rows were updated on 2026-12-26, when the [frames](#card-frames) and the bigger identity picture were chosen:
 
 | Where | Width that shows | Height that shows |
 |---|---|---|
-| Full card, upright, as in the hand | all | middle two thirds |
+| Full card, upright, as in the hand | nearly all | middle two thirds |
+| Identity, full card | nearly all | nearly all |
+| Identity, in the side panel | all | about three quarters on a computer, three fifths on a phone, from near the top |
 | Full card, ice | about two fifths, framed on one side if needed | all |
-| Upright card on the table | about three quarters; nearly all in the other side's crowded rig | all, less the name |
-| Ice on the table | all | half on a normal computer table, a third to two fifths on a crowded one or a phone |
+| Upright card on the table | about three quarters | all, less the name |
+| Ice on the table | all | half on a normal computer table, a third to a half on a crowded one or a phone |
 
 - **A one-line name covers almost none of the picture.** A three-line name covers the top quarter on a normal computer table, two fifths on a crowded one, and half on a crowded phone with the slide-up hand.
 - **So put the main shape in the middle, a little low.** Keep it inside the middle three quarters of the width and the middle two thirds of the height. Its lower half should be recognisable alone.
-- **Ice is different, because its name covers none of the picture.** The main shape has to work twice: in the middle two fifths of the width, and in a strip across the middle third of the height. Put the edge that tells the most, such as a row of points, just above the centre. A path of light that hits the ice should come from a lower corner and land at the centre or just below it. A path along the floor is lost on the table.
+- **Keep the bottom right corner free of anything that matters.** Several [frames](#card-frames) reach in there, over as much as a quarter of the width and half of the height on an ordinary card. The bottom edge is covered a little on a Criminal card.
+- **An identity has to work as a wide strip too.** It is seen in two places only: on its full card, which shows nearly everything, and in its player's [side panel](board-layout.md#the-side-panels), 218 × 108 on a computer and 102 × 42 on a phone. The panel covers different parts than a card does:
+  - **Put what matters between a quarter and halfway down**, higher than on other cards. For a person, that is the head, the hands, and what they are doing. In the panel the name covers the lower part, not the top.
+  - **Keep the lower half and the top edge plain.** The name and logo go over the lower half. The player's label goes along the top on a computer, and badges sit at the top left on a phone.
+  - **Leave the right-hand side calm** about a third of the way down. Counters on the identity sit there on a computer.
+  - **On a phone, only an outline and a colour can be recognised.** Use one clear shape against a plain background.
+  - **Look at both strips before calling an identity finished.** The crop can be moved up or down for one picture, but it always shows the full width.
+- **Ice is different, because its name covers none of the picture.** The main shape has to work twice: in the middle two fifths of the width, and in a strip across the middle third of the height. Put the edge that tells the most, such as a row of points, just above the centre. A path of light that hits the ice should come in from the side at a shallow angle and land at the centre or just below it. A steep path, or one along the floor, is lost on the table.
 - **Keep the key action where every crop shows it.** On an upright card, that is the middle three quarters of the width, between halfway and four fifths of the way down. On ice, it is the middle two fifths of the width and the middle third of the height. Scenery and supports, such as a crane's arm, may be cut off. The part that tells the story may not.
 - **Start the key action a little lower on an upright card if its name is long:** about 55 to 60% of the way down. On a crowded phone, a long name can cover the whole top half.
-- **Rewards must visibly come from the action.** A coin or a card that stands for "gain" or "draw" flies out of what was hit or opened, with a trail back to it. Left floating, it looks like an icon. Keep it whole in every crop.
+- **Rewards must visibly come from the action.** A coin or a card that stands for "gain" or "draw" flies out of what was hit or opened, with a trail back to it. Left floating, it looks like an icon, and joined by a solid trail it looks like a peg (see [Events and operations](#events-and-operations)). Keep it whole in every crop.
 - **Tall and diagonal subjects are the hard ones**, because full cards trim the top and bottom, and small cards trim the sides or cover the top. Tilt the subject less, or move back, until its key part fits. If the story happens at the top, choose another viewpoint.
 
 #### Checking a card picture
 
-*Added 2026-12-25, and tried on [three Runners](#blind-tests-of-this-guide).* The artist and the checker are different Claude agents. An artist knows what the picture is meant to show, so they miss what it really shows. They also cannot tell when it is close to the published card, because they must not look at that card.
+*Added 2026-12-25, and tried on [nine pictures](#blind-tests-of-this-guide).* The artist and the checker are different Claude agents. An artist knows what the picture is meant to show, so they miss what it really shows. They also cannot tell when it is close to the published card, because they must not look at that card.
 
 1. **The artist** plans from the card's text and this guide, then makes a small test picture.
 2. **A checker looks at the test picture**, in this order. Give them each step only when the one before is done:
@@ -575,11 +626,11 @@ A problem is a **"must fix"** if it shows on a real card, at any size, and it ei
 Two rules keep this working:
 
 - **The artist never learns what the published card shows.** If ours is too close, the note says only what to change in ours, such as "change the second figure". The checker keeps everything else about the published card out of that note.
-- **Stop when no "must fix" is left.** One more round for finishing touches is fine. If a "must fix" is still there after two rounds, show Nathaniel the picture, and suggest a different idea or another round. Either way, list the problems that remain. Two is a starting point, from three pictures only.
+- **Stop when no "must fix" is left.** One more round for finishing touches is fine. If a "must fix" is still there after two rounds, show Nathaniel the picture, and suggest a different idea or another round. Either way, list the problems that remain. Two is a starting point. Of the first nine pictures, eight had no "must fix" left within two rounds. The ninth, Carmen, needed a new idea.
 
 #### Blind tests of this guide
 
-On 2026-12-25, Claude sessions that had not seen our pictures made new ones for the six cards, from this guide and each card's text alone. There were two rounds, with a new session for each card in each round. The guide was improved between them. A third round drew three Runners that had no picture yet.
+On 2026-12-25, Claude sessions that had not seen our pictures made new ones for the six cards, from this guide and each card's text alone. There were two rounds, with a new session for each card in each round. The guide was improved between them. A third round drew three Runners that had no picture yet, and a fourth, the next day, drew six cards from the starter decks.
 
 **Round one**
 
@@ -624,6 +675,24 @@ New artists fixed the first tries from the checkers' notes, in two rounds. Natha
 - **Comparing with the published card early helped.** Two suggested fixes for Loup would have moved it closer, and were reworded before the artist saw them.
 - **The first look was not perfectly blind:** one checker guessed the right character from the picture.
 
+**Round four: six cards from the starter decks**
+
+Done on 2026-12-26 with an artist and separate checkers, on cards this guide had never mentioned. Nathaniel kept all six: five as they came out, and Carmen after a new idea.
+
+| Card | What came out | What the checkers found on the way |
+|---|---|---|
+| Brân 1.0 | a waking android whose locked hands stop a path of light, while a second wall drops in behind | hands that did not look like hands; the path of light was lost on the small card |
+| Urtica Cipher | a glowing cube in an open case, with nettles closing over it | looked like a potted plant with a gift box |
+| Hedge Fund | gold drained from a dark town, through one gate, into a private basin | the channels looked like a person; the source and the basin were cut off |
+| Sure Gamble | a loaded die that bursts open and pays out nine coins | trails like solid stalks |
+| Mayfly | a mayfly of light that has flown through three kinds of ice, its wings crumbling | the third piece of ice was lost on the small card |
+| Carmen | an open fan of blades that has sliced a charging bull of ice in two | at first the fan cut off one horn, and after two rounds of fixes a new checker still missed the cut on a phone; the first sliced bull looked like a rhino |
+
+- **Changing the idea worked better than a third round of fixes.** In Carmen, the cut had to become the whole picture.
+- **What was missing:** events and operations, showing movement, what money looks like, AI icebreakers, bait and danger together, and cutting something in two. This guide now covers each of them.
+- **A checker's fix can bring an old problem back.** One asked for Sure Gamble's trails to run back into the holes, which had already made the coins look like mushrooms. Whoever passes notes on should know the earlier rounds.
+- **None is close to its published card.**
+
 **It was one try for each card in each round**, so the improvement is a good sign and not proof.
 
 **For the next blind test:**
@@ -661,7 +730,7 @@ A card picture also goes through [its own check](#checking-a-card-picture).
 - **Haas-Bioroid against Criminal.** Keep both accents and rely on shape, or move one of them. Recommended: draw both scenes first, then decide.
 - **Apex as netspace.** It breaks the "backgrounds are places" rule on purpose.
 - **A Moon skyline.** From above, the Moon's main city looks like a jewelled necklace of glowing domes (*Worlds of Android*, p. 151). It could be an alternative Corp skyline later. Which Corps would use it is open.
-- **Effects for match moments.** The [suggested effects](#suggested-effects-for-match-moments) are being looked into. There are mock examples, some of them on the full table, but none is chosen yet.
+- **Effects for match moments.** The [suggested effects](#suggested-effects-for-match-moments) are not settled. Jacking out, ice ending the run, rezzing ice, and the grid bending during a run are on the table mocks, but are not final. The rest have only been drawn as examples.
 - **The second lights** are described in words. Their exact colours are chosen when each scene is drawn.
 
 ## Where this comes from
