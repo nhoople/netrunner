@@ -11,7 +11,8 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices throu
 
 ## Waiting on you
 
-Nothing.
+- **Credit Crash trashing Daniela Jorge Inácio "at no cost": does the Runner still lose 2 cards?** Credit Crash trashes the first non-agenda card accessed at no cost. Daniela has an additional cost to trash her: 2 random cards from the grip go to the bottom of the stack. Reading A: nothing is paid, her cost included, the way CR 1.16.5c treats ignoring "all costs". Reading B: her additional cost still applies, as CR 1.16.5a has it when only some costs are ignored. The rules do not define "at no cost". The rules team's ruling on Daniela (2025-07-02) applies her cost to other cards that trash her, but does not mention one that says "at no cost". Recommended: A, which the engine plays now. "At no cost" most plainly means that nothing is paid. The answer also covers Edward Kim, whose text uses the same words. From slice 15c.
+- **Broadcast Square and Valentão: can the Corp rez Valentão by taking bad publicity?** Rezzing Valentão also costs 1 bad publicity or 1 Runner tag. When the Runner has no tag, it must be the bad publicity. A rezzed Broadcast Square runs a trace whenever the Corp would take bad publicity, and prevents it if the trace succeeds. CR 1.16.1b says a cost that such an ability "would prevent" cannot be paid, but here nobody knows until the trace is run. Reading A: the cost can be paid, no trace runs, and the Corp takes the bad publicity. Reading B: it can never be paid while Broadcast Square is rezzed. Reading C: it can be paid only when the trace is sure to fail. Reading D: the trace runs, and if it succeeds, Valentão is not rezzed. Recommended: A, which the engine plays now, with moderate confidence. The rule blocks a cost that would be prevented, not one that might be. From slice 15c.
 
 ## Why
 
