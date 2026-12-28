@@ -4,14 +4,14 @@
 
 ## Where it stands
 
-**Status:** active. Updated 2026-12-27.
+**Status:** active. Updated 2026-12-28.
 
 
 Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices through FX-stuck-offers. Area 15 is cut into six parts, and two are done. 15b gave the engine one way to spend credits: the Runner chooses which credits pay, and no seeded game goes below 0. It ships with 15e's release. 15c, costs paid in full or not at all, runs now; then 15d to 15f. TL-type-locks and TL-leftovers-3 follow, one after another, all approved. TL-gate-fixes waits for proof from its nightly mutation runs. Then come areas 12, 13, 11 (starting with FX-moved-cards) and 10, and cut C. That ends [round 1](#rounds); round 2 fixes what it filed.
 
 ## Waiting on you
 
-Nothing.
+- **Can the Runner use a card that starts a run when they cannot pay the extra cost to run that server?** Example: Hired Help is rezzed at Archives, so a run there costs an agenda from the Runner's score area, and the Runner has none. May they still use Sneakdoor Beta ("[click]: Run Archives"), or play Dirty Laundry and name Archives? Reading A: no, it is not offered. The engine plays this now for Ruhr Valley and Earth Station. Reading B: yes, the click or the card is spent and no run starts. Recommended: B, built in area 11 with the open Service Outage row; until then A stays for every card. The card's own cost is paid first, and the server is named and its extra cost paid only when the run begins (CR 6.3.2, 6.3.2b). If that cost cannot be paid, only the run is lost (CR 1.16.10b). The rulings closest to it agree: Service Outage (2024-05-03) lets the Runner start such a card, refuse the extra cost, and get no run, and Scrounge (2025-06-30) can be played with nothing it can pay for. No ruling covers a run cost that cannot be paid. jinteki.net is split: Sneakdoor Beta can be used and does nothing (B), but Dirty Laundry lists only servers the Runner can pay for (A). The basic action to run is not in question: it stays refused. It blocks no slice now; area 11 needs the answer. Asked by 15c.
 
 ## Why
 
