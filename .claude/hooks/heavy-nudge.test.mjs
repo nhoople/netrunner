@@ -99,6 +99,39 @@ test("a local Stryker run is refused even through heavy.sh, and pointed at CI", 
   }
 });
 
+test("a vitest run that searches the whole disk is refused, even through heavy.sh, and shown the working command", () => {
+  for (const cmd of [
+    "npx vitest run --root / /tmp/scratch/probe.test.ts",
+    "npx vitest run --root=/ /tmp/scratch/probe.test.ts",
+    "npx vitest run -r / /tmp/scratch/probe.test.ts",
+    "npx vitest run /tmp/scratch/probe.test.ts --root / --silent=false",
+    "npx vitest run --root ../../../.. /tmp/scratch/probe.test.ts",
+    "npx vitest run --dir / probe",
+    "npx vitest run --root /",
+    "ENG=$PWD timeout 300 npx vitest run --root / /tmp/scratch/dump.test.ts 2>&1 | tail -60",
+    "cd / && npx vitest run /tmp/scratch/probe.test.ts",
+    "./node_modules/.bin/vitest run --root / /tmp/scratch/probe.test.ts",
+    "npm test -- --root / /tmp/scratch/probe.test.ts",
+    "bash ../.claude/scripts/heavy.sh -- npx vitest run --root / /tmp/scratch/probe.test.ts",
+    "bash ../.claude/scripts/heavy.sh -- bash -c 'npm run lint && npx vitest run --root / probe'",
+  ]) {
+    const reason = run(cmd) ?? "";
+    assert.match(reason, /searches the whole disk/, cmd);
+    assert.match(reason, /npx vitest run --root <the test file's folder> <the test file's name>/, cmd);
+    assert.doesNotMatch(reason, /heavy\.sh -- <command>/, cmd);
+  }
+  // A narrower root, or a narrower --dir under it, is one light test file.
+  for (const cmd of [
+    "npx vitest run --root /tmp/scratch probe",
+    "npx vitest run --root=/tmp/scratch probe.test.ts --silent=false",
+    "cd /tmp/scratch && npx vitest run probe",
+    "npx vitest run --root / --dir /tmp/scratch probe",
+    "grep -rn 'vitest run --root /' docs",
+  ]) {
+    assert.equal(run(cmd), null, cmd);
+  }
+});
+
 test("passes a heavy job that goes through heavy.sh, one engine test file or folder, and other commands", () => {
   for (const cmd of [
     "bash .claude/scripts/heavy.sh -- npm test",
