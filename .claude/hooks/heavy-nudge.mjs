@@ -200,6 +200,7 @@ function vitestJob(args, dir) {
 }
 
 // The folder vitest looks for test files in: --dir, else --root, else `dir`.
+// Vitest reads a relative --dir from `dir` too, not from --root.
 function searchFolder(args, dir) {
   const value = (...flags) => {
     for (let i = 0; i < args.length; i++) {
@@ -209,7 +210,7 @@ function searchFolder(args, dir) {
     }
     return "";
   };
-  return resolve(dir, value("--root", "-r"), value("--dir"));
+  return resolve(dir, value("--dir") || value("--root", "-r"));
 }
 
 // Whether vitest arguments name test files or folders to run.

@@ -107,6 +107,8 @@ test("a vitest run that searches the whole disk is refused, even through heavy.s
     "npx vitest run /tmp/scratch/probe.test.ts --root / --silent=false",
     "npx vitest run --root ../../../.. /tmp/scratch/probe.test.ts",
     "npx vitest run --dir / probe",
+    // A relative --dir starts from the folder the command runs in, not from --root.
+    "npx vitest run --root /tmp/scratch/deep/er --dir ../../.. probe",
     "npx vitest run --root /",
     "ENG=$PWD timeout 300 npx vitest run --root / /tmp/scratch/dump.test.ts 2>&1 | tail -60",
     "cd / && npx vitest run /tmp/scratch/probe.test.ts",
@@ -126,6 +128,7 @@ test("a vitest run that searches the whole disk is refused, even through heavy.s
     "npx vitest run --root=/tmp/scratch probe.test.ts --silent=false",
     "cd /tmp/scratch && npx vitest run probe",
     "npx vitest run --root / --dir /tmp/scratch probe",
+    "npx vitest run --root / --dir . tests/api/x.test.ts",
     "grep -rn 'vitest run --root /' docs",
   ]) {
     assert.equal(run(cmd), null, cmd);
