@@ -24,6 +24,11 @@
 // to CI, where a dispatch of the engine's ci.yml with a mutation_scope
 // measures a mutation change (netrunner-engine docs/mutation-scores.md).
 //
+// A vitest run that looks for test files from `/` is refused the same way,
+// even with a test file named. Vitest follows links while it looks, and
+// /proc links back to `/` many times over, so it searches until node runs out
+// of memory (four scratch tests died so between 2026-11-28 and 2026-12-18).
+//
 // Test: node --test .claude/hooks/
 
 import { basename, resolve } from "node:path";
@@ -116,6 +121,9 @@ const isScript = (word, name) => basename(word ?? "") === name;
 
 // Stryker, through any wrapper: refused outright, not sent to heavy.sh.
 const MUTATION = "a mutation run";
+// Vitest looking for test files from `/`: refused outright too.
+const WHOLE_DISK = "a vitest run that searches the whole disk";
+const NEVER = new Set([MUTATION, WHOLE_DISK]);
 
 // What heavy job a segment runs, or null. `dir` is the folder it runs in.
 function heavyJob(words, dir, depth) {
@@ -128,7 +136,8 @@ function heavyJob(words, dir, depth) {
     if (args[0] === "-c" && args[1] !== undefined) return depth < 4 ? heavyIn(args[1], dir, depth + 1) : null;
     if (isScript(args[0], "heavy.sh")) {
       const at = args.indexOf("--");
-      return at >= 0 && heavyJob(args.slice(at + 1), dir, depth + 1) === MUTATION ? MUTATION : null;
+      const job = at < 0 ? null : heavyJob(args.slice(at + 1), dir, depth + 1);
+      return NEVER.has(job) ? job : null;
     }
     if (isScript(args[0], "watch.sh")) {
       const at = args.indexOf("--");
@@ -161,11 +170,11 @@ function heavyJob(words, dir, depth) {
     if (script !== "test") return null;
     if (inGame(d)) return "the game's full test suite (its npm test runs every test file, even when given one)";
     // npm passes words after the script name to it, with or without `--`.
-    return namesTests(scriptArgs.filter((a) => a !== "--")) ? null : "the full test suite";
+    return vitestJob(scriptArgs.filter((a) => a !== "--"), d);
   }
   if (head === "npx" || head === "pnpm" || head === "yarn") return heavyJob(rest.filter((a) => a !== "--yes" && a !== "-y"), dir, depth + 1);
   const tool = basename(head);
-  if (tool === "vitest") return namesTests(rest[0] === "run" ? rest.slice(1) : rest) ? null : "the full test suite";
+  if (tool === "vitest") return vitestJob(rest[0] === "run" ? rest.slice(1) : rest, dir);
   if (tool === "stryker") return MUTATION;
   if (tool === "tsx" || tool === "node") {
     const file = rest.find((a) => !a.startsWith("-"));
@@ -182,6 +191,26 @@ function heavyJob(words, dir, depth) {
     return null;
   }
   return null;
+}
+
+// What heavy job a vitest run with these arguments is, or null.
+function vitestJob(args, dir) {
+  if (searchFolder(args, dir) === "/") return WHOLE_DISK;
+  return namesTests(args) ? null : "the full test suite";
+}
+
+// The folder vitest looks for test files in: --dir, else --root, else `dir`.
+// Vitest reads a relative --dir from `dir` too, not from --root.
+function searchFolder(args, dir) {
+  const value = (...flags) => {
+    for (let i = 0; i < args.length; i++) {
+      if (flags.includes(args[i])) return args[i + 1] ?? "";
+      const flag = flags.find((f) => args[i].startsWith(`${f}=`));
+      if (flag) return args[i].slice(flag.length + 1);
+    }
+    return "";
+  };
+  return resolve(dir, value("--dir") || value("--root", "-r"));
 }
 
 // Whether vitest arguments name test files or folders to run.
@@ -222,6 +251,10 @@ process.stdin.on("end", () => {
     "This runs Stryker on this machine. Never run Stryker or a `mutate:` script locally, not even through heavy.sh: one local run took about 7 hours. " +
     "Measure a mutation change in CI: dispatch the engine's ci.yml on your branch with a mutation_scope " +
     "(`gh workflow run ci.yml --ref <branch> -f mutation_scope=\"<files>\"`; netrunner-engine docs/mutation-scores.md). A pull request's own `mutation` job already mutates its changed lines." :
+    job === WHOLE_DISK ?
+    "This vitest run searches the whole disk for test files, and runs out of memory before it runs any, even with one test file named. " +
+    "For a scratch test outside the repo, give the test's own folder as the root, and run it from the inner repo: " +
+    "`npx vitest run --root <the test file's folder> <the test file's name>`. Add `--silent=false` to see its console.log output." :
     `This runs ${job} directly. Run it through the heavy-job lock, so only one heavy job runs on this machine at once: ` +
     "`bash .claude/scripts/heavy.sh -- <command>` from the meta worktree's root, or `bash ../.claude/scripts/heavy.sh -- <command>` from an inner repo, " +
     "with run_in_background: true, or `bash .claude/scripts/watch.sh -- bash .claude/scripts/heavy.sh -- <command>`. " +
