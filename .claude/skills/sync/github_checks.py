@@ -18,6 +18,7 @@ warning too, never silence.
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 
 REPOS = {
     "netrunner": "main",
@@ -66,13 +67,44 @@ def scheduled(repo, _base):
             yield f"open issue #{i['number']}: {i['title']}"
 
 
+def dependabot_runs(repo, base, workflow_id):
+    # GitHub runs every Dependabot job under one workflow, so its latest run
+    # says nothing about the others: a weekly Actions update that passed hid
+    # failed npm security updates (the game, 2026-12). Judge each kind of job
+    # by itself. A job is named "npm_and_yarn in /. for ws, vite - Update #1";
+    # one with no "for" is the scheduled update. A job for named packages
+    # counts only while one of them has an open alert: once the package is
+    # fixed another way, Dependabot does not run it again. A scheduled update
+    # not run for 35 days is no longer scheduled (they run at least monthly).
+    old = (datetime.now(timezone.utc) - timedelta(days=35)).isoformat()
+    alerted = {a["dependency"]["package"]["name"] for a in get(f"repos/nhoople/{repo}/dependabot/alerts?state=open&per_page=100")}
+    seen = set()
+    for r in get(f"repos/nhoople/{repo}/actions/workflows/{workflow_id}/runs?branch={base}&status=completed&per_page=100")["workflow_runs"]:
+        if r["conclusion"] in SAYS_NOTHING:
+            continue
+        job, _, names = r["name"].split(" - Update #")[0].partition(" for ")
+        jobs = {(job, n) for n in names.split(", ") if n in alerted} if names else {(job, "")}
+        new = jobs - seen
+        seen |= jobs
+        if not names and r["created_at"] < old:
+            continue
+        if new and r["conclusion"] in FAILED:
+            what = ", ".join(sorted(n for _, n in new if n)) or "its scheduled update"
+            yield f"Dependabot's latest run for {what} ({job}) ended {r['conclusion']} ({r['created_at'][:10]}), so it may not open a PR for it: {r['html_url']}"
+
+
 def workflows(repo, base):
     for w in get(f"repos/nhoople/{repo}/actions/workflows?per_page=100")["workflows"]:
         if w["state"] != "active":
             continue
+        if w.get("path") == "dynamic/dependabot/dependabot-updates":
+            yield from dependabot_runs(repo, base, w["id"])
+            continue
         runs = get(f"repos/nhoople/{repo}/actions/workflows/{w['id']}/runs?branch={base}&status=completed&per_page=10")
         said = [r for r in runs["workflow_runs"] if r["conclusion"] not in SAYS_NOTHING]
-        if said and said[0]["conclusion"] in FAILED:
+        if runs["workflow_runs"] and not said:
+            yield f"none of the last {len(runs['workflow_runs'])} \"{w['name']}\" runs on {base} passed or failed (cancelled or skipped), so a failure before them may be missed"
+        elif said and said[0]["conclusion"] in FAILED:
             r = said[0]
             yield f"the latest finished \"{w['name']}\" run on {base} ended {r['conclusion']} ({r['created_at'][:10]}): {r['html_url']}"
 
@@ -87,16 +119,19 @@ CHECKS = [
 
 def run(job):
     repo, base, what, check = job
+    lines = []
     try:
-        return repo, [f"{repo}: {line}" for line in check(repo, base)]
-    except Exception as e:  # any read or shape problem is reported, not hidden
-        return repo, [f"{repo}: could not read its {what} ({type(e).__name__}), so a problem there may be missed"]
+        for line in check(repo, base):
+            lines.append(f"{repo}: {line}")
+    except Exception as e:  # reported beside what was found before it, not hidden
+        lines.append(f"{repo}: could not read all its {what} ({type(e).__name__}), so a problem there may be missed")
+    return lines
 
 
 def main():
     jobs = [(repo, base, what, check) for repo, base in REPOS.items() for what, check in CHECKS]
     with ThreadPoolExecutor(max_workers=8) as pool:
-        found = [line for _, lines in pool.map(run, jobs) for line in lines]
+        found = [line for lines in pool.map(run, jobs) for line in lines]
     for line in found:
         print(f"warning: {line}")
     if not found:
