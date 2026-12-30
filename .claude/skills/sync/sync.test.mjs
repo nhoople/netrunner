@@ -73,6 +73,7 @@ function workspace() {
     ".gitignore": `${INNER.map((r) => `/${r}/`).join("\n")}\n/.claude/worktrees/\n`,
     [`${sync}/status.sh`]: readFileSync(join(here, "status.sh"), "utf8"),
     [`${sync}/upstream_report.py`]: readFileSync(join(here, "upstream_report.py"), "utf8"),
+    [`${sync}/github_checks.py`]: readFileSync(join(here, "github_checks.py"), "utf8"),
     [`${sync}/nrdb_rulings.py`]: readFileSync(join(here, "nrdb_rulings.py"), "utf8"),
     [`${sync}/off-branch-tags.txt`]: "# repo tag why\n",
     // status.sh reads the pin table with skill-paths.mjs --pins.
@@ -101,9 +102,11 @@ function workspace() {
   // A fake gh: prints $FAKE_GH/<command>-<subcommand>-<repo> (issue-view-netrunner-engine) or else
   // $FAKE_GH/<command>-<repo> (pr-netrunner-game) when it exists, else nothing; fails when $FAKE_GH/fail exists.
   const bin = join(base, "bin");
+  // `gh api repos/nhoople/<path>` is github_checks.py: it prints $FAKE_GH/nhoople/<path without its query>,
+  // with / as _, else what GitHub sends when nothing is there.
   write(
     join(bin, "gh"),
-    '#!/bin/sh\n[ -f "$FAKE_GH/fail" ] && exit 1\nrepo=""; prev=""\nfor a in "$@"; do [ "$prev" = "-R" ] && repo="${a#*/}"; prev="$a"; done\nf="$FAKE_GH/$1-$2-$repo"\n[ -f "$f" ] || f="$FAKE_GH/$1-$repo"\n[ -f "$f" ] && cat "$f"\nexit 0\n',
+    '#!/bin/sh\n[ -f "$FAKE_GH/fail" ] && exit 1\ncase "$1 $2" in "api repos/nhoople/"*)\n  p="${2#repos/nhoople/}"; p="${p%%\\?*}"; f="$FAKE_GH/nhoople/$(echo "$p" | tr / _)"\n  if [ -f "$f" ]; then cat "$f"; else case "$p" in */workflows) echo "{\\"workflows\\":[]}" ;; */runs) echo "{\\"workflow_runs\\":[]}" ;; *) echo "[]" ;; esac; fi\n  exit 0 ;;\nesac\nrepo=""; prev=""\nfor a in "$@"; do [ "$prev" = "-R" ] && repo="${a#*/}"; prev="$a"; done\nf="$FAKE_GH/$1-$2-$repo"\n[ -f "$f" ] || f="$FAKE_GH/$1-$repo"\n[ -f "$f" ] && cat "$f"\nexit 0\n',
   );
   chmodSync(join(bin, "gh"), 0o755);
   mkdirSync(join(base, "gh"));
@@ -111,7 +114,7 @@ function workspace() {
   return { base, root, remotes, bin, gh: join(base, "gh") };
 }
 
-/** What the fake gh lists as the CR's data/changelogs/ (its only `gh api` call, which names no -R repo). */
+/** What the fake gh lists as the CR's data/changelogs/ (the only `gh api` call outside nhoople/). */
 function crChangelogs(ws, versions) {
   write(join(ws.gh, "api-"), versions.map((v) => `${v}.yaml\n`).join(""));
 }
@@ -246,6 +249,113 @@ test("status.sh warns when the latest weekly full-game report has no new-break l
     const r = status(ws, ["--final"]);
     assert.equal(r.code, 0, r.out);
     assert.match(r.out, /warning: the weekly full-game report \(netrunner-engine issue #1133, run 77\): the latest report has no new-break line/);
+  }));
+
+/** What the fake gh answers for repos/nhoople/<path>. */
+const onGitHub = (ws, path, body) => write(join(ws.gh, "nhoople", path.replaceAll("/", "_")), JSON.stringify(body));
+const finishedRun = (conclusion, day) => ({ conclusion, created_at: `${day}T04:00:00Z`, html_url: `https://example.com/${day}` });
+
+test("status.sh says so when GitHub has nothing open against the repos", () =>
+  inWorkspace((ws) => {
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /nothing open: no security alert/);
+  }));
+
+test("status.sh warns, without failing --final, about security alerts, and never prints a secret", () =>
+  inWorkspace((ws) => {
+    const alert = (severity, fix) => ({
+      dependency: { package: { name: "minimatch" }, scope: "development" },
+      security_vulnerability: { severity, first_patched_version: fix && { identifier: fix } },
+    });
+    onGitHub(ws, "netrunner-game/dependabot/alerts", [alert("medium", "11.0.25"), alert("high", null)]);
+    onGitHub(ws, "netrunner/secret-scanning/alerts", [{ number: 3, secret_type_display_name: "Some Token", secret: "hunter2" }]);
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: netrunner-game: 2 open security alert\(s\) for minimatch \(high, development use\), fixed in 11\.0\.25/);
+    assert.match(r.out, /warning: netrunner: open secret alert #3 \(Some Token\)/);
+    assert.doesNotMatch(r.out, /hunter2/);
+  }));
+
+test("status.sh warns about an open scheduled-check issue, not about other issues", () =>
+  inWorkspace((ws) => {
+    onGitHub(ws, "netrunner-engine/issues", [
+      { number: 7, title: "Scheduled check failed: 200-seed playouts" },
+      { number: 8, title: "Weekly report: full-game playouts" },
+      { number: 9, title: "Scheduled check failed: a PR about it", pull_request: {} },
+    ]);
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: netrunner-engine: open issue #7: Scheduled check failed: 200-seed playouts/);
+    assert.doesNotMatch(r.out, /open issue #[89]/);
+  }));
+
+test("status.sh warns about a failed weekly workflow that a newer passing CI run would hide", () =>
+  inWorkspace((ws) => {
+    const flow = (id, name, state = "active") => ({ id, name, state });
+    onGitHub(ws, "netrunner-engine/actions/workflows", {
+      workflows: [flow(1, "CI"), flow(2, "Playouts"), flow(3, "Fixed since"), flow(4, "Switched off", "disabled_manually")],
+    });
+    const runs = (id, ...list) => onGitHub(ws, `netrunner-engine/actions/workflows/${id}/runs`, { workflow_runs: list });
+    runs(1, finishedRun("success", "2026-12-30"));
+    // A cancelled run says nothing: the failure before it still stands.
+    runs(2, finishedRun("cancelled", "2026-12-29"), finishedRun("failure", "2026-12-28"));
+    runs(3, finishedRun("success", "2026-12-28"), finishedRun("failure", "2026-12-21"));
+    runs(4, finishedRun("failure", "2026-12-28"));
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: netrunner-engine: the latest finished "Playouts" run on master ended failure \(2026-12-28\)/);
+    assert.doesNotMatch(r.out, /latest finished "(CI|Fixed since|Switched off)"/);
+  }));
+
+test("status.sh warns when Dependabot's fix for an open alert failed, though a later Actions update passed", () =>
+  inWorkspace((ws) => {
+    onGitHub(ws, "netrunner-game/dependabot/alerts", [
+      { dependency: { package: { name: "minimatch" } }, security_vulnerability: { severity: "medium" } },
+    ]);
+    onGitHub(ws, "netrunner-game/actions/workflows", {
+      workflows: [{ id: 5, name: "Dependabot Updates", state: "active", path: "dynamic/dependabot/dependabot-updates" }],
+    });
+    const job = (name, conclusion, day) => ({ ...finishedRun(conclusion, day), name: `${name} - Update #1` });
+    onGitHub(ws, "netrunner-game/actions/workflows/5/runs", {
+      workflow_runs: [
+        job("github_actions in /.", "success", "2026-12-28"),
+        job("npm_and_yarn in /. for vite", "failure", "2026-12-17"), // no open alert: fixed another way
+        job("npm_and_yarn in /. for ws, minimatch", "failure", "2026-12-05"),
+        job("npm_and_yarn in /. for minimatch", "failure", "2026-12-04"),
+        job("github_actions in /.", "failure", "2026-12-01"),
+        job("pip in /.", "failure", "2025-10-03"), // no longer scheduled
+        job("docker in /.", "failure", new Date().toISOString().slice(0, 10)),
+      ],
+    });
+    const r = status(ws, ["--final"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /warning: netrunner-game: Dependabot's latest run for minimatch \(npm_and_yarn in \/\.\) ended failure \(2026-12-05\)/);
+    assert.match(r.out, /Dependabot's latest run for its scheduled update \(docker in \/\.\) ended failure/);
+    assert.equal(r.out.match(/warning: .*Dependabot's latest run/g).length, 2, r.out);
+  }));
+
+test("status.sh keeps a failed workflow it found when a later read fails, and warns when every recent run was cancelled", () =>
+  inWorkspace((ws) => {
+    const flow = (id, name) => ({ id, name, state: "active" });
+    onGitHub(ws, "netrunner-engine/actions/workflows", { workflows: [flow(1, "Playouts"), flow(2, "Unreadable")] });
+    onGitHub(ws, "netrunner-engine/actions/workflows/1/runs", { workflow_runs: [finishedRun("failure", "2026-12-28")] });
+    onGitHub(ws, "netrunner-engine/actions/workflows/2/runs", {});
+    onGitHub(ws, "netrunner-game/actions/workflows", { workflows: [flow(3, "Weekly")] });
+    onGitHub(ws, "netrunner-game/actions/workflows/3/runs", { workflow_runs: [finishedRun("cancelled", "2026-12-28")] });
+    const r = status(ws);
+    assert.match(r.out, /warning: netrunner-engine: the latest finished "Playouts" run on master ended failure/);
+    assert.match(r.out, /warning: netrunner-engine: could not read all its workflow runs/);
+    assert.match(r.out, /warning: netrunner-game: none of the last 1 "Weekly" runs on master passed or failed/);
+  }));
+
+test("status.sh warns when it cannot read GitHub's alerts, instead of saying nothing is open", () =>
+  inWorkspace((ws) => {
+    write(join(ws.gh, "fail"), "");
+    const r = status(ws);
+    assert.match(r.out, /warning: netrunner-game: could not read all its Dependabot alerts/);
+    assert.match(r.out, /warning: netrunner-engine: could not read all its workflow runs/);
+    assert.doesNotMatch(r.out, /nothing open/);
   }));
 
 test("status.sh fails when a release tag is not reachable from the default branch", () =>
