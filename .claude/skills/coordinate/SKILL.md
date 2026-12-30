@@ -20,7 +20,8 @@ A coordinator's conversation is summarized every 50 steps or so, and the summary
 3. Check which slice sessions are still running (`list_sessions` with `linked: true`) and which repos they write. Two sessions never write the same repo at once. Wait, or pick a slice that writes a different repo.
 4. When the session starts, set the slice's Status to `running` in the plan and rewrite "Where it stands". The coordinator edits the plan; slice sessions do not.
 5. If the slice writes the cards data, name every open "Rulings update" findings row (Method `rulings`) in its brief: it brings them in before its own work. When `/sync` says that a rulings update row has waited 30 days, or will with no cards-data slice planned, ask Nathaniel whether to run the import on its own.
-6. Note the weekly-limit percentage (`get_usage`, `plan`, "Weekly · all models") when the slice starts, for its row.
+6. Run `python3 -I .claude/skills/sync/github_checks.py`. It lists open security alerts, failed scheduled checks, and workflows whose latest run failed, in all five repos. Tell Nathaniel about anything new, with a recommendation; it does not go into the slice's brief. Failed CI on engine or cards `master` holds the slice (the CI gate in `docs/git-hygiene.md`); the rest does not.
+7. Note the weekly-limit percentage (`get_usage`, `plan`, "Weekly · all models") when the slice starts, for its row.
 
 ## Starting the session
 

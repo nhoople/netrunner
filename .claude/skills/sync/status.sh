@@ -16,6 +16,8 @@
 # So is a new break in the latest weekly full-game report that the engine's
 # full-game known list does not hold yet: the coordinator files it.
 # So is a Comprehensive Rules version newer than the engine's pin.
+# So is what github_checks.py finds: an open security alert, a failed scheduled
+# check, or a workflow whose latest finished run failed.
 #
 # Run it from the workspace or from a meta worktree: it finds the main checkout.
 # Test: node --test .claude/skills/sync/
@@ -299,6 +301,17 @@ else
   done
 fi
 [ -n "$lag" ] && warnings+=("the README pin table differs from the game's pins ($lag): the coordinator's done PR for the slice that released moves it; if no slice is being recorded, move it in a meta PR")
+
+echo "== GitHub alerts and failed checks (all five repos)"
+# Warnings, not --final failures: a fix is its own PR, not a sync's work.
+gh_found="$(python3 -I "$here/github_checks.py" 2>/dev/null)"
+[ -z "$gh_found" ] && gh_found="warning: github_checks.py printed nothing, so a security alert or a failed check may be missed"
+while IFS= read -r line; do
+  case "$line" in
+    "warning: "*) echo "   ${line#warning: }"; warnings+=("${line#warning: }") ;;
+    *) echo "   $line" ;;
+  esac
+done <<<"$gh_found"
 
 echo "== weekly full-game report (netrunner-engine issue)"
 # The weekly full-game run (the engine's .github/workflows/full-games.yml)
