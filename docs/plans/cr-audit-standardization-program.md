@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices throu
 
 ## Waiting on you
 
-Nothing.
+- **When should the ten corrected card numbers (cards #349) reach the engine and the game?** They need a cards release and an engine pin move, and no play changes with them. Recommended: with cut C, the next cards release already planned, rather than a release of their own.
 
 ## Why
 
