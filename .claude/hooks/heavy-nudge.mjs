@@ -11,13 +11,19 @@
 // than reminds, because a reminder arrives after the job has already
 // started. A refused command costs one retry, wrapped in heavy.sh.
 //
-// Covered: npm test (or npx vitest) with no test file or folder given, in
-// the engine; any npm test in the game, whose script runs every test file
-// even when given one; npm run test:jnet and test:browser; the visibility
-// fuzz; playouts and full games; the engine push gate run
-// (scripts/push-gate.mjs; its `--check` is light); the ability fire rebuild
-// (scripts/update-ability-fire.ts; its `--from` is light); Stryker. A command that already goes
-// through heavy.sh, including `watch.sh -- bash heavy.sh -- ...`, passes.
+// Covered: npm test (or npx vitest) with no test file or folder given, or
+// with two or more folders, in the engine; any npm test in the game, whose
+// script runs every test file even when given one; npm run test:jnet and
+// test:browser; the visibility fuzz; playouts and full games; the engine push
+// gate run (scripts/push-gate.mjs; its `--check` is light); the ability fire
+// rebuild (scripts/update-ability-fire.ts; its `--from` is light); Stryker. A
+// command that already goes through heavy.sh, including
+// `watch.sh -- bash heavy.sh -- ...`, passes.
+//
+// Several folders count since 2026-12-31: two pairs of runs naming 4 to 7
+// folders each, beside a full suite, slowed it from about 170 s to 292 s. Any
+// number of test files, with one folder at most, stays free. Folders that the
+// shell fills in (a variable, `$(...)`, braces, `*`) are not counted.
 //
 // Stryker is refused even through heavy.sh: it never runs on this machine
 // (one local run took about 7 hours; TL-test-speed-2). The refusal points
@@ -196,7 +202,9 @@ function heavyJob(words, dir, depth) {
 // What heavy job a vitest run with these arguments is, or null.
 function vitestJob(args, dir) {
   if (searchFolder(args, dir) === "/") return WHOLE_DISK;
-  return namesTests(args) ? null : "the full test suite";
+  const names = testNames(args);
+  if (!names.length) return "the full test suite";
+  return new Set(names.filter(isFolder)).size > 1 ? "a batch of several test folders" : null;
 }
 
 // The folder vitest looks for test files in: --dir, else --root, else `dir`.
@@ -213,15 +221,18 @@ function searchFolder(args, dir) {
   return resolve(dir, value("--dir") || value("--root", "-r"));
 }
 
-// Whether vitest arguments name test files or folders to run.
-function namesTests(args) {
+// The test files, folders and name filters that vitest arguments give.
+function testNames(args) {
+  const names = [];
   for (let i = 0; i < args.length; i++) {
-    const a = args[i];
-    if (VITEST_VALUE_FLAGS.has(a)) i++;
-    else if (!a.startsWith("-")) return true;
+    if (VITEST_VALUE_FLAGS.has(args[i])) i++;
+    else if (!args[i].startsWith("-")) names.push(args[i].replace(/^\.\//, "").replace(/\/+$/, ""));
   }
-  return false;
+  return names;
 }
+
+// A path whose last part has no dot: `tests/state/run`, not `rez.test.ts` or `rez`.
+const isFolder = (name) => /\/[^/.]+$/.test(name);
 
 const inGame = (dir) => dir.split("/").includes("netrunner-game");
 
@@ -259,7 +270,7 @@ process.stdin.on("end", () => {
     "`bash .claude/scripts/heavy.sh -- <command>` from the meta worktree's root, or `bash ../.claude/scripts/heavy.sh -- <command>` from an inner repo, " +
     "with run_in_background: true, or `bash .claude/scripts/watch.sh -- bash .claude/scripts/heavy.sh -- <command>`. " +
     "For a chain, wrap it whole: `heavy.sh -- bash -c '<chain>'`. heavy.sh waits for a running job and says whose it is. " +
-    "One engine test file or folder (`npm test -- tests/<folder>/<file>.test.ts`) does not need it.";
+    "One engine test file or folder (`npm test -- tests/<folder>/<file>.test.ts`) does not need it, nor do several files; several folders do.";
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason },
   }));
