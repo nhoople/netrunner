@@ -14,6 +14,11 @@
 # ends. The slots are flock(1) locks, released when the job exits, even when
 # it is killed. Every worktree and session on this machine shares them.
 #
+# When the job ends, one line on stderr gives the highest CPU temperature, the
+# lowest free memory and how long the CPU was throttled while it ran, read
+# every 2 seconds. A cooling problem (dust, a failing fan) shows up there.
+# What this machine does not report is left out.
+#
 # Test: node --test .claude/scripts/
 set -u
 label=""
@@ -64,8 +69,56 @@ while [ -z "$got" ]; do
 done
 
 info="$dir/slot-$got.info"
+stats="$dir/slot-$got.stats"
 printf '%s, pid %s, in %s, since %s\n' "$what" "$$" "$PWD" "$(date '+%H:%M:%S')" > "$info"
-trap 'rm -f "$info"' EXIT
+trap 'rm -f "$info" "$stats"' EXIT
 waited=$(( $(date +%s) - start ))
 [ "$said" = 1 ] && echo "heavy.sh: got slot $got after ${waited}s"
+
+root="${HEAVY_SYS_ROOT:-}"  # tests point this at a made-up /sys and /proc
+temp_file=""
+for name in "$root"/sys/class/hwmon/hwmon*/name; do
+  [ -r "$name" ] || continue
+  case "$(cat "$name")" in coretemp|k10temp) temp_file="${name%/name}/temp1_input"; break ;; esac
+done
+
+# One line: temperature in millidegrees, free memory in kB; - when unknown.
+reading() {
+  local temp="" mem="" key value
+  [ -n "$temp_file" ] && read -r temp < "$temp_file"
+  while read -r key value _; do
+    [ "$key" = MemAvailable: ] && { mem="$value"; break; }
+  done < "$root/proc/meminfo"
+  echo "${temp:--} ${mem:--}"
+}
+
+# Milliseconds throttled since boot, one line per core and package counter.
+throttled() { cat "$root"/sys/devices/system/cpu/cpu[0-9]*/thermal_throttle/*_throttle_total_time_ms 2>/dev/null; }
+
+report() {
+  local readings throttling
+  readings="$(awk '
+    $1 != "-" && (!t || $1 > hot) { hot = $1; t = 1 }
+    $2 != "-" && (!m || $2 < low) { low = $2; m = 1 }
+    END {
+      if (t) printf ", CPU at most %.0f C", hot / 1000
+      if (m) printf ", at least %.1f GB memory free", low / 1048576
+    }' "$stats" 2>/dev/null)"
+  throttling="$(paste <(echo "$throttled_before") <(throttled) | awk '
+    NF == 2 { n = 1; if ($2 - $1 > most) most = $2 - $1 }
+    END { if (n) print (most > 0 ? sprintf(", throttled for %.1f s", most / 1000) : ", no throttling") }')"
+  [ -n "$readings$throttling" ] && echo "heavy.sh: $what ended$readings$throttling"
+}
+
+throttled_before="$(throttled)"
+# The sampler lets go of the lock, so a killed heavy.sh still frees its slot.
+{ reading > "$stats"; } 2>/dev/null
+( exec {fd}>&-; while sleep 2 && [ -d "/proc/$$" ]; do reading; done ) >> "$stats" 2>/dev/null &
+sampler=$!
+
 "$@"
+code=$?
+kill "$sampler" 2>/dev/null
+wait "$sampler" 2>/dev/null
+report >&2
+exit "$code"
