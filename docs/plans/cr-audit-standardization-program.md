@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices throu
 
 ## Waiting on you
 
-- **When should the ten corrected card numbers (cards #349) reach the engine and the game?** They need a cards release and an engine pin move, and no play changes with them. Recommended: with cut C, the next cards release already planned, rather than a release of their own.
+Nothing.
 
 ## Why
 
@@ -646,7 +646,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 11 | Turn structure, actions, breaking, scoring, psi and traces | to do | | engine (+ cards, game) | after area 13 | See the [Areas](#areas) table. Runs as several slices, split by procedure from its findings rows, not mid-slice; FX-moved-cards is the first. The number is set just before it starts: two or three was the plan at 73 open findings (2026-12-02), and it had over 470 on 2026-12-24 (Nathaniel, 2026-12-24). |
 | 10 | Card flags and declarations | to do | | engine (+ cards, game) | last | See the [Areas](#areas) table. |
 | TL-jinteki-diff | Whole-engine jinteki comparison | to do | | engine (scripts, tests; no release) | after area 10, before cut C (Nathaniel, 2026-12-08) | The same situations run in this engine and the jinteki clone in `../upstream`, over every card; each disagreement is a candidate judged against the CR (jinteki is not the authority), and each one the engine gets wrong becomes a findings row for cut C or the area that owns it. Proof: the candidate list with a verdict on each |
-| Cut C | Paired cut C | to do | | cards + engine + game + meta | after area 10 | Card JSON for areas 15, 12, 13, 11 and 10. Also converts the log-reading test files that no area owns (TL-events' baseline). |
+| Cut C | Paired cut C | to do | | cards + engine + game + meta | after area 10 | Card JSON for areas 15, 12, 13, 11 and 10, and the ten corrected card numbers (cards #349). Also converts the log-reading test files that no area owns (TL-events' baseline). |
 | HP-play | Hand-played check | to do | | game + meta | after cut C, once the automated methods are done (Nathaniel, 2026-12-08) | Hand-played sessions with known decks, and a quick way for a player to report "this seemed wrong" as a findings row. Scope settled with Nathaniel when it starts |
 
 ### Finish
@@ -926,6 +926,7 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-28 | When the Corp trashes a remote's last card to use AgInfusion and moves the Runner to another server, the run goes on against the new server, whether or not it has ice. Built in area 11; until then the engine ends the run when the new server has ice | Nathaniel, "For AgInfusion use recommendation". The Runner has already been moved by the time the rule ends a run whose server is gone (CR 4.6.8e, 6.2.8b); otherwise the card does nothing here. No current AgInfusion ruling covers it. The nearest, on Spin Doctor during Overclock (2024-07-30) and Reconstruction Contract (2022-11-20), only confirm that a run ends when its server is gone. Asked by 15c |
 | 2026-12-29 | GRNDL: Power Unleashed against Valencia Estevez: the Corp starts with 2 bad publicity, one from each card. Built in 15d. This settles the question left open on 2026-12-19 | Nathaniel, "Use recommendations for 2 & 3". Each card says the Corp starts with 1, and CR 1.6.2 applies every such ability; it does not say whether they add up. Filed in [CR suggestions](../cr-suggestions.md). Asked by 15d |
 | 2026-12-29 | A card that says "When it is empty, trash it" and is saved by Fall Guy while empty is trashed anyway, at the next checkpoint. The same goes for Miss Bones. Built in 15d | Nathaniel, "Use recommendations for 2 & 3". Being empty is a static condition, which stays met until the card is gone (CR 9.6.7). The Crowdfunding example in CR 10.9.2 calls it a trigger, which is why it was asked. Filed in [CR suggestions](../cr-suggestions.md). Asked by 15d |
+| 2026-12-31 | The ten corrected card numbers (cards #348 and #349, checked by engine #1343) ship with cut C, the cards release already planned after area 10, not in a release of their own | Nathaniel, "With cut C". No play changes with them, so nothing is waiting on them. What the pin PR must also do is in the cut C findings row |
 
 ## Not yet decided
 
