@@ -48,6 +48,37 @@ test("a full suite run directly is refused and pointed at heavy.sh", () => {
   assert.match(run("bash -c 'npm run lint && npm test'") ?? "", /full test suite/);
 });
 
+test("an engine test run that names several folders is refused and pointed at heavy.sh", () => {
+  for (const cmd of [
+    "npx vitest run tests/state/run tests/state/rez",
+    "npx vitest run tests/state/run/ ./tests/state/rez/",
+    "npm test -- tests/effects tests/packs",
+    "npm test tests/effects tests/packs 2>&1 | tail -5",
+    // Fewer workers, a name filter or a file beside them do not make it light.
+    "npx vitest run --maxWorkers=7 tests/effects tests/packs tests/printed >$O/b.log 2>&1",
+    "npx vitest run tests/effects tests/packs -t 'End of the Line'",
+    "npx vitest run tests/effects tests/state/rez/rez.test.ts tests/packs",
+  ]) {
+    assert.match(run(cmd) ?? "", /runs a batch of several test folders directly.*heavy\.sh -- <command>/, cmd);
+    assert.equal(run(`bash ../.claude/scripts/heavy.sh -- ${cmd}`), null, cmd);
+  }
+  assert.match(run("cd netrunner-engine && npx vitest run tests/effects tests/packs", { cwd: META }) ?? "", /several test folders/);
+});
+
+test("an engine test run that names files, with one folder at most, passes", () => {
+  for (const cmd of [
+    "npx vitest run tests/state/run",
+    "npx vitest run tests/state/run tests/state/run/",
+    "npx vitest run tests/state/rez/rez.test.ts tests/state/run/run.test.ts tests/packs/elevation.test.ts",
+    "npx vitest run tests/state/run tests/packs/elevation.test.ts tests/printed/sweep.test.ts",
+    "npx vitest run rez hippo",
+    "npx vitest run --root /tmp/scratch/st --outputFile /tmp/scratch/out tests/state/run",
+    "npx vitest run tests/state/run > /tmp/scratch/log 2>&1",
+  ]) {
+    assert.equal(run(cmd), null, cmd);
+  }
+});
+
 test("the game's npm test is refused even with one file, since its script runs every file", () => {
   assert.match(run("npm test", { cwd: GAME }) ?? "", /game's full test suite/);
   assert.match(run("npm test -- tests/match/match.test.ts", { cwd: GAME }) ?? "", /game's full test suite/);
