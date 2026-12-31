@@ -131,7 +131,8 @@ only the release version, needs none), so
 do not leave the suite to CI. CI's mutation list (one PR comment, every
 shard) names every open mutant at once: answer it in one push of tests.
 Run any other heavy job you need (the full fuzz, full games, the game's
-suite, an engine test run that names two or more folders) through
+suite, an engine test run that names two or more folders, `tests` or
+`tests/state`) through
 `bash .claude/scripts/heavy.sh -- <command>` (in the background:
 `watch.sh -- bash .claude/scripts/heavy.sh -- <command>`). Only one heavy
 job runs on this machine at once; heavy.sh waits for the others and says

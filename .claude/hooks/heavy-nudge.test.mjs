@@ -79,6 +79,35 @@ test("an engine test run that names files, with one folder at most, passes", () 
   }
 });
 
+test("an engine test run that names tests or tests/state is refused, and a folder inside it passes", () => {
+  const cases = {
+    "npx vitest run tests": /full test suite/,
+    "npm test -- tests/": /full test suite/,
+    "npx vitest run .": /full test suite/,
+    "npx vitest run ./": /full test suite/,
+    "npx vitest run /w/meta/netrunner-engine-costs/tests": /full test suite/,
+    "npx vitest run tests/state": /`tests\/state` \(two thirds/,
+    "npx vitest run ./tests/state/ --maxWorkers=4 2>&1 | tail -5": /`tests\/state` \(two thirds/,
+    "npm test -- tests/effects/x.test.ts tests/state": /`tests\/state` \(two thirds/,
+    "npx vitest run state": /`tests\/state` \(two thirds/,
+    "npx vitest run --root . tests/state": /`tests\/state` \(two thirds/,
+  };
+  for (const [cmd, what] of Object.entries(cases)) {
+    assert.match(run(cmd) ?? "", what, cmd);
+    assert.equal(run(`bash ../.claude/scripts/heavy.sh -- ${cmd}`), null, cmd);
+  }
+  for (const cmd of [
+    "npx vitest run tests/state/run",
+    "npx vitest run tests/state/procedure-write-guard.test.ts",
+    "npx vitest run tests/effects",
+    "npx vitest run --root /tmp/scratch .",
+    "npx vitest run --root /tmp/scratch state",
+    "npx vitest run /tmp/scratch/tests",
+  ]) {
+    assert.equal(run(cmd), null, cmd);
+  }
+});
+
 test("the game's npm test is refused even with one file, since its script runs every file", () => {
   assert.match(run("npm test", { cwd: GAME }) ?? "", /game's full test suite/);
   assert.match(run("npm test -- tests/match/match.test.ts", { cwd: GAME }) ?? "", /game's full test suite/);
@@ -102,6 +131,8 @@ test("the fuzz, playouts, full games, jnet, browser tests and mutation runs are 
     "cd netrunner-engine && node ./scripts/push-gate.mjs": /engine push gate/,
     "npx tsx scripts/update-ability-fire.ts >/dev/null 2>&1; git status --short": /ability fire rebuild/,
     "npx tsx scripts/update-ability-fire.ts --playouts-only": /ability fire rebuild/,
+    "npx tsx scripts/field-check.ts": /field check/,
+    "npx tsx scripts/field-check.ts --files src/a.ts 2>&1 | tail -40": /field check/,
     "npm run mutate:swap": /Never run Stryker/,
     "npx stryker run stryker/swap.config.mjs": /Never run Stryker/,
   };
@@ -177,6 +208,8 @@ test("passes a heavy job that goes through heavy.sh, one engine test file or fol
     "node scripts/push-gate.mjs --check HEAD~1",
     "npx tsx scripts/update-ability-fire.ts --from /tmp/fire",
     "bash ../.claude/scripts/heavy.sh -- npx tsx scripts/update-ability-fire.ts --allow-new",
+    "bash ../.claude/scripts/heavy.sh --label 'field check' -- npx tsx scripts/field-check.ts",
+    "cat scripts/field-check.ts",
     "node .claude/hooks/push-gate.mjs < input.json",
     "npm test -- tests/state/rez/rez.test.ts",
     "npm test -- tests/helpers/",

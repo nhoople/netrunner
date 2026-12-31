@@ -12,8 +12,9 @@
 // started. A refused command costs one retry, wrapped in heavy.sh.
 //
 // Covered: npm test (or npx vitest) with no test file or folder given, or
-// with two or more folders, in the engine; any npm test in the game, whose
-// script runs every test file even when given one; npm run test:jnet and
+// with two or more folders, or with `tests` or `tests/state`, in the engine;
+// the engine's field check (scripts/field-check.ts); any npm test in the game,
+// whose script runs every test file even when given one; npm run test:jnet and
 // test:browser; the visibility fuzz; playouts and full games; the engine push
 // gate run (scripts/push-gate.mjs; its `--check` is light); the ability fire
 // rebuild (scripts/update-ability-fire.ts; its `--from` is light); Stryker. A
@@ -24,6 +25,10 @@
 // folders each, beside a full suite, slowed it from about 170 s to 292 s. Any
 // number of test files, with one folder at most, stays free. Folders that the
 // shell fills in (a variable, `$(...)`, braces, `*`) are not counted.
+//
+// `tests/state` holds 844 of the engine's 1,301 test files. Beside a full
+// suite, it slowed the suite from about 170 s to 286 s, and the field check
+// slowed it to about 370 s (2026-12-31): each pair took longer than in turn.
 //
 // Stryker is refused even through heavy.sh: it never runs on this machine
 // (one local run took about 7 hours; TL-test-speed-2). The refusal points
@@ -51,6 +56,7 @@ const HEAVY_FILES = {
   "visibility-fuzz.ts": "the visibility fuzz",
   "full-games.ts": "the full-game run",
   "playouts.ts": "the seeded playouts",
+  "field-check.ts": "the engine's field check (it runs most of the suite)",
 };
 // Vitest flags that take a value as the next word, so that word is not a
 // test file filter.
@@ -204,6 +210,11 @@ function vitestJob(args, dir) {
   if (searchFolder(args, dir) === "/") return WHOLE_DISK;
   const names = testNames(args);
   if (!names.length) return "the full test suite";
+  // A --root or --dir elsewhere has its own files: a scratch test's folder.
+  if (searchFolder(args, dir) === resolve(dir)) {
+    if (names.some((n) => WHOLE_SUITE.test(n))) return "the full test suite";
+    if (names.some((n) => STATE_TESTS.test(n))) return "`tests/state` (two thirds of the engine's test files)";
+  }
   return new Set(names.filter(isFolder)).size > 1 ? "a batch of several test folders" : null;
 }
 
@@ -233,6 +244,10 @@ function testNames(args) {
 
 // A path whose last part has no dot: `tests/state/run`, not `rez.test.ts` or `rez`.
 const isFolder = (name) => /\/[^/.]+$/.test(name);
+
+// Names that cover every test file (`.` and `./` do too), and the largest folder.
+const WHOLE_SUITE = /^\.?$|^(.*\/netrunner-engine[^/]*\/)?tests$/;
+const STATE_TESTS = /^(.*\/netrunner-engine[^/]*\/)?tests\/state$|^state$/;
 
 const inGame = (dir) => dir.split("/").includes("netrunner-game");
 
@@ -270,7 +285,7 @@ process.stdin.on("end", () => {
     "`bash .claude/scripts/heavy.sh -- <command>` from the meta worktree's root, or `bash ../.claude/scripts/heavy.sh -- <command>` from an inner repo, " +
     "with run_in_background: true, or `bash .claude/scripts/watch.sh -- bash .claude/scripts/heavy.sh -- <command>`. " +
     "For a chain, wrap it whole: `heavy.sh -- bash -c '<chain>'`. heavy.sh waits for a running job and says whose it is. " +
-    "One engine test file or folder (`npm test -- tests/<folder>/<file>.test.ts`) does not need it, nor do several files; several folders do.";
+    "One engine test file or folder (`npm test -- tests/<folder>/<file>.test.ts`) does not need it, nor do several files; several folders do, and so does `tests/state`.";
   process.stdout.write(JSON.stringify({
     hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason },
   }));
