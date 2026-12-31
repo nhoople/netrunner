@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,9 +15,10 @@ function run(args, env) {
   return new Promise((done) => {
     const p = spawn("bash", [script, ...args], { env: { ...process.env, ...env } });
     let out = "";
-    p.stdout.on("data", (d) => (out += d));
+    let stdout = "";
+    p.stdout.on("data", (d) => ((out += d), (stdout += d)));
     p.stderr.on("data", (d) => (out += d));
-    p.on("close", (code) => done({ code, out, end: Date.now() }));
+    p.on("close", (code) => done({ code, out, stdout, end: Date.now() }));
   });
 }
 
@@ -70,6 +71,72 @@ test("passes the job's exit code through and frees the slot when the job fails",
     const next = await run(["--", "true"], env);
     assert.equal(next.code, 0);
     assert.doesNotMatch(next.out, /waiting/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// A made-up /sys and /proc: 60 C, 8 GB free, 5 s throttled since boot.
+function machine(dir) {
+  const root = join(dir, "machine");
+  const hwmon = join(root, "sys/class/hwmon/hwmon3");
+  const cpu = join(root, "sys/devices/system/cpu/cpu0/thermal_throttle");
+  for (const d of [hwmon, cpu, join(root, "proc")]) mkdirSync(d, { recursive: true });
+  const files = {
+    temp: join(hwmon, "temp1_input"),
+    mem: join(root, "proc/meminfo"),
+    throttle: join(cpu, "package_throttle_total_time_ms"),
+  };
+  writeFileSync(join(hwmon, "name"), "coretemp\n");
+  writeFileSync(files.temp, "60000\n");
+  writeFileSync(files.mem, "MemTotal: 16777216 kB\nMemAvailable: 8388608 kB\n");
+  writeFileSync(files.throttle, "5000\n");
+  return { root, ...files };
+}
+
+test("ends with the hottest, the lowest free memory and the throttling during the job, on stderr", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "heavy-"));
+  try {
+    const m = machine(dir);
+    // Readings come at 0, 2 and 4 s: cool, then hot and short of memory, then cool again.
+    const busy = `sleep 0.5; echo 97000 > ${m.temp}; echo "MemAvailable: 1048576 kB" > ${m.mem}; sleep 2.5;` +
+      ` echo 7500 > ${m.throttle}; echo 50000 > ${m.temp}; echo "MemAvailable: 8388608 kB" > ${m.mem}; sleep 1.5; echo result; exit 3`;
+    const r = await run(["--label", "suite", "--", "bash", "-c", busy], { HEAVY_LOCK_DIR: dir, HEAVY_SYS_ROOT: m.root });
+    assert.equal(r.code, 3);
+    assert.match(r.out, /^heavy\.sh: suite ended, CPU at most 97 C, at least 1\.0 GB memory free, throttled for 2\.5 s$/m);
+    assert.equal(r.stdout, "result\n");
+    assert.deepEqual(readdirSync(dir).filter((f) => f.startsWith("slot-")), ["slot-0.lock"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("says so when the CPU was not throttled, and prints nothing on a machine it cannot read", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "heavy-"));
+  try {
+    const cool = await run(["--label", "suite", "--", "true"], { HEAVY_LOCK_DIR: dir, HEAVY_SYS_ROOT: machine(dir).root });
+    assert.equal(cool.out, "heavy.sh: suite ended, CPU at most 60 C, at least 8.0 GB memory free, no throttling\n");
+    const blind = await run(["--", "echo", "hi"], { HEAVY_LOCK_DIR: dir, HEAVY_SYS_ROOT: join(dir, "nothing") });
+    assert.equal(blind.code, 0);
+    assert.equal(blind.out, "hi\n");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("frees the slot at once when heavy.sh and its job are killed, reading the machine or not", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "heavy-"));
+  try {
+    const p = spawn("bash", [script, "--", "sleep", "30"], { env: { ...process.env, HEAVY_LOCK_DIR: dir }, stdio: "ignore" });
+    while (!existsSync(join(dir, "slot-0.stats"))) await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 300));
+    const job = spawnSync("pgrep", ["-P", String(p.pid), "-x", "sleep"], { encoding: "utf8" }).stdout.trim();
+    const gone = new Promise((r) => p.on("exit", r));
+    p.kill("SIGKILL");
+    process.kill(Number(job), "SIGKILL");
+    await gone;
+    const free = spawnSync("flock", ["-n", join(dir, "slot-0.lock"), "true"]);
+    assert.equal(free.status, 0, "something still holds the slot");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
