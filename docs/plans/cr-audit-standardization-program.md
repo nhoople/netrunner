@@ -11,7 +11,7 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices throu
 
 ## Waiting on you
 
-Nothing.
+- **When both players can act on the same question, should the stuck-match fix also make them take turns?** In a trace the Corp spends first, then the Runner (CR 10.8.6c–d). When both can change damage, the player whose turn it is goes first (CR 9.2.9c). The engine keeps no such order today, so a button that ends the question could let one player end it before the other has answered. Recommended: yes, in FX-prevention-windows, for traces and "prevent" questions only. The other choice is to add only the button now and leave the order to area 11.
 
 ## Why
 
