@@ -88,7 +88,7 @@ This list stays here: sessions post nothing to the CR's repository or any other 
 | 7.3 | gap | No rule says whether taking 0 credits still replaces the breach | Say so, with Bank Job as the example | Bank Job, 15e (engine #1339), 2026-12-31 | noted |
 | 1.8.4a, 1.17.7, 9.1.8b | unclear | Not clear whether an agenda's own "scored or stolen" ability is active in the Runner's score area | Say so, with Hyperloop Extension as the example | 15e (engine #1339), 2026-12-31 | noted |
 | 2.16.6, 1.15.1b | gap | Does not say whether a number a player chooses must be one printed on a card | Say so, with Khusyuk's install cost as the example | 15e (engine #1339), 2026-12-31 | noted |
-| 1.16.10b, 1.16.2b | unclear | Two costs of net damage paid together: not clear whether they are one instance of damage or two, which changes what Clan Vengeance and Jinteki: Potential Unleashed do | Say which, in the Obokata Protocol example with Ben Musashi (4 and 2) | 15e (engine #1340), 2026-12-31; we deal 6 at once | noted |
+| 1.16.10b, 1.16.2b | unclear | Two costs of net damage paid together: not clear whether they are one instance of damage or two, which changes what Clan Vengeance and Jinteki: Potential Unleashed do | Say which, in the Obokata Protocol example with Ben Musashi (4 and 2) | 15e (engine #1340), 2026-12-31; we read it as two (Nathaniel, 2027-01-01), and the engine still deals one of 6 | noted |
 
 ## Examples to add or renew
 

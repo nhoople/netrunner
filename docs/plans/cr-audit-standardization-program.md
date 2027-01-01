@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-**Status:** active. Updated 2026-12-31.
+**Status:** active. Updated 2027-01-01.
 
 
 Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices through FX-stuck-offers. Area 15 has one part left: 15e finished its rules work and released it, and the game's buttons now show the right prices. 15f, a trial at trimming repeated tests, comes next, then TL-type-locks and TL-leftovers-3, one after another, all approved. FX-prevention-windows, a stuck match, goes before them if Nathaniel says yes. TL-gate-fixes waits for proof from its nightly mutation runs. After them, areas 12, 13, 11 (starting with FX-moved-cards) and 10, and cut C. That ends [round 1](#rounds); round 2 fixes what it filed.
@@ -12,8 +12,6 @@ Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices throu
 ## Waiting on you
 
 - **Fix a stuck match next, before 15f?** With Feedback Filter against Snare!, the Runner is never offered a way to decline, and the match cannot go on. The same gap covers other "prevent" questions. Recommended: yes, as FX-prevention-windows, because a match that cannot go on is fixed at once.
-- **Is the damage for stealing Obokata Protocol with Ben Musashi one event of 6, or two of 4 and 2?** The rules can be read either way. It changes Clan Vengeance (1 or 2 counters) and Jinteki: Potential Unleashed (1 or 2 cards trashed). Recommended: keep it as one, as 15e built it, and list it as a suggestion for the rules.
-- **Add two made-up cards so a test can show one more of 15e's fixes?** No real card shows it. Recommended: no, leave them out.
 
 ## Why
 
@@ -930,6 +928,8 @@ Each area follows the [per-area recipe](#the-per-area-recipe-applies-to-every-ar
 | 2026-12-29 | GRNDL: Power Unleashed against Valencia Estevez: the Corp starts with 2 bad publicity, one from each card. Built in 15d. This settles the question left open on 2026-12-19 | Nathaniel, "Use recommendations for 2 & 3". Each card says the Corp starts with 1, and CR 1.6.2 applies every such ability; it does not say whether they add up. Filed in [CR suggestions](../cr-suggestions.md). Asked by 15d |
 | 2026-12-29 | A card that says "When it is empty, trash it" and is saved by Fall Guy while empty is trashed anyway, at the next checkpoint. The same goes for Miss Bones. Built in 15d | Nathaniel, "Use recommendations for 2 & 3". Being empty is a static condition, which stays met until the card is gone (CR 9.6.7). The Crowdfunding example in CR 10.9.2 calls it a trigger, which is why it was asked. Filed in [CR suggestions](../cr-suggestions.md). Asked by 15d |
 | 2026-12-31 | The ten corrected card numbers (cards #348 and #349, checked by engine #1343) ship with cut C, the cards release already planned after area 10, not in a release of their own | Nathaniel, "With cut C". No play changes with them, so nothing is waiting on them. What the pin PR must also do is in the cut C findings row |
+| 2027-01-01 | Net damage from two additional costs paid together, such as Obokata Protocol's 4 and Ben Musashi's 2, is two events of damage. All 6 cards are still trashed at once. Area 11 changes it: 15e built it as one event of 6 | Nathaniel, "Use both picks". CR 1.16.2b does not combine additional costs with other costs; 1.16.10b only says they are paid at the same time. No rule or ruling settles it outright, so it stays in the [CR suggestions](../cr-suggestions.md) |
+| 2027-01-01 | No made-up cards for 15e's card type fix (Bulwark, IP Block and Paule's Café). It stays without a test, because no printed card shows the difference | Nathaniel, "Use both picks" |
 
 ## Not yet decided
 
