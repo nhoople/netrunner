@@ -7,7 +7,7 @@
 **Status:** active. Updated 2027-01-01.
 
 
-Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices through FX-prevention-windows: a player asked to prevent something can now decline, so that match no longer gets stuck, and damage questions and the traces that ask take turns. Area 15's rules work is released. Its last part, 15f, is running: a trial at trimming repeated tests without losing any bug they catch. It waits for test runs on GitHub, so TL-type-locks, stricter automatic checks in the engine and the game, runs beside it. Then TL-leftovers-3, approved, once both are done. TL-gate-fixes waits for proof from its nightly mutation runs. After them, areas 12, 13, 11 (starting with FX-moved-cards) and 10, and cut C. That ends [round 1](#rounds); round 2 fixes what it filed.
+Areas 1–9, 14 and 16 are done, with cuts A1, A2 and B and the fix slices through FX-prevention-windows: a player asked to prevent something can now decline, so that match no longer gets stuck. Area 15's rules work is released. Its last part, 15f, is running: a trial at trimming repeated tests without losing any bug they catch. While it waits for test runs on GitHub, TL-type-locks (stricter automatic code checks) runs beside it. Then TL-leftovers-3, approved. TL-gate-fixes waits for proof from its nightly mutation runs. After them, areas 12, 13, 11 (starting with FX-moved-cards) and 10, and cut C. That ends [round 1](#rounds); round 2 fixes what it filed.
 
 ## Waiting on you
 
