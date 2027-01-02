@@ -8,7 +8,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collect, totals, usageLine, find } from './usage.mjs';
+import { collect, totals, usageLine, find, linesOf } from './usage.mjs';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'usage.mjs');
 const A = 'aaaaaaaa-0000-0000-0000-000000000001';
@@ -134,4 +134,39 @@ test('--session self reads the id Claude Code sets, over the session\'s whole li
   const none = spawnSync('node', [script, '--root', root, '--session', 'self'], { encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: '' } });
   assert.equal(none.status, 2);
   assert.match(none.stderr, /CLAUDE_CODE_SESSION_ID/);
+});
+
+// Node cannot hold a text over about 512 MB, so reading a log of that size
+// whole crashed. Here the limit is lowered to 1,000 bytes instead of writing
+// such a log: a whole read of a longer one fails just as Node's does.
+test('a log too large to read whole gives the same totals', () => {
+  const root = fixture();
+  const lowLimit = `data:text/javascript,${encodeURIComponent(`
+    import fs from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    const whole = fs.readFileSync;
+    fs.readFileSync = (file, ...rest) => {
+      if (String(file).endsWith('.jsonl') && fs.statSync(file).size > 1000)
+        throw Object.assign(new Error('Cannot create a string longer than 0x3e8 characters'), { code: 'ERR_STRING_TOO_LONG' });
+      return whole(file, ...rest);
+    };
+    syncBuiltinESMExports();
+  `)}`;
+  const run = (...node) => {
+    const r = spawnSync('node', [...node, script, '--root', root, '--since', window.since, '--until', window.until, '--json'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  assert.equal(run('--import', lowLimit), run());
+});
+
+test('a log is read in parts without losing or splitting a line, whatever the size of a part', () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'usage-')), 'log.jsonl');
+  // Characters of two, three and four bytes, an empty line, a line longer
+  // than most parts here, and no line break at the end.
+  const text = ['{"a":"é"}', '', `{"b":"${'字'.repeat(40)}"}`, '{"c":"🃏🃏"}', 'last'].join('\n');
+  writeFileSync(file, text);
+  const size = Buffer.byteLength(text);
+  for (let part = 1; part <= size + 1; part++)
+    assert.deepEqual([...linesOf(file, part)].filter(Boolean), text.split('\n').filter(Boolean), `parts of ${part} bytes`);
 });
