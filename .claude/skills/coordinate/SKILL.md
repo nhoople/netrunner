@@ -162,7 +162,7 @@ give it the batch area-<N>, the CR rule numbers, the card titles, and the
 position and moves test-writer's test plays, in words, never the outcome, the
 diff or the test. Commit its batch file before writing the drivers; a
 difference from test-writer's test goes to cr-checker before the fix
-(Nathaniel, 2026-12-15). /code-review still runs after." "none" for docs, plan, or card-data-only slices. The rule goes by
+(Nathaniel, 2026-12-15). The code-reviewer agent still runs after." "none" for docs, plan, or card-data-only slices. The rule goes by
 the change: a card-data slice that also changes engine src/ runs it
 (Nathaniel, 2026-12-08)>.
 
@@ -188,10 +188,15 @@ the behavior in plain words>. Name it in the PR.
 
 Review: <"code" if the slice changes code or tests in engine src/, the game,
 or a cards script; "none" for docs, plan, or card-data-only slices>. For a
-code slice, run /code-review on the diff before opening the PR (high for
-engine src/, medium otherwise). It reviews in a fresh context, so it can
-catch a test that checks the wrong thing. Fix what it confirms, and give the
-PR a "Review" line: the level, what it found, and what you fixed or why not.
+code slice, commit, then run the code-reviewer agent
+(.claude/agents/code-reviewer.md) before opening the PR. Give it only the
+worktree, the commit range, the level (high for engine src/, medium
+otherwise) and what the change is for, never your own view of the code. Do
+not run /code-review yourself: it would run in your context, and you would
+review your own work (Nathaniel, 2027-01-02). If the agent type is not
+found, start a general-purpose agent on Opus and tell it to follow that
+file. Check each finding, fix the ones that hold, and give the PR a "Review"
+line: the level, what it found, and what you fixed or why not.
 
 Found, not fixed: the PR has this section, listing each finding, where it
 went, and why, per the Findings table in docs/how-we-work.md. Only a
@@ -251,7 +256,7 @@ Its report is a claim, not proof. Check each thing it claims before accepting it
 - Each CI run it cites concluded as it says (`gh run view <id>`). A watcher it says is running shows in `list_events` as a background command with no result yet.
 - What it found and any ready fix is in a PR body or on a pushed branch, not only in its notes. A fix that exists only locally goes back to the session to push.
 - The PR's Proof is the proof the brief asked for (slice-check sees only that it is filled).
-- If the brief asked for a code review, the "Review" line says what it found, and nothing it confirmed is left unfixed without a reason.
+- If the brief asked for a code review, the "Review" line says what it found, and no finding is left unfixed without a reason, and a `code-reviewer` agent did it, not the slice's own session.
 - Each filed finding in "Found, not fixed" is where the PR says.
 - A slice that added a new kind of check or bug-finding method ran it once over the whole engine, finished areas included, and filed what it found there as owned findings rows (`docs/how-we-work.md`, Sustain).
 - An area's last slice cleared its known failures, deleted its `OPEN_AREAS` row in the engine's `tests/known-failures/areas.ts`, and gave every row of the area a verdict.
