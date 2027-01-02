@@ -31,7 +31,7 @@
 // - Summaries are the automatic or /compact summaries (compact_boundary
 //   records), with the context size each one fired at.
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from 'node:fs';
 import { join, basename, dirname, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +52,26 @@ function files(dir) {
     else if (e.name.endsWith('.jsonl')) out.push(p);
   }
   return out;
+}
+
+// The lines of a file, read a part at a time: Node cannot hold a text over
+// about 512 MB, and a long session's log grows past that. Each part is cut
+// at its last line break, so no line or character is split.
+export function* linesOf(file, partBytes = 1 << 24) {
+  const fd = openSync(file, 'r');
+  try {
+    const part = Buffer.alloc(partBytes);
+    let rest = Buffer.alloc(0);
+    for (let n; (n = readSync(fd, part)) > 0; ) {
+      const text = Buffer.concat([rest, part.subarray(0, n)]);
+      const end = text.lastIndexOf('\n') + 1;
+      yield* text.toString('utf8', 0, end).split('\n');
+      rest = text.subarray(end);
+    }
+    yield rest.toString('utf8');
+  } finally {
+    closeSync(fd);
+  }
 }
 
 function parse(line) {
@@ -87,7 +107,7 @@ export function collect(root, { since = null, until = null } = {}) {
     if (since && statSync(file).mtime.toISOString() < since) continue;
     const isSub = file.split(/[\\/]/).includes('subagents');
     const owner = isSub ? basename(dirname(dirname(file))) : null;
-    for (const line of readFileSync(file, 'utf8').split('\n')) {
+    for (const line of linesOf(file)) {
       // Cheap filter before parsing: only three kinds of record matter.
       if (!line || !/"(assistant|custom-title|compact_boundary)"/.test(line)) continue;
       const r = parse(line);
